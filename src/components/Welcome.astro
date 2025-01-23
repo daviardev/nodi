@@ -1,0 +1,73 @@
+---
+import nodi from "../../public/favicon.svg";
+import background from "../assets/background.svg";
+---
+
+<div id="h-full">
+	<img
+		src={background.src}
+		alt="Background"
+		fetchpriority="high"
+		class="fixed top-0 left-0 w-full h-full -z-1 blur-3xl"
+	/>
+	<main class="h-full flex justify-center">
+		<section class="flex items-start flex-col justify-center p-4 z-10">
+			<a href="/" class="flex items-center">
+				<img
+					src={nodi.src}
+					width="115"
+					height="48"
+					alt="Nodi logo"
+					class="flex"
+				/>
+
+				<span class="font-bold text-6xl">Nodi</span>
+			</a>
+
+			<h1 class="text-base mt-1 text-center font-medium">
+				Edita, crea y organiza, sin escribir una línea de código.
+			</h1>
+
+			<div
+				class="flex w-full text-center justify-between mt-4 gap-12 max-sm:flex-col max-sm:gap-6"
+			>
+				<a
+					href="/new"
+					class="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-700 hover:to-indigo-900 px-5 py-2 text-sm rounded-full font-bold text-white shadow-[4px_8px_19px_-3px_#4f46e5] transition-all ease-in duration-200"
+				>
+					Crear nuevo nodo
+				</a>
+				<div class="relative group">
+					<a
+						href="/login"
+						class="text-white flex items-center justify-center gap-2 bg-[#26282a] shadow-[4px_8px_19px_-3px_#26282a] px-4 py-2 rounded-full font-bold text-sm hover:bg-[#111] transition-all ease-in duration-200"
+					>
+						Continúa con Github
+						<svg
+							xml:space="preserve"
+							viewBox="0 0 16 16"
+							fill="currentColor"
+							height="16"
+							width="16"
+							xmlns="http://www.w3.org/2000/svg"
+						>
+							<path
+								fill="currentColor"
+								d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"
+							></path>
+						</svg>
+					</a>
+					<span
+						class="absolute hidden group-hover:block bg-black w-full max-sm:w-auto text-white text-xs rounded-md py-1 px-2 top-12 left-1/2 -translate-x-1/2"
+					>
+						Inicia sesión para trabajar con tus repositorios de Github
+						<span
+							class="absolute -top-2.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 bg-black rounded-full"
+							style="clip-path: circle(100% 100%, 100% 100%, 100% 100%);"
+						></span>
+					</span>
+				</div>
+			</div>
+		</section>
+	</main>
+</div>
