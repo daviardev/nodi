@@ -1,5 +1,8 @@
 # build output
-dist/
+dist
+
+# lock files
+bun.lock
 
 # generated types
 .astro/

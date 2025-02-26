@@ -1,20 +1,26 @@
 ---
-import nodi from "../../public/favicon.svg";
-import background from "../assets/background.svg";
+import { Image } from "astro:assets";
+
+import nodi from "public/favicon.svg";
+import background from "@/assets/background.svg";
+
+import Dialog from "./Dialog.astro";
 ---
 
 <div id="h-full">
-	<img
-		src={background.src}
+	<Image
+		src={background}
 		alt="Background"
+		height={100}
+		width={100}
 		fetchpriority="high"
 		class="fixed top-0 left-0 w-full h-full -z-1 blur-3xl"
 	/>
 	<main class="h-full flex justify-center">
 		<section class="flex items-start flex-col justify-center p-4 z-10">
 			<a href="/" class="flex items-center">
-				<img
-					src={nodi.src}
+				<Image
+					src={nodi}
 					width="115"
 					height="48"
 					alt="Nodi logo"
@@ -31,12 +37,19 @@ import background from "../assets/background.svg";
 			<div
 				class="flex w-full text-center justify-between mt-4 gap-12 max-sm:flex-col max-sm:gap-6"
 			>
-				<a
-					href="/new"
+
+			<Dialog id="create-nodi" title="Crear nuevo nodo" icon="info">
+				<main slot="main">
+					<p>Informacion del nodo</p>
+				</main>
+			</Dialog>
+			<button
+					type="button"
+					onclick="document.getElementById('create-nodi').showModal()"
 					class="bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-700 hover:to-indigo-900 px-5 py-2 text-sm rounded-full font-bold text-white shadow-[4px_8px_19px_-3px_#4f46e5] transition-all ease-in duration-200"
 				>
 					Crear nuevo nodo
-				</a>
+			</button>
 				<div class="relative group">
 					<a
 						href="/login"
