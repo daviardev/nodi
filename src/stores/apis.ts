@@ -381,3 +381,17 @@ export function createApisStore(deps: ApisStoreDeps = {}) {
 }
 
 export const useApisStore = createApisStore()
+
+/** Utilidad para tests y para reiniciar el store tras borrar/restaurar datos locales. */
+export function resetApisStore(): void {
+  useApisStore.setState({
+    status: 'idle',
+    loadError: null,
+    apis: [],
+    endpointsByApi: {},
+    nodes: [],
+    currentStatus: 'idle',
+    currentApi: null,
+    currentEndpointId: null
+  })
+}

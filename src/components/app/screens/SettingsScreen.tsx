@@ -1,0 +1,798 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
+import { Link } from 'react-router'
+import {
+  AlertTriangle,
+  Braces,
+  CloudOff,
+  Database,
+  Download,
+  HardDrive,
+  Keyboard,
+  RotateCcw,
+  ShieldAlert,
+  SlidersHorizontal,
+  Trash2,
+  Upload,
+  UserRound
+} from 'lucide-react'
+import { Badge } from '@/components/ui/Badge'
+import { Button } from '@/components/ui/Button'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { Select } from '@/components/ui/Select'
+import { useToast } from '@/components/ui/Toast'
+import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
+import { es } from '@/i18n/es'
+import {
+  createBackupFilename,
+  downloadTextFile,
+  formatBytes,
+  parseLocalState,
+  type ClearDataScope,
+  type WorkspaceEditorView
+} from '@/storage'
+import { useApisStore, resetApisStore } from '@/stores/apis'
+import { useEditorStore } from '@/stores/editor'
+import { resetPlaygroundStore, usePlaygroundStore } from '@/stores/playground'
+import { useWorkspaceStore } from '@/stores/workspace'
+
+const copy = es.app.settings
+const prefsCopy = copy.preferences
+const localCopy = copy.local
+const accountCopy = copy.account
+const apisCopy = copy.apis
+
+const DEFAULT_FORMATS = FORMAT_IDS.map((format) => ({
+  value: format,
+  label: es.common.formats[format]
+}))
+
+const EDITOR_VIEWS: WorkspaceEditorView[] = ['tree', 'table', 'code']
+const VIEW_OPTIONS = EDITOR_VIEWS.map((view) => ({
+  value: view,
+  label: prefsCopy.views[view]
+}))
+
+interface RestorePending {
+  text: string
+  summary: {
+    nodes: number
+    requests: number
+    environments: number
+    apis: number
+    endpoints: number
+  }
+}
+
+interface ClearConfirmCopy {
+  title: string
+  text: string
+  confirm: string
+  done: string
+}
+
+const CLEAR_COPY: Record<ClearDataScope, ClearConfirmCopy> = {
+  nodes: {
+    title: localCopy.confirmNodesTitle,
+    text: localCopy.confirmNodesText,
+    confirm: localCopy.confirmNodesConfirm,
+    done: localCopy.deletedNodes
+  },
+  playground: {
+    title: localCopy.confirmPlaygroundTitle,
+    text: localCopy.confirmPlaygroundText,
+    confirm: localCopy.confirmPlaygroundConfirm,
+    done: localCopy.deletedPlayground
+  },
+  apis: {
+    title: localCopy.confirmApisTitle,
+    text: localCopy.confirmApisText,
+    confirm: localCopy.confirmApisConfirm,
+    done: localCopy.deletedApis
+  },
+  all: {
+    title: localCopy.confirmAllTitle,
+    text: localCopy.confirmAllText,
+    confirm: localCopy.confirmAllConfirm,
+    done: localCopy.clearedAll
+  }
+}
+
+type CountKey = keyof typeof localCopy.counts
+
+function countText(value: number, key: CountKey): string {
+  const label = value === 1 ? localCopy.countsOne[key] : localCopy.counts[key]
+  return `${value} ${label}`
+}
+
+function restoreSummaryText(summary: RestorePending['summary']): string {
+  return [
+    countText(summary.nodes, 'nodes'),
+    countText(summary.requests, 'requests'),
+    countText(summary.environments, 'environments'),
+    countText(summary.apis, 'apis'),
+    countText(summary.endpoints, 'endpoints')
+  ].join(' · ')
+}
+
+function formatRunTime(iso: string): string {
+  try {
+    return new Intl.DateTimeFormat('es', { dateStyle: 'short', timeStyle: 'short' }).format(
+      new Date(iso)
+    )
+  } catch {
+    return iso
+  }
+}
+
+export function SettingsScreen() {
+  const status = useWorkspaceStore((state) => state.status)
+  const settings = useWorkspaceStore((state) => state.settings)
+  const summary = useWorkspaceStore((state) => state.summary)
+  const corrupt = useWorkspaceStore((state) => state.corrupt)
+  const initWorkspace = useWorkspaceStore((state) => state.init)
+  const updateSettings = useWorkspaceStore((state) => state.updateSettings)
+  const resetSettings = useWorkspaceStore((state) => state.resetSettings)
+  const restoreBackup = useWorkspaceStore((state) => state.restoreBackup)
+  const clearData = useWorkspaceStore((state) => state.clearData)
+  const exportBackup = useWorkspaceStore((state) => state.exportBackup)
+  const dismissCorruptBackup = useWorkspaceStore((state) => state.dismissCorruptBackup)
+  const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
+
+  const apis = useApisStore((state) => state.apis)
+  const endpointsByApi = useApisStore((state) => state.endpointsByApi)
+  const initApis = useApisStore((state) => state.init)
+  const refreshApis = useApisStore((state) => state.refreshList)
+
+  const { toast } = useToast()
+  const fileInputRef = useRef<HTMLInputElement>(null)
+
+  const [resetPrefsOpen, setResetPrefsOpen] = useState(false)
+  const [resetPrefsLoading, setResetPrefsLoading] = useState(false)
+  const [confirmClear, setConfirmClear] = useState<ClearDataScope | null>(null)
+  const [clearing, setClearing] = useState(false)
+  const [restorePending, setRestorePending] = useState<RestorePending | null>(null)
+  const [restoring, setRestoring] = useState(false)
+  const [exporting, setExporting] = useState(false)
+
+  useEffect(() => {
+    void initWorkspace()
+    void initApis()
+    void refreshApis()
+  }, [initWorkspace, initApis, refreshApis])
+
+  const percent = useMemo(() => {
+    if (!summary.limitBytes || summary.limitBytes <= 0) return 0
+    return Math.min(100, Math.round((summary.usedBytes / summary.limitBytes) * 100))
+  }, [summary])
+
+  const syncOtherStores = useCallback(async () => {
+    useEditorStore.getState().reset()
+    resetPlaygroundStore()
+    resetApisStore()
+    await Promise.all([
+      useApisStore.getState().refreshList(),
+      usePlaygroundStore.getState().refreshLocalApis()
+    ])
+  }, [])
+
+  const handlePreference = async (patch: Parameters<typeof updateSettings>[0]) => {
+    const result = await updateSettings(patch)
+    if (result.ok) toast(copy.saved, { tone: 'success' })
+    else toast(copy.saveError, { tone: 'error' })
+  }
+
+  const handleResetPrefs = async () => {
+    setResetPrefsLoading(true)
+    const result = await resetSettings()
+    setResetPrefsLoading(false)
+    setResetPrefsOpen(false)
+    if (result.ok) toast(prefsCopy.resetDone, { tone: 'success' })
+    else toast(copy.saveError, { tone: 'error' })
+  }
+
+  const handleExport = () => {
+    if (exporting) return
+    setExporting(true)
+    const result = exportBackup()
+    if (!result.ok) {
+      setExporting(false)
+      toast(localCopy.exportError, { tone: 'error' })
+      return
+    }
+    const ok = downloadTextFile(createBackupFilename(new Date(), 'backup'), result.value)
+    setExporting(false)
+    if (ok) toast(localCopy.exportDone, { tone: 'success' })
+    else toast(localCopy.exportError, { tone: 'error' })
+  }
+
+  const handleCorruptDownload = () => {
+    if (!corrupt) return
+    const ok = downloadTextFile(
+      createBackupFilename(new Date(), 'corrupt'),
+      corrupt.raw,
+      'application/json'
+    )
+    toast(ok ? localCopy.corruptDownloaded : localCopy.corruptDownloadError, {
+      tone: ok ? 'success' : 'error'
+    })
+  }
+
+  const handleCorruptDismiss = () => {
+    dismissCorruptBackup()
+    toast(localCopy.corruptDismissed, { tone: 'success' })
+  }
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (file.size > 5 * 1024 * 1024) {
+      toast(localCopy.restoreTooBig, { tone: 'error' })
+      return
+    }
+    let text: string
+    try {
+      text = await file.text()
+    } catch {
+      toast(localCopy.restoreReadError, { tone: 'error' })
+      return
+    }
+    const parsed = parseLocalState(text)
+    if (!parsed.ok) {
+      toast(`${localCopy.restoreInvalid} ${parsed.message}`, { tone: 'error' })
+      return
+    }
+    const endpoints = parsed.state.apis.reduce((total, api) => total + api.endpoints.length, 0)
+    const preview = {
+      nodes: parsed.state.nodes.length,
+      requests: parsed.state.requests.length,
+      environments: parsed.state.environments.length,
+      apis: parsed.state.apis.length,
+      endpoints
+    }
+    if (
+      preview.nodes + preview.requests + preview.environments + preview.apis + preview.endpoints ===
+      0
+    ) {
+      toast(localCopy.restoreEmpty, { tone: 'error' })
+      return
+    }
+    setRestorePending({ text, summary: preview })
+  }
+
+  const handleRestore = async () => {
+    if (!restorePending) return
+    setRestoring(true)
+    const result = await restoreBackup(restorePending.text)
+    if (result.ok) {
+      await syncOtherStores()
+    }
+    setRestoring(false)
+    setRestorePending(null)
+    if (result.ok) toast(localCopy.restoreDone, { tone: 'success' })
+    else
+      toast(
+        result.code === 'quota_exceeded'
+          ? es.app.workspace.create.quotaError
+          : localCopy.restoreError,
+        { tone: 'error' }
+      )
+  }
+
+  const handleClear = async () => {
+    if (!confirmClear) return
+    const scope = confirmClear
+    setClearing(true)
+    const result = await clearData(scope)
+    if (result.ok) {
+      await syncOtherStores()
+    }
+    setClearing(false)
+    setConfirmClear(null)
+    if (result.ok) toast(CLEAR_COPY[scope].done, { tone: 'success' })
+    else toast(localCopy.deleteError, { tone: 'error' })
+  }
+
+  if (status === 'idle' || status === 'loading') {
+    return (
+      <div className="ws-page st-page">
+        <p className="ws-card ws-loading" aria-live="polite">
+          <span className="ws-loading-dot" aria-hidden="true" />
+          {copy.loading}
+        </p>
+      </div>
+    )
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="ws-page st-page">
+        <EmptyState
+          title={es.app.workspace.home.loadError}
+          action={
+            <Button variant="secondary" onClick={() => void initWorkspace()}>
+              {es.app.workspace.home.retry}
+            </Button>
+          }
+        />
+      </div>
+    )
+  }
+
+  const clearCopy = confirmClear ? CLEAR_COPY[confirmClear] : null
+
+  return (
+    <div className="ws-page st-page">
+      <header className="ws-page-head">
+        <div>
+          <span className="ws-whisper">{copy.whisper}</span>
+          <h1>{copy.title}</h1>
+          <p>{copy.subtitle}</p>
+        </div>
+      </header>
+
+      <div className="st-layout">
+        {/* ─── Preferencias ─────────────────────────── */}
+        <section className="ws-card st-section" aria-labelledby="st-prefs-title">
+          <header className="st-section-head">
+            <span className="st-section-icon" aria-hidden="true">
+              <SlidersHorizontal size={17} />
+            </span>
+            <div>
+              <h2 id="st-prefs-title">{prefsCopy.title}</h2>
+              <p>{prefsCopy.text}</p>
+            </div>
+          </header>
+
+          <div className="st-prefs-grid">
+            <Select
+              label={prefsCopy.defaultFormatLabel}
+              hint={prefsCopy.defaultFormatHint}
+              value={settings.defaultFormat}
+              options={DEFAULT_FORMATS}
+              onChange={(event) =>
+                void handlePreference({ defaultFormat: event.target.value as FormatId })
+              }
+            />
+            <Select
+              label={prefsCopy.defaultViewLabel}
+              hint={prefsCopy.defaultViewHint}
+              value={settings.defaultEditorView}
+              options={VIEW_OPTIONS}
+              onChange={(event) =>
+                void handlePreference({
+                  defaultEditorView: event.target.value as WorkspaceEditorView
+                })
+              }
+            />
+          </div>
+
+          <label className="st-toggle-row">
+            <span className="st-toggle-copy">
+              <strong>{prefsCopy.reduceMotionLabel}</strong>
+              <span>{prefsCopy.reduceMotionHint}</span>
+            </span>
+            <input
+              type="checkbox"
+              className="st-switch"
+              checked={settings.reduceMotion}
+              onChange={(event) => void handlePreference({ reduceMotion: event.target.checked })}
+            />
+          </label>
+
+          <div className="st-shortcuts">
+            <div className="st-subhead">
+              <Keyboard size={15} aria-hidden="true" />
+              <div>
+                <h3>{prefsCopy.shortcutsTitle}</h3>
+                <p>{prefsCopy.shortcutsText}</p>
+              </div>
+            </div>
+            <ul className="st-shortcut-list">
+              {prefsCopy.shortcuts.map((shortcut) => (
+                <li key={shortcut.keys}>
+                  <kbd>{shortcut.keys}</kbd>
+                  <span>{shortcut.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="st-section-foot">
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<RotateCcw size={14} aria-hidden="true" />}
+              onClick={() => setResetPrefsOpen(true)}
+            >
+              {prefsCopy.reset}
+            </Button>
+          </div>
+        </section>
+
+        {/* ─── Almacenamiento local ─────────────────── */}
+        <section className="ws-card st-section" aria-labelledby="st-local-title">
+          <header className="st-section-head">
+            <span className="st-section-icon" aria-hidden="true">
+              <HardDrive size={17} />
+            </span>
+            <div>
+              <h2 id="st-local-title">{localCopy.title}</h2>
+              <p>{localCopy.text}</p>
+            </div>
+          </header>
+
+          <div className="st-usage">
+            <div className="st-usage-head">
+              <span>{localCopy.usageTitle}</span>
+              <strong>
+                {formatBytes(summary.usedBytes)} / {formatBytes(summary.limitBytes)}
+              </strong>
+            </div>
+            <div
+              className="st-meter"
+              role="progressbar"
+              aria-label={localCopy.usageTitle}
+              aria-valuemin={0}
+              aria-valuemax={summary.limitBytes}
+              aria-valuenow={summary.usedBytes}
+            >
+              <span
+                className={`st-meter-fill${percent >= 100 ? ' is-full' : percent >= 85 ? ' is-near' : ''}`}
+                style={{ width: `${Math.max(percent, 2)}%` }}
+              />
+            </div>
+            <span className="st-usage-percent">{percent}%</span>
+          </div>
+
+          <div className="st-metrics" aria-label={localCopy.summaryTitle}>
+            {(
+              [
+                ['nodes', summary.nodes],
+                ['requests', summary.requests],
+                ['environments', summary.environments],
+                ['apis', summary.apis],
+                ['endpoints', summary.endpoints]
+              ] as const
+            ).map(([key, value]) => (
+              <div key={key} className="st-metric">
+                <strong>{value}</strong>
+                <span>{localCopy[key]}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="st-guest-note">
+            <div>
+              <strong>{localCopy.guestTitle}</strong>
+              <p>{localCopy.guestText}</p>
+            </div>
+            <Button variant="secondary" size="sm" onClick={openAuthNotice}>
+              {localCopy.connect}
+            </Button>
+          </div>
+
+          {corrupt ? (
+            <div className="st-corrupt" role="status">
+              <div className="st-corrupt-head">
+                <AlertTriangle size={16} aria-hidden="true" />
+                <div>
+                  <strong>{localCopy.corruptTitle}</strong>
+                  <p>{localCopy.corruptText}</p>
+                  <code className="st-corrupt-message">{corrupt.message}</code>
+                </div>
+              </div>
+              <div className="st-row-actions">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Download size={14} aria-hidden="true" />}
+                  onClick={handleCorruptDownload}
+                >
+                  {localCopy.corruptDownload}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={handleCorruptDismiss}>
+                  {localCopy.corruptDismiss}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="st-subsection">
+            <div className="st-subhead">
+              <Database size={15} aria-hidden="true" />
+              <div>
+                <h3>{localCopy.backupTitle}</h3>
+                <p>{localCopy.backupText}</p>
+              </div>
+            </div>
+            <div className="st-row-actions">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Download size={14} aria-hidden="true" />}
+                loading={exporting}
+                onClick={handleExport}
+              >
+                {localCopy.export}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Upload size={14} aria-hidden="true" />}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {localCopy.restore}
+              </Button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json,.json"
+                className="sr-only"
+                aria-label={localCopy.restore}
+                onChange={(event) => void handleFileChange(event)}
+              />
+            </div>
+            <p className="st-hint">{localCopy.restoreHint}</p>
+          </div>
+
+          <div className="st-subsection">
+            <div className="st-subhead">
+              <ShieldAlert size={15} aria-hidden="true" />
+              <div>
+                <h3>{localCopy.dataTitle}</h3>
+                <p>{localCopy.dataText}</p>
+              </div>
+            </div>
+
+            <ul className="st-data-list">
+              <li className="st-data-row">
+                <div>
+                  <strong>{localCopy.nodes}</strong>
+                  <p>{localCopy.nodesText}</p>
+                  <span className="st-data-count">{countText(summary.nodes, 'nodes')}</span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<Trash2 size={14} aria-hidden="true" />}
+                  disabled={summary.nodes === 0}
+                  onClick={() => setConfirmClear('nodes')}
+                >
+                  {localCopy.delete}
+                </Button>
+              </li>
+              <li className="st-data-row">
+                <div>
+                  <strong>{localCopy.playgroundTitle}</strong>
+                  <p>{localCopy.playgroundText}</p>
+                  <span className="st-data-count">
+                    {countText(summary.requests, 'requests')} ·{' '}
+                    {countText(summary.environments, 'environments')}
+                  </span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<Trash2 size={14} aria-hidden="true" />}
+                  disabled={summary.requests === 0 && summary.environments === 0}
+                  onClick={() => setConfirmClear('playground')}
+                >
+                  {localCopy.delete}
+                </Button>
+              </li>
+              <li className="st-data-row">
+                <div>
+                  <strong>{localCopy.apisTitle}</strong>
+                  <p>{localCopy.apisText}</p>
+                  <span className="st-data-count">
+                    {countText(summary.apis, 'apis')} · {countText(summary.endpoints, 'endpoints')}
+                  </span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<Trash2 size={14} aria-hidden="true" />}
+                  disabled={summary.apis === 0}
+                  onClick={() => setConfirmClear('apis')}
+                >
+                  {localCopy.delete}
+                </Button>
+              </li>
+              <li className="st-data-row">
+                <div>
+                  <strong>{localCopy.preferencesTitle}</strong>
+                  <p>{localCopy.preferencesText}</p>
+                </div>
+                <Button variant="ghost" size="sm" onClick={() => setResetPrefsOpen(true)}>
+                  {localCopy.resetShort}
+                </Button>
+              </li>
+            </ul>
+
+            <div className="st-danger">
+              <div>
+                <strong>{localCopy.clearAllTitle}</strong>
+                <p>{localCopy.clearAllText}</p>
+              </div>
+              <Button
+                variant="danger"
+                size="sm"
+                icon={<Trash2 size={14} aria-hidden="true" />}
+                onClick={() => setConfirmClear('all')}
+              >
+                {localCopy.clearAllButton}
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── Cuenta y sincronización ──────────────── */}
+        <section className="ws-card st-section" aria-labelledby="st-account-title">
+          <header className="st-section-head">
+            <span className="st-section-icon" aria-hidden="true">
+              <UserRound size={17} />
+            </span>
+            <div>
+              <h2 id="st-account-title">{accountCopy.title}</h2>
+              <p>{accountCopy.text}</p>
+            </div>
+          </header>
+
+          <div className="st-account">
+            <div className="st-account-status">
+              <div>
+                <span className="st-label">{accountCopy.statusLabel}</span>
+                <div className="st-account-badges">
+                  <Badge tone="neutral" dot>
+                    {accountCopy.guestBadge}
+                  </Badge>
+                  <Badge tone="neutral">
+                    <CloudOff size={12} aria-hidden="true" /> {accountCopy.syncOff}
+                  </Badge>
+                </div>
+                <p>{accountCopy.guestText}</p>
+              </div>
+              <Button variant="primary" size="sm" onClick={openAuthNotice}>
+                {accountCopy.connect}
+              </Button>
+            </div>
+
+            <dl className="st-info-list">
+              <div>
+                <dt>{accountCopy.loginTitle}</dt>
+                <dd>
+                  <span>{accountCopy.loginDisabled}</span>
+                  <Badge tone="neutral">{es.app.screens.comingSoon}</Badge>
+                </dd>
+              </div>
+              <div>
+                <dt>{accountCopy.logoutTitle}</dt>
+                <dd>
+                  <span>{accountCopy.logoutDisabled}</span>
+                  <Badge tone="neutral">—</Badge>
+                </dd>
+              </div>
+              <div>
+                <dt>{accountCopy.syncTitle}</dt>
+                <dd>
+                  <span>{accountCopy.syncText}</span>
+                </dd>
+              </div>
+            </dl>
+            <p className="st-hint">{accountCopy.cloudNote}</p>
+          </div>
+        </section>
+
+        {/* ─── APIs locales y credenciales ──────────── */}
+        <section className="ws-card st-section" aria-labelledby="st-apis-title">
+          <header className="st-section-head">
+            <span className="st-section-icon" aria-hidden="true">
+              <Braces size={17} />
+            </span>
+            <div>
+              <h2 id="st-apis-title">{apisCopy.title}</h2>
+              <p>{apisCopy.text}</p>
+            </div>
+          </header>
+
+          {apis.length === 0 ? (
+            <div className="st-apis-empty">
+              <div>
+                <strong>{apisCopy.emptyTitle}</strong>
+                <p>{apisCopy.emptyText}</p>
+              </div>
+              <Link className="ui-btn ui-btn--secondary ui-btn--sm" to="/app/apis">
+                {apisCopy.openApis}
+              </Link>
+            </div>
+          ) : (
+            <ul className="st-api-list">
+              {apis.map((api) => {
+                const endpoints = endpointsByApi[api.id] ?? []
+                const lastRun = endpoints
+                  .map((endpoint) => endpoint.lastRun)
+                  .filter((run): run is NonNullable<typeof run> => Boolean(run))
+                  .sort((a, b) => b.at.localeCompare(a.at))[0]
+                return (
+                  <li key={api.id} className="st-api-row">
+                    <div className="st-api-info">
+                      <strong>{api.name}</strong>
+                      <code>/api/d/{api.slug}</code>
+                      <span className="st-api-meta">
+                        {countText(endpoints.length, 'endpoints')} ·{' '}
+                        {lastRun
+                          ? `${apisCopy.lastRun}: ${formatRunTime(lastRun.at)} · ${lastRun.status}`
+                          : apisCopy.neverRun}
+                      </span>
+                    </div>
+                    <Link className="ui-btn ui-btn--ghost ui-btn--sm" to={`/app/apis/${api.id}`}>
+                      {apisCopy.openApi}
+                    </Link>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+
+          <dl className="st-info-list">
+            <div>
+              <dt>{apisCopy.keysTitle}</dt>
+              <dd>
+                <span>{apisCopy.keysValue}</span>
+                <Badge tone="neutral">{es.app.screens.comingSoon}</Badge>
+              </dd>
+            </div>
+            <div>
+              <dt>{apisCopy.secretsTitle}</dt>
+              <dd>
+                <span>{apisCopy.secretsValue}</span>
+              </dd>
+            </div>
+          </dl>
+          <p className="st-hint">{apisCopy.keysNote}</p>
+        </section>
+      </div>
+
+      <ConfirmDialog
+        open={resetPrefsOpen}
+        title={prefsCopy.resetTitle}
+        text={prefsCopy.resetText}
+        confirmLabel={prefsCopy.resetConfirm}
+        cancelLabel={es.common.cancel}
+        tone="primary"
+        loading={resetPrefsLoading}
+        onConfirm={() => void handleResetPrefs()}
+        onCancel={() => setResetPrefsOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={confirmClear !== null}
+        title={clearCopy?.title ?? ''}
+        text={clearCopy?.text ?? ''}
+        confirmLabel={clearCopy?.confirm ?? ''}
+        cancelLabel={es.common.cancel}
+        loading={clearing}
+        onConfirm={() => void handleClear()}
+        onCancel={() => setConfirmClear(null)}
+      />
+
+      <ConfirmDialog
+        open={restorePending !== null}
+        title={localCopy.restoreTitle}
+        text={
+          restorePending
+            ? `${localCopy.restoreText}\n\n${restoreSummaryText(restorePending.summary)}`
+            : localCopy.restoreText
+        }
+        confirmLabel={localCopy.restoreConfirm}
+        cancelLabel={es.common.cancel}
+        tone="primary"
+        loading={restoring}
+        onConfirm={() => void handleRestore()}
+        onCancel={() => setRestorePending(null)}
+      />
+    </div>
+  )
+}

@@ -43,7 +43,8 @@ export default defineConfig({
             { label: 'Inicio rápido', slug: 'docs/inicio-rapido' },
             { label: 'Plantillas', slug: 'docs/plantillas' },
             { label: 'Formatos', slug: 'docs/formatos' },
-            { label: 'Editor de nodos', slug: 'docs/editor' }
+            { label: 'Editor de nodos', slug: 'docs/editor' },
+            { label: 'Ajustes del workspace', slug: 'docs/ajustes' }
           ]
         },
         {

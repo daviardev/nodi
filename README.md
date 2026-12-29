@@ -13,7 +13,7 @@ Crea y edita *nodos* (documentos de datos con forma de árbol) por clave y valor
 
 Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado sin configurar nada y desplegar tu propia instancia.
 
-> **Estado del proyecto:** F0–F3 completadas, F6 y F7 completas en su parte local/invitado y F9 local completada. Por decisión del proyecto (D-21) se completó primero la experiencia local/invitado antes de conectar GitHub, Supabase y el servidor. El repositorio incluye la landing completa con demo en vivo, páginas públicas y legales, documentación en `/docs` (Astro Starlight), workspace invitado en `/app` (dashboard, CRUD de nodos, 6 plantillas, editor Árbol · Tabla · Código con undo/redo/autosave e import/export en 5 formatos), Playground de APIs local (con variables, respuesta → nodo y ejecución en sandbox de tus APIs locales desde `/api/d/<slug>/...`) y constructor de APIs local con flujos visuales, generador CRUD, prueba con traza y accesibilidad axe AA; todo con E2E de Playwright. Quedan pendientes de las fases con backend (F4/F5/F8 y automatizaciones v1.1), aparcadas por D-21. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); el detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
+> **Estado del proyecto:** F0–F3 completadas, F6 y F7 completas en su parte local/invitado y F9 local completada. Por decisión del proyecto (D-21) se completó primero la experiencia local/invitado antes de conectar GitHub, Supabase y el servidor. El repositorio incluye la landing completa con demo en vivo, páginas públicas y legales, documentación en `/docs` (Astro Starlight, 15 páginas), workspace invitado en `/app` (con **Ajustes** completos: preferencias, backup/restauración, gestión de datos, cuenta y APIs locales) (dashboard, CRUD de nodos, 6 plantillas, editor Árbol · Tabla · Código con undo/redo/autosave e import/export en 5 formatos), Playground de APIs local (con variables, respuesta → nodo y ejecución en sandbox de tus APIs locales desde `/api/d/<slug>/...`) y constructor de APIs local con flujos visuales, generador CRUD, prueba con traza y accesibilidad axe AA; todo con E2E de Playwright. Quedan pendientes de las fases con backend (F4/F5/F8 y automatizaciones v1.1), aparcadas por D-21. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); el detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
 
 ## Tabla de contenidos
 
@@ -39,6 +39,7 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 | **5 formatos** | Exportar, importar y cambiar entre JSON, TOML, XML, CSV y TS con avisos cuando el formato no puede representar el árbol (nunca se borran datos para “cuadrar”). | F1/F3 |
 | **Plantillas** | Galería integrada (`api_config`, `usuarios`, `producto`, `settings`, `tipos_pedido`, `pedidos`…) y crear un nodo desde plantilla. | F1/F3 |
 | **Modo invitado** | Todo se guarda en `localStorage` (límite 5 MB) con medidor de uso, recuperación de estado corrupto y backup descargable. Sin cuenta. | F2 |
+| **Ajustes** | Preferencias del workspace (formato por defecto, vista inicial del editor, reducir animaciones), almacenamiento local con métricas, **exportar/restaurar backup**, borrado por ámbitos, copia de recuperación, estado de cuenta/sincronización y resumen de APIs locales/credenciales. | F9 |
 | **Cuenta + nube** | Login solo con GitHub vía Supabase Auth, nodos en Supabase con RLS y migración de tus nodos locales a la nube. | F4 |
 | **GitHub** | Explorar repos, ramas y archivos; abrir un archivo como nodo, vincularlo, editar, ver el diff, commit y push a la rama elegida. | F5 |
 | **Playground** | Peticiones REST con método, URL, params, headers, body, auth y variables `{{var}}`; respuesta con estado, tiempo y tamaño; guardar peticiones; proxy para CORS; **respuesta → nodo**; pestaña **APIs** para ejecutar tus APIs locales desde `/api/d/<slug>/...` con traza en sandbox. | F6/F7 |
@@ -106,7 +107,7 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm lint` / `pnpm format` | ESLint / Prettier (formatea el código) | Sí |
 | `pnpm format:check` | Comprueba el formato sin modificar archivos | Sí |
 | `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Sí |
-| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 14 pruebas de editor, Playground, APIs locales, públicas/docs y accesibilidad | Sí (F9 local) |
+| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 16 pruebas de editor, Playground, APIs locales, públicas/docs, ajustes y accesibilidad | Sí (F9 local) |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
 > F0–F3, F6 local, F7 local y F9 local están completas: tooling, tests unitarios/de componentes/E2E, CI, dominio, codecs, persistencia local, workspace invitado, editor de nodos, Playground, constructor de APIs, landing, páginas públicas y docs ya funcionan. Los scripts de Supabase se añadirán en F4.
@@ -199,7 +200,7 @@ El proyecto avanza por fases con criterios de terminado verificables. El detalle
 
 ## Documentación
 
-La documentación pública está en **`/docs`** (Astro Starlight, F9): introducción y modos, inicio rápido, plantillas, formatos y pérdidas, editor, Playground (incluidas las APIs locales), constructor de APIs, publicar APIs, automatizaciones v1.1, GitHub, self-hosting con Vercel + Supabase, seguridad, contribuir y FAQ.
+La documentación pública está en **`/docs`** (Astro Starlight, F9): introducción y modos, inicio rápido, plantillas, formatos y pérdidas, editor, ajustes del workspace, Playground (incluidas las APIs locales), constructor de APIs, publicar APIs, automatizaciones v1.1, GitHub, self-hosting con Vercel + Supabase, seguridad, contribuir y FAQ.
 
 La fuente de verdad técnica y operativa del proyecto sigue siendo [`AGENTS.md`](./AGENTS.md): alcance funcional, modelo de dominio, arquitectura, esquema de base de datos, seguridad, convenciones y roadmap.
 

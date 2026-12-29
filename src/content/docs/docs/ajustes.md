@@ -1,0 +1,46 @@
+---
+title: Ajustes del workspace
+description: Preferencias, almacenamiento local, backup, restauración, gestión de datos y estado de cuenta en Nodi.
+---
+
+La pantalla de **Ajustes** vive en [`/app/ajustes`](/app/ajustes) y reúne todas las opciones del modo invitado/local y del workspace. En modo invitado todo se guarda en `localStorage` (`nodi:v1`).
+
+## Preferencias
+
+- **Formato para nodos nuevos:** formato inicial al crear un nodo en blanco (JSON, TOML, XML, CSV o TS).
+- **Vista inicial del editor:** Árbol, Tabla o Código al abrir un nodo. Puedes cambiar de vista en cualquier momento dentro del editor.
+- **Reducir animaciones:** desactiva animaciones y transiciones del workspace; además se sigue respetando `prefers-reduced-motion` del sistema.
+- **Restablecer preferencias:** vuelve a JSON, vista Árbol y animaciones normales sin tocar nodos, peticiones ni APIs.
+
+Los cambios se guardan al instante en `nodi:v1.settings` y se aplican también tras recargar.
+
+## Almacenamiento local
+
+- **Uso:** medidor de bytes usados sobre el límite de 5 MB y porcentaje.
+- **Contenido guardado:** contadores de nodos, peticiones, entornos, APIs y endpoints.
+- **Copia de recuperación:** si `nodi:v1` estaba corrupto o era de una versión futura, puedes descargar el texto original o descartar la copia.
+
+### Backup y restauración
+
+- **Exportar backup:** descarga `nodi-backup-<fecha>.json` con nodos, peticiones, entornos, APIs y preferencias.
+- **Restaurar backup:** valida el archivo JSON, muestra un resumen de lo que contiene y pide confirmación antes de reemplazar **todos** los datos locales. Si el backup supera la cuota de 5 MB no se aplica nada.
+
+### Gestión de datos
+
+Puedes borrar por ámbitos (con confirmación y sin tocar el resto):
+
+- Todos los **nodos**.
+- Los datos del **Playground** (peticiones y entornos).
+- Todas las **APIs locales** y sus endpoints.
+- **Todos los datos locales**, incluidas preferencias (deja el workspace como recién abierto).
+
+Las variables de sesión del Playground nunca se guardan en `nodi:v1`.
+
+## Cuenta y sincronización
+
+En modo invitado no hay sesión: se muestra el estado **Modo invitado**, la sincronización en la nube desactivada y las opciones de login/cierre deshabilitadas hasta configurar Supabase y GitHub (F4). El botón **Conectar GitHub** abre el aviso honesto de que el modo conectado no está disponible en esta instancia.
+
+## APIs locales y credenciales
+
+- Lista de tus APIs locales con enlace directo al editor, slug y última ejecución.
+- **API keys** y **secretos por API** requieren conectar GitHub y publicar APIs (F8). En invitado puedes diseñar y probar tus APIs en local desde el Playground con todas sus operaciones y traza.

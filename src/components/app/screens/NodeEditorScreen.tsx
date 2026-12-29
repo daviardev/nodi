@@ -71,9 +71,12 @@ export function NodeEditorScreen() {
   const redo = useEditorStore((state) => state.redo)
   const flushSave = useEditorStore((state) => state.flushSave)
   const openCreateSheet = useWorkspaceStore((state) => state.openCreateSheet)
+  const defaultEditorView = useWorkspaceStore((state) => state.settings.defaultEditorView)
   const { toast } = useToast()
 
-  const [view, setView] = useState<EditorView>('tree')
+  const [view, setView] = useState<EditorView>(defaultEditorView)
+  const defaultViewRef = useRef<EditorView>(defaultEditorView)
+  defaultViewRef.current = defaultEditorView
   const [sideOpen, setSideOpen] = useState(false)
   const [pendingFormat, setPendingFormat] = useState<PendingFormatChange | null>(null)
   const [nameDraft, setNameDraft] = useState('')
@@ -85,7 +88,7 @@ export function NodeEditorScreen() {
 
   useEffect(() => {
     if (!id) return
-    setView('tree')
+    setView(defaultViewRef.current)
     setPendingFormat(null)
     setSideOpen(false)
     void loadNode(id)
@@ -93,6 +96,10 @@ export function NodeEditorScreen() {
       void flushSave()
     }
   }, [id, loadNode, flushSave])
+
+  useEffect(() => {
+    setView(defaultEditorView)
+  }, [defaultEditorView])
 
   useEffect(() => {
     if (document.activeElement === nameInputRef.current) return

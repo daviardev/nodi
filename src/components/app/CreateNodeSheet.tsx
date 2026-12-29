@@ -31,12 +31,13 @@ export function CreateNodeSheet() {
   const closeCreateSheet = useWorkspaceStore((state) => state.closeCreateSheet)
   const createNode = useWorkspaceStore((state) => state.createNode)
   const createFromTemplate = useWorkspaceStore((state) => state.createFromTemplate)
+  const defaultFormat = useWorkspaceStore((state) => state.settings.defaultFormat)
   const { toast } = useToast()
   const navigate = useNavigate()
 
   const [mode, setMode] = useState<CreateMode>('blank')
   const [name, setName] = useState('')
-  const [format, setFormat] = useState<FormatId>('json')
+  const [format, setFormat] = useState<FormatId>(defaultFormat)
   const [templateId, setTemplateId] = useState<string>(BUILT_IN_TEMPLATES[0]?.id ?? '')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -53,14 +54,14 @@ export function CreateNodeSheet() {
     } else {
       setMode('blank')
       setName('')
-      setFormat('json')
+      setFormat(defaultFormat)
       setTemplateId(BUILT_IN_TEMPLATES[0]?.id ?? '')
     }
     setError(null)
     setSubmitting(false)
     const timer = window.setTimeout(() => nameInputRef.current?.focus(), 60)
     return () => window.clearTimeout(timer)
-  }, [open, preselectedTemplateId])
+  }, [open, preselectedTemplateId, defaultFormat])
 
   const selectedTemplate = getTemplateById(templateId)
 
@@ -76,7 +77,7 @@ export function CreateNodeSheet() {
         if (name.trim().length === 0) setName(template.name)
       }
     } else {
-      setFormat('json')
+      setFormat(defaultFormat)
     }
   }
 

@@ -852,6 +852,173 @@ export const es = {
       },
       toasts: { copied: 'Copiado ✓', copyError: 'No se pudo copiar' }
     },
+    settings: {
+      whisper: 'Ajustes',
+      title: 'Ajustes del workspace',
+      subtitle:
+        'Preferencias, almacenamiento local, copias de seguridad, cuenta y APIs. En modo invitado todo vive en este navegador.',
+      loading: 'Cargando ajustes…',
+      saved: 'Preferencia guardada',
+      saveError: 'No se pudo guardar la preferencia.',
+      preferences: {
+        title: 'Preferencias del workspace',
+        text: 'Se aplican al crear nodos y abrir el editor en este navegador.',
+        defaultFormatLabel: 'Formato para nodos nuevos',
+        defaultFormatHint: 'Se usa al crear un nodo en blanco.',
+        defaultViewLabel: 'Vista inicial del editor',
+        defaultViewHint: 'Puedes cambiar de vista en cualquier momento dentro del editor.',
+        views: { tree: 'Árbol', table: 'Tabla', code: 'Código' },
+        reduceMotionLabel: 'Reducir animaciones',
+        reduceMotionHint:
+          'Desactiva animaciones y transiciones del workspace. También se respeta la preferencia del sistema.',
+        shortcutsTitle: 'Atajos de teclado',
+        shortcutsText: 'Referencia rápida de los atajos activos.',
+        shortcuts: [
+          { keys: '⌘K / Ctrl+K', label: 'Abrir command palette' },
+          { keys: '⌘N / Ctrl+N', label: 'Crear nodo nuevo' },
+          { keys: '⌘E / Ctrl+E', label: 'Exportar nodo abierto' },
+          { keys: '⌘S / Ctrl+S', label: 'Guardar nodo, petición o endpoint' },
+          { keys: '⌘Z / Ctrl+Z', label: 'Deshacer en el editor' },
+          { keys: '⇧⌘Z / Ctrl+Y', label: 'Rehacer en el editor' },
+          { keys: '⌘Enter / Ctrl+Enter', label: 'Enviar petición en el Playground' }
+        ],
+        reset: 'Restablecer preferencias',
+        resetTitle: '¿Restablecer las preferencias?',
+        resetText:
+          'Se volverán a los valores por defecto (JSON, vista Árbol y animaciones normales). Tus nodos, peticiones y APIs no se tocan.',
+        resetConfirm: 'Restablecer',
+        resetDone: 'Preferencias restablecidas'
+      },
+      local: {
+        title: 'Almacenamiento local',
+        text: 'Todo el modo invitado se guarda en localStorage (clave nodi:v1) con un límite de 5 MB.',
+        usageTitle: 'Espacio usado',
+        summaryTitle: 'Contenido guardado',
+        nodes: 'Nodos',
+        requests: 'Peticiones',
+        environments: 'Entornos',
+        apis: 'APIs',
+        endpoints: 'Endpoints',
+        guestTitle: 'Modo invitado',
+        guestText:
+          'Tu trabajo vive solo en este navegador. No se envía nada a un servidor; conecta GitHub para guardar en la nube (cuando esté disponible).',
+        connect: 'Conectar GitHub',
+        backupTitle: 'Backup y restauración',
+        backupText:
+          'Descarga un archivo JSON con nodos, peticiones, entornos, APIs y preferencias, o restaura una copia anterior.',
+        export: 'Exportar backup',
+        exportDone: 'Backup exportado',
+        exportError: 'No se pudo exportar el backup.',
+        restore: 'Restaurar backup',
+        restoreHint: 'Archivo .json generado por Nodi. Se valida antes de reemplazar nada.',
+        restoreInvalid: 'El archivo no es un backup válido de Nodi.',
+        restoreTooBig: 'El archivo supera el tamaño máximo permitido (5 MB).',
+        restoreReadError: 'No se pudo leer el archivo.',
+        restoreEmpty: 'El backup no contiene ningún dato.',
+        restoreTitle: '¿Restaurar este backup?',
+        restoreText:
+          'Se reemplazarán todos tus datos locales actuales (nodos, peticiones, entornos, APIs y preferencias) por los del backup. Exporta antes una copia si la necesitas.',
+        restoreSummary:
+          '{nodes} nodos · {requests} peticiones · {environments} entornos · {apis} APIs · {endpoints} endpoints',
+        restoreConfirm: 'Restaurar backup',
+        restoreDone: 'Backup restaurado',
+        restoreError: 'No se pudo restaurar el backup.',
+        corruptTitle: 'Copia de recuperación',
+        corruptText:
+          'Nodi encontró datos corruptos o de una versión desconocida en nodi:v1 y arrancó con un estado vacío. Puedes descargar el texto original:',
+        corruptDownload: 'Descargar copia original',
+        corruptDismiss: 'Descartar copia',
+        corruptDownloaded: 'Copia original descargada',
+        corruptDownloadError: 'No se pudo descargar la copia.',
+        corruptDismissed: 'Copia descartada',
+        dataTitle: 'Gestión de datos',
+        dataText:
+          'Elimina conjuntos de datos locales por separado. Estas acciones no se pueden deshacer; exporta un backup antes si quieres conservarlos.',
+        nodesText: 'Todos tus nodos y su contenido.',
+        playgroundTitle: 'Playground',
+        playgroundText:
+          'Peticiones guardadas y entornos locales (las variables de sesión no se guardan).',
+        apisTitle: 'APIs locales',
+        apisText: 'APIs y endpoints diseñados en el constructor local.',
+        preferencesTitle: 'Preferencias',
+        preferencesText: 'Formato por defecto, vista inicial del editor y reducción de movimiento.',
+        delete: 'Borrar',
+        resetShort: 'Restablecer',
+        confirmNodesTitle: '¿Borrar todos los nodos?',
+        confirmNodesText: 'Se eliminarán todos tus nodos locales y no se puede deshacer.',
+        confirmNodesConfirm: 'Borrar nodos',
+        confirmPlaygroundTitle: '¿Borrar los datos del Playground?',
+        confirmPlaygroundText:
+          'Se eliminarán las peticiones guardadas y los entornos locales. Los nodos y APIs no se tocan.',
+        confirmPlaygroundConfirm: 'Borrar Playground',
+        confirmApisTitle: '¿Borrar todas las APIs locales?',
+        confirmApisText: 'Se eliminarán todas las APIs y sus endpoints. Los nodos no se borran.',
+        confirmApisConfirm: 'Borrar APIs',
+        deletedNodes: 'Nodos borrados',
+        deletedPlayground: 'Datos del Playground borrados',
+        deletedApis: 'APIs locales borradas',
+        deleteError: 'No se pudieron borrar los datos.',
+        clearAllTitle: 'Borrar todos los datos locales',
+        clearAllText:
+          'Elimina nodos, peticiones, entornos, APIs y preferencias de este navegador, como si abrieras Nodi por primera vez.',
+        clearAllButton: 'Borrar todo',
+        confirmAllTitle: '¿Borrar todos los datos locales?',
+        confirmAllText:
+          'Se eliminarán TODOS tus datos locales (nodos, peticiones, entornos, APIs y preferencias) y se restablecerá el workspace. Esta acción no se puede deshacer.',
+        confirmAllConfirm: 'Borrar todos los datos',
+        clearedAll: 'Todos los datos locales fueron borrados',
+        counts: {
+          nodes: 'nodos',
+          requests: 'peticiones',
+          environments: 'entornos',
+          apis: 'APIs',
+          endpoints: 'endpoints'
+        },
+        countsOne: {
+          nodes: 'nodo',
+          requests: 'petición',
+          environments: 'entorno',
+          apis: 'API',
+          endpoints: 'endpoint'
+        }
+      },
+      account: {
+        title: 'Cuenta y sincronización',
+        text: 'Estado de la sesión y de la nube en esta instancia.',
+        statusLabel: 'Estado actual',
+        guestBadge: 'Modo invitado',
+        guestText:
+          'No hay ninguna cuenta conectada. Tu trabajo vive solo en este navegador y no se sincroniza en la nube.',
+        connect: 'Conectar GitHub',
+        loginTitle: 'Iniciar sesión',
+        loginDisabled: 'Disponible al configurar Supabase (F4)',
+        logoutTitle: 'Cerrar sesión',
+        logoutDisabled: 'No hay sesión activa',
+        syncTitle: 'Sincronización en la nube',
+        syncOff: 'Desactivada en modo invitado',
+        syncText:
+          'Al conectar GitHub + Supabase, tus nodos y APIs se guardarán en tu cuenta con RLS y podrás migrar los datos locales sin borrar el backup hasta confirmar.',
+        cloudNote:
+          'La cuenta GitHub, la nube y la sincronización están planificadas en F4/F5 (aparcadas por D-21).'
+      },
+      apis: {
+        title: 'APIs locales y credenciales',
+        text: 'Resumen de tus APIs locales. Las API keys y los secretos por API se gestionan al conectar GitHub y publicar (F8).',
+        emptyTitle: 'Sin APIs locales',
+        emptyText: 'Crea una API en el constructor para verla aquí.',
+        openApis: 'Abrir constructor de APIs',
+        openApi: 'Abrir API',
+        endpointCount: 'endpoints',
+        lastRun: 'Última ejecución',
+        neverRun: 'Sin ejecuciones',
+        keysTitle: 'API keys',
+        keysValue: 'Requieren conectar GitHub y publicar (F8)',
+        secretsTitle: 'Secretos por API',
+        secretsValue: 'Cifrado AES-256-GCM en el servidor; no disponibles en invitado',
+        keysNote:
+          'En modo invitado puedes diseñar y probar tus APIs en local desde el Playground con todas sus operaciones y traza.'
+      }
+    },
     screens: {
       home: {
         whisper: 'Workspace',

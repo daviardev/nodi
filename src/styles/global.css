@@ -3,6 +3,7 @@
 @import './ui.css';
 @import './playground.css';
 @import './apis.css';
+@import './settings.css';
 
 /* ─── Fuentes locales ─────────────────────────────── */
 @font-face {
@@ -176,4 +177,15 @@ samp {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Preferencia del workspace: reducir animaciones */
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
 }

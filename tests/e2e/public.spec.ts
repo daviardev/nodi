@@ -10,6 +10,7 @@ const publicPages = [
   '/seguridad',
   '/docs/',
   '/docs/apis/',
+  '/docs/ajustes/',
   '/docs/self-hosting/'
 ]
 

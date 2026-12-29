@@ -1,18 +1,23 @@
 import { create } from 'zustand'
 import { cloneTemplateData, getTemplateById } from '@/domain/node/templates'
 import type { NodeDocument } from '@/domain/node/types'
+import { applyMotionPreference } from '@/lib/motion'
 import {
+  DEFAULT_WORKSPACE_SETTINGS,
   LOCAL_STORAGE_LIMIT_BYTES,
   LocalStorageAdapter,
   StorageError,
   getLocalAdapter,
   isStorageError,
   resetLocalAdapter,
+  type ClearDataScope,
   type CorruptBackup,
+  type LocalDataSummary,
   type NewNodeInput,
   type NodeSummary,
   type StorageErrorCode,
-  type StorageUsage
+  type StorageUsage,
+  type WorkspaceSettings
 } from '@/storage'
 
 export type ActionResult<T> =
@@ -35,6 +40,8 @@ export interface WorkspaceState {
   deleteLoading: boolean
   quota: QuotaState | null
   authNoticeOpen: boolean
+  settings: WorkspaceSettings
+  summary: LocalDataSummary
 
   init: () => Promise<void>
   refresh: () => Promise<void>
@@ -50,6 +57,10 @@ export interface WorkspaceState {
   confirmDelete: () => Promise<ActionResult<void>>
   dismissCorruptBackup: () => void
   exportBackup: () => ActionResult<string>
+  updateSettings: (patch: Partial<WorkspaceSettings>) => Promise<ActionResult<WorkspaceSettings>>
+  resetSettings: () => Promise<ActionResult<WorkspaceSettings>>
+  restoreBackup: (text: string) => Promise<ActionResult<void>>
+  clearData: (scope: ClearDataScope) => Promise<ActionResult<void>>
   dismissQuota: () => void
   reportQuotaExceeded: () => Promise<void>
   openAuthNotice: () => void
@@ -69,7 +80,17 @@ function initialState() {
     deleteTarget: null as NodeSummary | null,
     deleteLoading: false,
     quota: null as QuotaState | null,
-    authNoticeOpen: false
+    authNoticeOpen: false,
+    settings: { ...DEFAULT_WORKSPACE_SETTINGS },
+    summary: {
+      nodes: 0,
+      requests: 0,
+      environments: 0,
+      apis: 0,
+      endpoints: 0,
+      usedBytes: 0,
+      limitBytes: LOCAL_STORAGE_LIMIT_BYTES
+    } as LocalDataSummary
   }
 }
 
@@ -110,8 +131,12 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
 
     const reload = async (): Promise<void> => {
       const adapter = getAdapter()
-      const [nodes, usage] = await Promise.all([adapter.listNodes(), adapter.getUsage()])
-      set({ nodes, usage })
+      const [nodes, summary] = await Promise.all([adapter.listNodes(), adapter.getDataSummary()])
+      set({
+        nodes,
+        summary,
+        usage: { usedBytes: summary.usedBytes, limitBytes: summary.limitBytes }
+      })
     }
 
     return {
@@ -122,10 +147,17 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         set({ status: 'loading', lastError: null })
         try {
           const adapter = getAdapter()
-          const [nodes, usage] = await Promise.all([adapter.listNodes(), adapter.getUsage()])
+          const [nodes, summary, settings] = await Promise.all([
+            adapter.listNodes(),
+            adapter.getDataSummary(),
+            adapter.getSettings()
+          ])
+          applyMotionPreference(settings.reduceMotion)
           set({
             nodes,
-            usage,
+            summary,
+            usage: { usedBytes: summary.usedBytes, limitBytes: summary.limitBytes },
+            settings,
             corrupt: adapter.getCorruptBackup(),
             status: 'ready'
           })
@@ -247,6 +279,58 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         } catch (error) {
           if (isStorageError(error)) return { ok: false, code: error.code }
           return { ok: false, code: 'unknown' }
+        }
+      },
+
+      async updateSettings(patch) {
+        try {
+          const settings = await getAdapter().updateSettings(patch)
+          applyMotionPreference(settings.reduceMotion)
+          set({ settings })
+          return { ok: true, value: settings }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
+      async resetSettings() {
+        try {
+          const settings = await getAdapter().resetSettings()
+          applyMotionPreference(settings.reduceMotion)
+          set({ settings })
+          return { ok: true, value: settings }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
+      async restoreBackup(text) {
+        try {
+          await getAdapter().restoreBackup(text)
+          await reload()
+          const adapter = getAdapter()
+          const settings = await adapter.getSettings()
+          applyMotionPreference(settings.reduceMotion)
+          set({ settings, corrupt: adapter.getCorruptBackup() })
+          return { ok: true, value: undefined }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
+      async clearData(scope) {
+        try {
+          const adapter = getAdapter()
+          await adapter.clearData(scope)
+          await reload()
+          if (scope === 'all') {
+            const settings = await adapter.getSettings()
+            applyMotionPreference(settings.reduceMotion)
+            set({ settings, corrupt: adapter.getCorruptBackup() })
+          }
+          return { ok: true, value: undefined }
+        } catch (error) {
+          return handleError(error)
         }
       },
 

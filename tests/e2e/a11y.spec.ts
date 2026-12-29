@@ -8,6 +8,7 @@ const pages = [
   { path: '/docs/', ready: '.sl-markdown-content' },
   { path: '/app', ready: '.ws-page' },
   { path: '/app/apis', ready: '.ws-page' },
+  { path: '/app/ajustes', ready: '.st-section' },
   { path: '/app/playground', ready: '.pg-builder' }
 ]
 

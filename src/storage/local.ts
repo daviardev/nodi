@@ -40,6 +40,14 @@ import {
   type StorageUsage
 } from './adapter'
 import { LOCAL_STORAGE_LIMIT_BYTES, isQuotaExceededError, utf8ByteLength } from './quota'
+import {
+  DEFAULT_WORKSPACE_SETTINGS,
+  parseWorkspaceSettings,
+  workspaceSettingsSchema,
+  type ClearDataScope,
+  type LocalDataSummary,
+  type WorkspaceSettings
+} from './settings'
 
 export const LOCAL_STORAGE_KEY = 'nodi:v1'
 export const CURRENT_LOCAL_VERSION = 1
@@ -858,6 +866,86 @@ export class LocalStorageAdapter implements StorageAdapter {
       endpoints: api.endpoints.filter((item) => item.id !== endpointId)
     }
     this.commit({ ...this.state, apis })
+  }
+
+  async getDataSummary(): Promise<LocalDataSummary> {
+    this.ensureLoaded()
+    let endpoints = 0
+    for (const api of this.state.apis) endpoints += api.endpoints.length
+    return {
+      nodes: this.state.nodes.length,
+      requests: this.state.requests.length,
+      environments: this.state.environments.length,
+      apis: this.state.apis.length,
+      endpoints,
+      usedBytes: utf8ByteLength(this.serialize(this.state)),
+      limitBytes: this.limitBytes
+    }
+  }
+
+  async getSettings(): Promise<WorkspaceSettings> {
+    this.ensureLoaded()
+    return parseWorkspaceSettings(this.state.settings)
+  }
+
+  async updateSettings(patch: Partial<WorkspaceSettings>): Promise<WorkspaceSettings> {
+    this.ensureLoaded()
+    const current = parseWorkspaceSettings(this.state.settings)
+    const cleanPatch = definedPatch(patch)
+    const parsed = workspaceSettingsSchema.safeParse({ ...current, ...cleanPatch })
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'Las preferencias no son válidas.'
+      )
+    }
+    const settings: WorkspaceSettings = parsed.data
+    this.commit({ ...this.state, settings: { ...this.state.settings, ...settings } })
+    return { ...settings }
+  }
+
+  async resetSettings(): Promise<WorkspaceSettings> {
+    this.ensureLoaded()
+    const defaults = { ...DEFAULT_WORKSPACE_SETTINGS }
+    this.commit({ ...this.state, settings: { ...defaults } })
+    return defaults
+  }
+
+  /**
+   * Restaura un backup JSON completo (estado de `nodi:v1`). Valida y migra antes
+   * de reemplazar el estado; si la cuota falla no deja escrituras a medias.
+   */
+  async restoreBackup(text: string): Promise<void> {
+    this.ensureLoaded()
+    const parsed = parseLocalState(text)
+    if (!parsed.ok) {
+      throw new StorageError(
+        parsed.code === 'unsupported_version' ? 'unsupported_version' : 'invalid_input',
+        parsed.message
+      )
+    }
+    const settings = parseWorkspaceSettings(parsed.state.settings)
+    const next: LocalState = { ...parsed.state, settings: { ...settings } }
+    this.commit(next)
+    this.corrupt = null
+  }
+
+  async clearData(scope: ClearDataScope): Promise<void> {
+    this.ensureLoaded()
+    if (scope === 'all') {
+      this.commit(createEmptyLocalState())
+      this.corrupt = null
+      return
+    }
+    if (scope === 'nodes') {
+      this.commit({ ...this.state, nodes: [] })
+      return
+    }
+    if (scope === 'playground') {
+      this.commit({ ...this.state, requests: [], environments: [] })
+      return
+    }
+    this.commit({ ...this.state, apis: [] })
   }
 
   async getUsage(): Promise<StorageUsage> {

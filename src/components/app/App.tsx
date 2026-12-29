@@ -10,6 +10,7 @@ import { ModulePlaceholderScreen } from './screens/ModulePlaceholderScreen'
 import { NodeEditorScreen } from './screens/NodeEditorScreen'
 import { NodesScreen } from './screens/NodesScreen'
 import { NotFoundScreen } from './screens/NotFoundScreen'
+import { SettingsScreen } from './screens/SettingsScreen'
 import { TemplatesScreen } from './screens/TemplatesScreen'
 
 /** Raíz de la isla React que se monta con `client:only="react"` en `/app/*`. */
@@ -28,7 +29,7 @@ export default function App() {
               <Route path="/app/apis" element={<ApisScreen />} />
               <Route path="/app/apis/:id" element={<ApiEditorScreen />} />
               <Route path="/app/github" element={<ModulePlaceholderScreen screen="github" />} />
-              <Route path="/app/ajustes" element={<ModulePlaceholderScreen screen="settings" />} />
+              <Route path="/app/ajustes" element={<SettingsScreen />} />
               <Route path="*" element={<NotFoundScreen />} />
             </Routes>
           </AppShell>

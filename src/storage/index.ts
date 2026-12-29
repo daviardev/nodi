@@ -29,4 +29,14 @@ export {
   utf8ByteLength
 } from './quota'
 export { createBackupFilename, corruptBackupText, downloadTextFile } from './backup'
+export {
+  DEFAULT_WORKSPACE_SETTINGS,
+  EDITOR_VIEW_IDS,
+  parseWorkspaceSettings,
+  workspaceSettingsSchema,
+  type ClearDataScope,
+  type LocalDataSummary,
+  type WorkspaceEditorView,
+  type WorkspaceSettings
+} from './settings'
 export { getLocalAdapter, resetLocalAdapter } from './instance'
