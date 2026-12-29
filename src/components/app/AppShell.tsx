@@ -16,8 +16,12 @@ import {
   X
 } from 'lucide-react'
 import { es } from '@/i18n/es'
+import { useWorkspaceStore } from '@/stores/workspace'
 import { BrandLogo } from './BrandLogo'
 import { CommandPalette } from './CommandPalette'
+import { CreateNodeSheet } from './CreateNodeSheet'
+import { RecoveryBanner } from './RecoveryBanner'
+import { WorkspaceDialogs } from './WorkspaceDialogs'
 
 interface AppShellProps {
   children: ReactNode
@@ -64,6 +68,12 @@ export function AppShell({ children }: AppShellProps) {
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const initWorkspace = useWorkspaceStore((state) => state.init)
+  const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
+
+  useEffect(() => {
+    void initWorkspace()
+  }, [initWorkspace])
 
   useEffect(() => {
     setMobileOpen(false)
@@ -152,6 +162,9 @@ export function AppShell({ children }: AppShellProps) {
             <div className="app-guest-text">
               <strong>{shell.guestBadge}</strong>
               <span>{shell.guestNote}</span>
+              <button type="button" className="app-guest-connect" onClick={() => openAuthNotice()}>
+                {es.app.workspace.home.connectGithub}
+              </button>
             </div>
           </div>
           <a className="app-sidebar-back" href="/">
@@ -236,11 +249,16 @@ export function AppShell({ children }: AppShellProps) {
         </header>
 
         <main id="app-contenido" className="app-content">
-          {children}
+          <div className="app-content-inner">
+            <RecoveryBanner />
+            {children}
+          </div>
         </main>
       </div>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <CreateNodeSheet />
+      <WorkspaceDialogs />
     </div>
   )
 }

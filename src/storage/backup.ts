@@ -16,7 +16,13 @@ export function downloadTextFile(
   text: string,
   mimeType = 'application/json'
 ): boolean {
-  if (typeof document === 'undefined' || typeof URL === 'undefined') return false
+  if (
+    typeof document === 'undefined' ||
+    typeof URL === 'undefined' ||
+    typeof URL.createObjectURL !== 'function'
+  ) {
+    return false
+  }
   const blob = new Blob([text], { type: `${mimeType};charset=utf-8` })
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')

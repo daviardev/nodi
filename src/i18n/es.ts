@@ -70,6 +70,143 @@ export const es = {
       text: 'Revisa la dirección o vuelve al inicio del workspace.',
       back: 'Volver al inicio'
     },
+    workspace: {
+      home: {
+        title: 'Tus nodos',
+        subtitle:
+          'Crea, edita y exporta estructuras sin escribir código. Todo se guarda en este navegador.',
+        recentTitle: 'Recientes',
+        recentEmptyTitle: 'Aún no hay nodos',
+        recentEmptyText:
+          'Empieza en blanco o elige una plantilla: configuraciones, listas, productos y más.',
+        seeAll: 'Ver todos',
+        templatesTitle: 'Plantillas destacadas',
+        templatesAll: 'Ver todas',
+        storageTitle: 'Almacenamiento local',
+        storageHint: 'Límite del modo invitado',
+        storageUsed: 'usados de',
+        quickTitle: 'Accesos rápidos',
+        createFirst: 'Crear mi primer nodo',
+        startFromTemplate: 'Empezar con una plantilla',
+        guestTitle: 'Modo invitado',
+        guestText:
+          'Tu trabajo vive solo en este navegador. Conecta GitHub para guardarlo en la nube y sincronizar repositorios.',
+        connectGithub: 'Conectar GitHub',
+        loading: 'Cargando tus nodos…',
+        loadError: 'No se pudo leer el almacenamiento local.',
+        retry: 'Reintentar',
+        quick: {
+          playground: 'Playground',
+          apis: 'APIs',
+          github: 'GitHub',
+          settings: 'Ajustes'
+        }
+      },
+      nodes: {
+        title: 'Todos tus nodos',
+        subtitle: 'Ábrelos, renómbralos, duplícalos o elimínalos. Todo vive en este navegador.',
+        searchLabel: 'Buscar nodos',
+        searchPlaceholder: 'Buscar por nombre o formato…',
+        results: 'resultados',
+        emptyTitle: 'Todavía no hay nodos',
+        emptyText: 'Crea un nodo en blanco o empieza por una plantilla.',
+        noResultsTitle: 'Sin resultados',
+        noResultsText: 'Prueba con otro nombre o formato.',
+        loading: 'Cargando nodos…'
+      },
+      node: {
+        updated: 'Actualizado',
+        created: 'Creado',
+        size: 'Tamaño',
+        format: 'Formato',
+        open: 'Abrir',
+        rename: 'Renombrar',
+        duplicate: 'Duplicar',
+        delete: 'Eliminar',
+        actionsLabel: 'Acciones de',
+        back: 'Volver a nodos',
+        notFoundTitle: 'No encontramos ese nodo',
+        notFoundText: 'Puede que lo hayas eliminado o que el enlace no sea correcto.',
+        loading: 'Cargando nodo…',
+        previewTitle: 'Vista previa',
+        previewHint:
+          'Así se exporta tu nodo ahora mismo. El editor completo de árbol, tabla y código llegará en la siguiente fase.',
+        emptyPreview: '(vacío)',
+        comingSoon: 'Editor completo en F3'
+      },
+      templates: {
+        title: 'Plantillas',
+        subtitle:
+          'Empieza con una estructura lista: configuraciones, listas, productos y más. Puedes editarla después.',
+        use: 'Usar plantilla',
+        using: 'Creando…',
+        categories: {
+          config: 'Configuración',
+          datos: 'Datos',
+          comercio: 'Comercio',
+          tipos: 'Tipos'
+        },
+        empty: 'No hay plantillas disponibles.'
+      },
+      create: {
+        title: 'Crear nuevo nodo',
+        description: 'Ponle un nombre y elige cómo empezar.',
+        modeLabel: 'Cómo empezar',
+        modeBlank: 'En blanco',
+        modeTemplate: 'Desde plantilla',
+        nameLabel: 'Nombre del nodo',
+        namePlaceholder: 'mi_nodo',
+        nameRequired: 'Escribe un nombre para el nodo.',
+        nameTooLong: 'El nombre admite como máximo 120 caracteres.',
+        formatLabel: 'Formato',
+        templateLabel: 'Plantilla',
+        templateHint: 'La plantilla fija el formato y los datos iniciales.',
+        submit: 'Crear nodo',
+        creating: 'Creando…',
+        cancel: 'Cancelar',
+        quotaError: 'No queda espacio en este navegador. Exporta un backup o elimina algún nodo.',
+        genericError: 'No se pudo crear el nodo. Inténtalo de nuevo.'
+      },
+      rename: {
+        title: 'Renombrar nodo',
+        description: 'Cambia el nombre visible del nodo.',
+        label: 'Nombre',
+        submit: 'Guardar',
+        saving: 'Guardando…',
+        error: 'No se pudo renombrar el nodo.'
+      },
+      delete: {
+        title: '¿Eliminar este nodo?',
+        text: 'Se borrará de este navegador y no se puede deshacer.',
+        confirm: 'Eliminar',
+        cancel: 'Cancelar',
+        error: 'No se pudo eliminar el nodo.'
+      },
+      quota: {
+        title: 'Almacenamiento lleno',
+        text: 'Has alcanzado el límite de 5 MB del modo invitado. Lo que ya tienes guardado está a salvo, pero no se pueden añadir más datos.',
+        usage: 'Uso actual',
+        export: 'Exportar backup',
+        exported: 'Backup descargado',
+        exportError: 'No se pudo generar el backup.',
+        connect: 'Conectar GitHub',
+        close: 'Entendido'
+      },
+      recovery: {
+        title: 'Recuperamos tu workspace',
+        text: 'El estado guardado en este navegador no se pudo leer. Hemos arrancado con un workspace vacío y conservamos una copia del contenido original para que puedas descargarla.',
+        download: 'Descargar backup',
+        downloaded: 'Backup descargado',
+        dismiss: 'Descartar copia',
+        dismissed: 'Copia descartada'
+      },
+      toasts: {
+        created: 'Nodo creado',
+        duplicated: 'Nodo duplicado',
+        renamed: 'Nodo renombrado',
+        deleted: 'Nodo eliminado'
+      }
+    },
     screens: {
       home: {
         whisper: 'Workspace',
@@ -261,6 +398,16 @@ export const es = {
     createNode: 'Crear nodo'
   },
   pages: {
+    notFound: {
+      title: 'Página no encontrada',
+      description: 'La página que buscas no existe en Nodi.',
+      badge: '404',
+      heading: 'Esta página no existe',
+      text: 'Puede que el enlace haya cambiado o que la página todavía no esté disponible. Vuelve al inicio o explora las plantillas.',
+      home: 'Ir al inicio',
+      templates: 'Ver plantillas',
+      docs: 'Leer docs'
+    },
     product: {
       title: 'Producto',
       description: 'Cómo funciona Nodi: editor visual, formatos, GitHub y APIs (en construcción).',

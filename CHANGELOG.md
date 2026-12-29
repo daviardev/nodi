@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- **Workspace invitado (F2):** isla React en `/app` con sidebar colapsable, topbar, menú móvil y command palette `⌘K`; dashboard **Inicio** con nodos recientes, hoja de creación (en blanco o desde plantilla), medidor de 5 MB, plantillas destacadas y banner de invitado; pantallas **Nodos** (búsqueda y CRUD con renombrar, duplicar y eliminar con confirmación), **Plantillas** (galería de las 6 integradas) y **Nodo** (vista previa real con los codecs); recuperación de JSON corrupto con backup descargable; diálogo de cuota con exportar backup y aviso honesto de auth; fallback 404 para recargar `/app/nodos/:id` en estático.
+- **Persistencia local (F2):** `StorageAdapter`/`LocalStorageAdapter` sobre `nodi:v1` con migración versionada, límite duro de 5 MB medido en bytes UTF-8, manejo de `QuotaExceededError` sin escrituras parciales, conflicto por `baseUpdatedAt` y helpers de backup.
+- **Primitivos UI (F2):** `Button`, `IconButton`, `Input`, `Select`, `Badge`, `Dialog`, `Sheet`, `Tabs`, `Toast`, `Tooltip`, `EmptyState` y `ConfirmDialog` con tokens y tests de componentes.
 - **Dominio de nodos (F1):** tipos `DataValue`, `NodeDocument` y `Path`; operaciones de árbol inmutables (`getAtPath`, `setAtPath`, `removeAtPath`, `renameKey`, `moveItem`, `duplicateAtPath`, `wrapInObject`, `wrapInArray`, `validateTree`) con errores tipados, profundidad máxima 32 y protección frente a claves de prototipo.
 - **Formatos (F1):** codecs JSON, TOML (`smol-toml`), XML (`fast-xml-parser` + emisor propio), CSV (`papaparse`) y TS con emisor y parser de literales propio sin `eval`; avisos de pérdida (`null_omitido`, `xml_tipos_como_texto`, `xml_nombres_saneados`, `celda_json`) y detección por extensión.
 - **Plantillas integradas (F1):** `api_config`, `usuarios`, `producto`, `settings`, `tipos_pedido` y `pedidos`, validadas con Zod.

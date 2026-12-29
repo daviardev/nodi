@@ -2,9 +2,9 @@
 
 Nodi se construye por fases con criterios de terminado verificables. La fuente completa (tareas, checkboxes, decisiones y bitácora) es [`AGENTS.md` §16](./AGENTS.md#16-hoja-de-ruta-por-fases); este archivo es el resumen público.
 
-## Estado actual: F1 completada · siguiente F2 — Persistencia local y dashboard
+## Estado actual: F2 completada · siguiente F3 — Editor de nodos
 
-Base cerrada: tooling, tokens, fuentes, landing open source (hero interactivo, header y footer), páginas placeholder honestas, archivos de comunidad, CI y `LICENSE` MIT. Dominio puro completo: operaciones de árbol inmutables, codecs JSON/TOML/XML/CSV/TS con avisos y parser TS propio sin `eval`, y 6 plantillas integradas. Sin backend todavía: la app funciona en modo invitado sin variables de Supabase. Siguiente: persistencia local (`nodi:v1`), isla React en `/app` y dashboard invitado.
+Base cerrada: tooling, tokens, fuentes, landing open source (hero interactivo, header y footer), páginas placeholder honestas, archivos de comunidad, CI y `LICENSE` MIT. Dominio puro completo (operaciones de árbol, codecs JSON/TOML/XML/CSV/TS con parser TS propio sin `eval`, 6 plantillas) y workspace invitado en `/app`: dashboard, CRUD local de nodos, galería de plantillas, persistencia en `localStorage` (`nodi:v1`, límite 5 MB) con recuperación de estado corrupto y avisos de cuota. Sin backend todavía. Siguiente: editor de nodos con vistas Árbol · Tabla · Código, undo/redo, autosave y export/import.
 
 ## Fases
 
@@ -12,7 +12,7 @@ Base cerrada: tooling, tokens, fuentes, landing open source (hero interactivo, h
 |---|---|---|
 | **F0** | Fundaciones: repo, tooling, tokens, landing open source, comunidad y CI. | Completada |
 | **F1** | Dominio puro: nodos, operaciones de árbol, codecs JSON/TOML/XML/CSV/TS, parser de literales TS y plantillas con tests. | Completada |
-| **F2** | Persistencia local (`nodi:v1`, límite 5 MB), shell de la app con React y dashboard en modo invitado. | Pendiente |
+| **F2** | Persistencia local (`nodi:v1`, límite 5 MB), shell de la app con React y dashboard en modo invitado. | Completada |
 | **F3** | Editor de nodos (Árbol · Tabla · Código), undo/redo, autosave, import/export, CodeMirror y E2E. | Pendiente |
 | **F4** | Cuenta con GitHub + Supabase: OAuth, RLS, migración invitado → nube y guía de self-hosting. | Pendiente |
 | **F5** | Integración GitHub: repos, ramas, archivos, diff, commit y push con manejo de conflictos. | Pendiente |

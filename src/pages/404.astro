@@ -1,0 +1,60 @@
+---
+import { AppFallback } from '@/components/app/AppFallback'
+import SiteFooter from '@/components/Home/SiteFooter.astro'
+import SiteHeader from '@/components/Home/SiteHeader.astro'
+import Layout from '@/layouts/Layout.astro'
+import { es } from '@/i18n/es'
+import '@/styles/app.css'
+
+const copy = es.pages.notFound
+---
+
+<Layout title={copy.title} description={copy.description}>
+  <script is:inline>
+    if (location.pathname.startsWith('/app')) {
+      document.documentElement.classList.add('app-fallback')
+    }
+  </script>
+
+  <div class="public-404">
+    <SiteHeader />
+    <main id="contenido">
+      <section class="placeholder-section">
+        <div class="placeholder-bg" aria-hidden="true">
+          <div class="blob blob-1"></div>
+          <div class="blob blob-2"></div>
+          <div class="blob blob-3"></div>
+        </div>
+        <div class="placeholder-card">
+          <span class="placeholder-badge">{copy.badge}</span>
+          <h1>{copy.heading}</h1>
+          <p>{copy.text}</p>
+          <div class="placeholder-actions">
+            <a class="page-cta" href="/">
+              {copy.home}
+            </a>
+            <a class="page-cta-ghost" href="/plantillas">
+              {copy.templates}
+            </a>
+            <a class="page-cta-ghost" href="/docs">
+              {copy.docs}
+            </a>
+            <a
+              class="page-cta-ghost"
+              href={es.site.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {es.home.header.nav.github} ↗
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <SiteFooter />
+  </div>
+
+  <div class="app-fallback-root">
+    <AppFallback client:only="react" />
+  </div>
+</Layout>

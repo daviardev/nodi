@@ -770,3 +770,16 @@ body {
     scroll-behavior: auto;
   }
 }
+
+/* ─── Fallback de rutas /app/* en el 404 estático ─── */
+.app-fallback-root {
+  display: none;
+}
+
+html.app-fallback .app-fallback-root {
+  display: block;
+}
+
+html.app-fallback .public-404 {
+  display: none;
+}
