@@ -1,0 +1,11 @@
+---
+import Placeholder from '@/components/Home/Placeholder.astro'
+import PageLayout from '@/layouts/PageLayout.astro'
+import { es } from '@/i18n/es'
+
+const page = es.pages.templates
+---
+
+<PageLayout title={page.title} description={page.description}>
+  <Placeholder title={page.title} text={page.detail} />
+</PageLayout>

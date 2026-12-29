@@ -56,10 +56,9 @@ const { title, description } = Astro.props
     />
   </head>
   <body>
-    <div class="h-full">
-      <main class="h-full flex justify-center">
-        <slot />
-      </main>
-    </div>
+    <a class="skip-link" href="#contenido">
+      {es.common.skipToContent}
+    </a>
+    <slot />
   </body>
 </html>

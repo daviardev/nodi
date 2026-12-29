@@ -4,6 +4,11 @@
  * Los keyframes de marca viven en global.css.
  */
 
+/* ─── Hero con header sticky ──────────────────────── */
+.hero-section {
+  min-height: calc(100svh - 64px);
+}
+
 /* ─── Fondo pastel ────────────────────────────────── */
 .blob {
   position: absolute;
@@ -72,6 +77,44 @@
   animation: fadeUp var(--nodi-duration-fade) 0.22s var(--nodi-ease) both;
 }
 
+.oss-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  padding: 6px 13px;
+  border: 1px solid var(--nodi-border-faint);
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-surface-glass-soft);
+  box-shadow: var(--nodi-shadow-soft);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--nodi-text-soft);
+  font-family: var(--nodi-font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  animation: fadeUp var(--nodi-duration-fade) var(--nodi-ease) both;
+  transition:
+    transform var(--nodi-duration-hover) var(--nodi-ease),
+    border-color var(--nodi-duration-hover) var(--nodi-ease),
+    color var(--nodi-duration-hover) var(--nodi-ease);
+}
+
+.oss-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--nodi-brand);
+  color: var(--nodi-brand);
+}
+
+.oss-pill-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--nodi-brand);
+}
+
 .actions {
   display: flex;
   gap: 12px;
@@ -81,23 +124,52 @@
   animation: fadeUp var(--nodi-duration-fade) 0.32s var(--nodi-ease) both;
 }
 
-.hint {
-  margin-top: 22px;
-  font-size: 12px;
-  color: var(--nodi-text-faint);
-  letter-spacing: 0.3px;
+.cta-notes {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
   justify-content: center;
-  animation: fadeUp var(--nodi-duration-fade) 0.42s var(--nodi-ease) both;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 12px 0 0;
+  font-family: var(--nodi-font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--nodi-text-faint);
+  line-height: 1.4;
+  animation: fadeUp var(--nodi-duration-fade) 0.36s var(--nodi-ease) both;
+}
+
+.cta-notes-sep {
+  color: var(--nodi-text-divider);
+}
+
+.repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 4px 8px;
+  border-radius: var(--nodi-radius-pill);
+  color: var(--nodi-brand);
+  font-family: var(--nodi-font-sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  animation: fadeUp var(--nodi-duration-fade) 0.4s var(--nodi-ease) both;
+  transition: background-color var(--nodi-duration-hover) var(--nodi-ease);
+}
+
+.repo-link:hover {
+  background: var(--nodi-brand-tint);
+  text-decoration: underline;
 }
 
 /* ─── Botones ─────────────────────────────────────── */
 .btn-main,
 .btn-gh {
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -402,10 +474,6 @@
   .sub {
     margin-bottom: 24px;
   }
-
-  .hint {
-    max-width: 340px;
-  }
 }
 
 @media (max-width: 767px) {
@@ -431,12 +499,6 @@
     height: 44px;
     font-size: 12px;
     padding: 0 16px;
-  }
-
-  .hint {
-    margin-top: 18px;
-    font-size: 11px;
-    max-width: 260px;
   }
 
   .blob {

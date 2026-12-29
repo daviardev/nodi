@@ -6,14 +6,22 @@ export const es = {
   app: {
     name: 'Nodi'
   },
+  site: {
+    repoUrl: 'https://github.com/daviardev/nodi',
+    issuesUrl: 'https://github.com/daviardev/nodi/issues',
+    discussionsUrl: 'https://github.com/daviardev/nodi/discussions',
+    contributeUrl: 'https://github.com/daviardev/nodi/blob/main/README.md#contribuir',
+    license: 'MIT'
+  },
   meta: {
     home: {
       title: 'Inicio',
       description:
-        'Edita estructuras sin código - Conecta nodos, organiza datos y exporta JSON, TOML, XML o CSV - Todo de forma visual'
+        'Edita estructuras sin código - Conecta nodos, organiza datos y exporta a JSON, TOML, XML, CSV o TS — o conviértelos en una API. Visual, o en código cuando quieras.'
     }
   },
   common: {
+    skipToContent: 'Saltar al contenido',
     formats: {
       json: 'JSON',
       toml: 'TOML',
@@ -23,25 +31,38 @@ export const es = {
     }
   },
   home: {
+    header: {
+      homeLabel: 'Nodi · Inicio',
+      navLabel: 'Navegación principal',
+      mobileNavLabel: 'Navegación móvil',
+      nav: {
+        product: 'Producto',
+        templates: 'Plantillas',
+        apis: 'APIs',
+        docs: 'Docs',
+        github: 'GitHub'
+      },
+      login: 'Iniciar sesión',
+      createNode: 'Crear nodo',
+      openMenu: 'Abrir menú',
+      closeMenu: 'Cerrar menú'
+    },
     hero: {
       lockupLabel: 'Nodi',
+      ossPill: 'Open source · MIT',
+      ossPillLabel: 'Ver Nodi en GitHub: open source con licencia MIT',
       headline: {
         line1: 'Edita estructuras',
         accent: 'sin escribir',
         line2: 'código'
       },
       subtitle:
-        'Conecta nodos, organiza datos y exporta a JSON, TOML, XML o CSV — todo de forma visual.',
+        'Conecta nodos, organiza datos y exporta a JSON, TOML, XML, CSV o TS — o conviértelos en una API. Visual, o en código cuando quieras.',
       ctaPrimary: 'Crear nuevo nodo',
       ctaSecondary: 'Continúa con GitHub',
-      hint: {
-        commandKey: '⌘',
-        newKey: 'N',
-        newLabel: 'nuevo nodo',
-        exportKey: 'E',
-        exportLabel: 'exportar',
-        separator: '·'
-      },
+      ctaPrimaryNote: 'Sin cuenta · se guarda en este navegador',
+      ctaSecondaryNote: 'Nube + GitHub',
+      repoLink: 'Ver código en GitHub',
       demo: {
         jsonOutputTitle: 'Salida JSON',
         validatedChip: 'Validado ✓',
@@ -78,7 +99,118 @@ export const es = {
           csvJsonCell: 'Las celdas con objetos o listas se guardan como JSON.'
         }
       }
+    },
+    authNotice: {
+      title: 'Conectado no disponible en esta instancia',
+      text: 'El acceso con GitHub y la nube se activa al configurar Supabase. Mientras tanto, puedes crear y probar nodos en modo invitado, sin cuenta.',
+      createGuest: 'Crear nodo sin cuenta',
+      close: 'Entendido',
+      closeLabel: 'Cerrar aviso'
+    },
+    footer: {
+      tagline: 'Edita estructuras sin escribir código. Y cuando quieras, escribe el código.',
+      columns: {
+        product: {
+          title: 'Producto',
+          editor: 'Editor',
+          templates: 'Plantillas',
+          apis: 'APIs',
+          playground: 'Playground'
+        },
+        resources: {
+          title: 'Recursos',
+          docs: 'Docs',
+          changelog: 'Changelog',
+          openSource: 'Open source',
+          license: 'Licencia'
+        },
+        community: {
+          title: 'Comunidad',
+          github: 'GitHub',
+          issues: 'Issues',
+          contribute: 'Contribuir',
+          discussions: 'Discussions'
+        },
+        legal: {
+          title: 'Legal',
+          privacy: 'Privacidad',
+          terms: 'Términos',
+          security: 'Seguridad'
+        }
+      },
+      madeWithBeforeYear: 'Hecho con ♥ en código abierto · MIT · ©',
+      madeWithAfterYear: 'Nodi'
     }
+  },
+  placeholder: {
+    badge: 'En construcción',
+    backHome: 'Volver al inicio',
+    createNode: 'Crear nodo'
+  },
+  pages: {
+    product: {
+      title: 'Producto',
+      description: 'Cómo funciona Nodi: editor visual, formatos, GitHub y APIs (en construcción).',
+      detail:
+        'Aquí contaremos cómo funciona Nodi: editor visual, formatos, GitHub, Playground y APIs. Por ahora, la demo interactiva del inicio ya te deja editar un nodo y probar una API simulada.'
+    },
+    templates: {
+      title: 'Plantillas',
+      description: 'Galería de plantillas de Nodi (en construcción).',
+      detail:
+        'La galería de plantillas (config API, lista de usuarios, producto XML, settings TOML, tipos TS y pedidos) llegará en las próximas fases. Mientras tanto, puedes crear un nodo en modo invitado.'
+    },
+    apis: {
+      title: 'APIs',
+      description: 'Constructor visual de APIs de Nodi (en construcción).',
+      detail:
+        'El constructor de APIs con flujos visuales, generador CRUD y pruebas locales y en servidor llegará en las próximas fases. La demo del inicio ya simula una petición GET.'
+    },
+    docs: {
+      title: 'Documentación',
+      description: 'Documentación pública de Nodi (en construcción).',
+      detail:
+        'La documentación pública (inicio rápido, formatos, APIs, self-hosting y seguridad) se publicará con Starlight más adelante. Mientras tanto, el README del repositorio ya explica cómo empezar.'
+    },
+    openSource: {
+      title: 'Open source',
+      description: 'Información open source de Nodi (en construcción).',
+      detail:
+        'La página open source con arquitectura, self-hosting y licencia MIT llegará en la fase de pulido. El código ya es abierto en GitHub y puedes seguirlo desde allí.'
+    },
+    changelog: {
+      title: 'Changelog',
+      description: 'Cambios de Nodi (en construcción).',
+      detail: 'El changelog con las releases de Nodi llegará en la fase de pulido.'
+    },
+    privacy: {
+      title: 'Privacidad',
+      description: 'Política de privacidad de Nodi (en construcción).',
+      detail:
+        'La política de privacidad de la instancia hosted llegará antes de publicar la v1. En modo invitado, tus nodos viven solo en este navegador.'
+    },
+    terms: {
+      title: 'Términos',
+      description: 'Términos de uso de Nodi (en construcción).',
+      detail: 'Los términos de uso de la instancia hosted llegarán antes de publicar la v1.'
+    },
+    security: {
+      title: 'Seguridad',
+      description: 'Seguridad y reporte de vulnerabilidades de Nodi (en construcción).',
+      detail:
+        'El modelo de seguridad y la guía para reportar vulnerabilidades se publicarán en la fase de pulido. El código es abierto bajo licencia MIT.'
+    }
+  },
+  appPlaceholder: {
+    metaTitle: 'Workspace en construcción',
+    metaDescription:
+      'El workspace de Nodi está en construcción. Mientras tanto, prueba la demo interactiva.',
+    brandBadge: 'Modo invitado',
+    badge: 'Workspace en construcción',
+    title: 'Tu workspace está en camino',
+    text: 'El editor de nodos, las plantillas, el Playground y las APIs llegarán en las próximas fases. La landing ya incluye una demo interactiva para probar formatos y una API simulada.',
+    backHome: 'Volver al inicio',
+    footnote: 'Modo invitado · no requiere cuenta ni variables de Supabase'
   }
 } as const
 
