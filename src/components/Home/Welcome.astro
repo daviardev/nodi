@@ -1,9 +1,21 @@
 ---
 import { es } from '@/i18n/es'
+import { DEMO_FORMAT_ORDER } from '@/lib/hero-demo'
 import '@/styles/hero.css'
 
 const { common } = es
 const { hero } = es.home
+const demo = hero.demo
+const demoCopy = {
+  copy: demo.copy,
+  copied: demo.copied,
+  copyError: demo.copyError,
+  send: demo.send,
+  sending: demo.sending,
+  resend: demo.resend,
+  tryWith: demo.tryWith
+}
+const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
 ---
 
 <div class="fixed inset-0 z-0 overflow-hidden bg-surface">
@@ -16,99 +28,122 @@ const { hero } = es.home
   <div class="side side-left hidden lg:block" id="left-side">
     <canvas id="canvas-left"></canvas>
 
-    <div
+    <button
+      type="button"
       class="node-card"
       id="nc1"
+      data-demo-node="api-config"
+      aria-label={`${demo.openLabel} api_config`}
       style="left:18%;top:22%;animation-delay:.5s;animation:cardIn .6s .5s var(--nodi-ease) both, floatY 6s 1.2s ease-in-out infinite"
     >
-      <div class="nc-head">
-        <div class="nc-dot" style="background:var(--nodi-brand-soft);color:var(--nodi-brand)">
+      <span class="nc-head">
+        <span class="nc-dot" style="background:var(--nodi-brand-soft);color:var(--nodi-brand)">
           {' { } '}
-        </div>
+        </span>
         api_config
-      </div>
-      <div class="nc-row">
-        <div class="nc-port lit"></div>
+      </span>
+      <span class="nc-row">
+        <span class="nc-port lit"></span>
         <span>host</span>
         <span class="nc-val">"api.dev"</span>
-      </div>
-      <div class="nc-row">
-        <div class="nc-port lit"></div>
+      </span>
+      <span class="nc-row">
+        <span class="nc-port lit"></span>
         <span>port</span>
         <span class="nc-val">8443</span>
-      </div>
-      <div class="nc-row">
-        <div class="nc-port lit"></div>
+      </span>
+      <span class="nc-row">
+        <span class="nc-port lit"></span>
         <span>ssl</span>
         <span class="nc-val">true</span>
-      </div>
-    </div>
+      </span>
+    </button>
 
-    <div
+    <button
+      type="button"
       class="node-card"
       id="nc2"
+      data-demo-node="endpoints"
+      aria-label={`${demo.openLabel} endpoints`}
       style="left:42%;top:58%;animation-delay:.7s;animation:cardIn .6s .7s var(--nodi-ease) both, floatYr 7s 1.5s ease-in-out infinite"
     >
-      <div class="nc-head">
-        <div
+      <span class="nc-head">
+        <span
           class="nc-dot"
           style="background:var(--nodi-tint-orange);color:var(--nodi-type-number)"
         >
           [ ]
-        </div>
+        </span>
         endpoints
-      </div>
-      <div class="nc-row">
-        <div class="nc-port lit"></div>
+      </span>
+      <span class="nc-row">
+        <span class="nc-port lit"></span>
         <span>0</span>
         <span class="nc-val">"/users"</span>
-      </div>
-      <div class="nc-row">
-        <div class="nc-port"></div>
+      </span>
+      <span class="nc-row">
+        <span class="nc-port"></span>
         <span>1</span>
         <span class="nc-val">"/posts"</span>
-      </div>
-    </div>
+      </span>
+    </button>
 
-    <div
+    <button
+      type="button"
       class="node-card"
+      data-demo-node="base-url"
+      aria-label={`${demo.openLabel} base_url`}
       style="left:8%;top:62%;animation-delay:.9s;animation:cardIn .6s .9s var(--nodi-ease) both, floatY 8s 2s ease-in-out infinite"
     >
-      <div class="nc-head">
-        <div class="nc-dot" style="background:var(--nodi-tint-green);color:var(--nodi-type-string)">
+      <span class="nc-head">
+        <span
+          class="nc-dot"
+          style="background:var(--nodi-tint-green);color:var(--nodi-type-string)"
+        >
           Aa
-        </div>
+        </span>
         base_url
-      </div>
-      <div class="nc-row">
-        <div class="nc-port lit"></div>
+      </span>
+      <span class="nc-row">
+        <span class="nc-port lit"></span>
         <span>value</span>
         <span class="nc-val">"https://…"</span>
-      </div>
-    </div>
+      </span>
+    </button>
 
-    <div
+    <button
+      type="button"
       class="fmt-badge"
+      data-demo-node="api-config"
+      data-demo-format="json"
+      aria-label={`${demo.openLabel} ${common.formats.json}`}
       style="left:12%;top:12%;animation-delay:.3s;animation:cardIn .6s .3s var(--nodi-ease) both"
     >
-      <div class="fb-color" style="background:var(--nodi-format-json)"></div>
+      <span class="fb-color" style="background:var(--nodi-format-json)"></span>
       {common.formats.json}
-    </div>
-    <div
+    </button>
+    <button
+      type="button"
       class="fmt-badge"
+      data-demo-node="api-config"
+      data-demo-format="xml"
+      aria-label={`${demo.openLabel} ${common.formats.xml}`}
       style="left:52%;top:80%;animation-delay:1.1s;animation:cardIn .6s 1.1s var(--nodi-ease) both"
     >
-      <div class="fb-color" style="background:var(--nodi-format-xml)"></div>
+      <span class="fb-color" style="background:var(--nodi-format-xml)"></span>
       {common.formats.xml}
-    </div>
+    </button>
 
-    <div
+    <button
+      type="button"
       class="float-chip"
+      data-demo-node="api-config"
+      aria-label={`${demo.openLabel} api_config`}
       style="left:28%;top:44%;animation-delay:.6s;animation:cardIn .6s .6s var(--nodi-ease) both"
     >
       <span class="fc-dot" style="background:var(--nodi-format-toml)"></span>
       {hero.demo.validatedChip}
-    </div>
+    </button>
   </div>
 
   <div class="z-20 flex flex-col items-center px-5 py-14 text-center sm:px-10 lg:px-12 lg:py-0">
@@ -197,25 +232,60 @@ const { hero } = es.home
       <span class="kbd">{hero.hint.exportKey}</span>
       <span>{hero.hint.exportLabel}</span>
     </div>
+
+    <button type="button" class="mobile-demo" data-demo-node="api-config">
+      <span class="mobile-demo-head">
+        <span class="nc-dot" style="background:var(--nodi-brand-soft);color:var(--nodi-brand)">
+          {' { } '}
+        </span>
+        <span class="mobile-demo-title">{demo.mobileTitle}</span>
+        <span class="mobile-demo-arrow" aria-hidden="true">
+          ↗
+        </span>
+      </span>
+      <span class="mobile-demo-text">{demo.mobileText}</span>
+      <span class="mobile-demo-tags">
+        {DEMO_FORMAT_ORDER.map((format) => (
+          <span class="fmt-pill">
+            <span
+              class="fb-color"
+              data-format={format}
+              style={`background:var(--nodi-format-${format})`}
+            ></span>
+            {common.formats[format]}
+          </span>
+        ))}
+      </span>
+      <span class="mobile-demo-hint">{demo.mobileHint}</span>
+    </button>
+
+    <button type="button" class="demo-caption" data-demo-node="api-config">
+      <span class="demo-caption-dot" aria-hidden="true"></span>
+      {demo.caption}
+    </button>
   </div>
 
   <div class="side side-right hidden lg:block" id="right-side">
     <canvas id="canvas-right"></canvas>
 
-    <div
+    <button
+      type="button"
       class="node-card"
+      data-demo-node="api-config"
+      data-demo-format="json"
+      aria-label={`${demo.openLabel} ${demo.jsonOutputTitle}`}
       style="right:18%;top:20%;min-width:160px;animation-delay:.6s;animation:cardIn .6s .6s var(--nodi-ease) both, floatY 7s 1.8s ease-in-out infinite"
     >
-      <div class="nc-head">
-        <div
+      <span class="nc-head">
+        <span
           class="nc-dot"
           style="background:var(--nodi-tint-mint);color:var(--nodi-type-string);font-size:9px"
         >
           OUT
-        </div>
+        </span>
         {hero.demo.jsonOutputTitle}
-      </div>
-      <div style="font-family:var(--nodi-font-mono);font-size:10px;color:var(--nodi-text-muted);line-height:1.7">
+      </span>
+      <span style="display:block;font-family:var(--nodi-font-mono);font-size:10px;color:var(--nodi-text-muted);line-height:1.7">
         <br />
         &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"host"</span>:{' '}
         <span style="color:var(--nodi-type-string)">"api.dev"</span>,<br />
@@ -224,75 +294,210 @@ const { hero } = es.home
         &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"ssl"</span>:{' '}
         <span style="color:var(--nodi-type-boolean)">true</span>
         <br />
-      </div>
-    </div>
+      </span>
+    </button>
 
-    <div
+    <button
+      type="button"
       class="node-card"
+      data-demo-node="timeout"
+      aria-label={`${demo.openLabel} timeout`}
       style="right:44%;top:56%;animation-delay:.8s;animation:cardIn .6s .8s var(--nodi-ease) both, floatYr 8s 2.2s ease-in-out infinite"
     >
-      <div class="nc-head">
-        <div class="nc-dot" style="background:var(--nodi-tint-amber);color:var(--nodi-warning)">
+      <span class="nc-head">
+        <span class="nc-dot" style="background:var(--nodi-tint-amber);color:var(--nodi-warning)">
           12
-        </div>
+        </span>
         timeout
-      </div>
-      <div class="nc-row">
-        <div class="nc-port lit"></div>
+      </span>
+      <span class="nc-row">
+        <span class="nc-port lit"></span>
         <span>value</span>
         <span class="nc-val">30000</span>
-      </div>
-      <div class="nc-row">
-        <div class="nc-port"></div>
+      </span>
+      <span class="nc-row">
+        <span class="nc-port"></span>
         <span>unit</span>
         <span class="nc-val">"ms"</span>
-      </div>
-    </div>
+      </span>
+    </button>
 
-    <div
+    <button
+      type="button"
       class="node-card"
+      data-demo-node="retry"
+      aria-label={`${demo.openLabel} retry`}
       style="right:6%;top:64%;animation-delay:1s;animation:cardIn .6s 1s var(--nodi-ease) both, floatY 9s 1s ease-in-out infinite"
     >
-      <div class="nc-head">
-        <div
+      <span class="nc-head">
+        <span
           class="nc-dot"
           style="background:var(--nodi-tint-violet);color:var(--nodi-type-boolean)"
         >
           ✓
-        </div>
+        </span>
         retry
-      </div>
-      <div class="nc-row">
-        <div class="nc-port lit"></div>
+      </span>
+      <span class="nc-row">
+        <span class="nc-port lit"></span>
         <span>enabled</span>
         <span class="nc-val">true</span>
-      </div>
-    </div>
+      </span>
+    </button>
 
-    <div
+    <button
+      type="button"
       class="fmt-badge"
+      data-demo-node="api-config"
+      data-demo-format="toml"
+      aria-label={`${demo.openLabel} ${common.formats.toml}`}
       style="right:14%;top:10%;animation-delay:.4s;animation:cardIn .6s .4s var(--nodi-ease) both"
     >
-      <div class="fb-color" style="background:var(--nodi-format-toml)"></div>
+      <span class="fb-color" style="background:var(--nodi-format-toml)"></span>
       {common.formats.toml}
-    </div>
-    <div
+    </button>
+    <button
+      type="button"
       class="fmt-badge"
+      data-demo-node="endpoints"
+      data-demo-format="csv"
+      aria-label={`${demo.openLabel} ${common.formats.csv}`}
       style="right:48%;top:82%;animation-delay:1.2s;animation:cardIn .6s 1.2s var(--nodi-ease) both"
     >
-      <div class="fb-color" style="background:var(--nodi-format-csv)"></div>
+      <span class="fb-color" style="background:var(--nodi-format-csv)"></span>
       {common.formats.csv}
-    </div>
+    </button>
 
-    <div
+    <button
+      type="button"
       class="float-chip"
+      data-demo-node="api-config"
+      aria-label={`${demo.openLabel} ${demo.fieldsTitle}`}
       style="right:26%;top:43%;animation-delay:.75s;animation:cardIn .6s .75s var(--nodi-ease) both"
     >
       <span class="fc-dot" style="background:var(--nodi-brand)"></span>
       {hero.demo.fieldsChip}
-    </div>
+    </button>
   </div>
 </section>
+
+<dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-title">
+  <div class="demo-shell">
+    <header class="demo-head">
+      <div class="demo-heading">
+        <div class="nc-dot demo-dot" data-demo-dot data-tint="brand">
+          {' { } '}
+        </div>
+        <div class="demo-heading-text">
+          <h2 class="demo-title" id="demo-title">
+            api_config
+          </h2>
+          <p class="demo-subtitle">{demo.fieldsHint}</p>
+        </div>
+      </div>
+      <div class="demo-head-actions">
+        <div class="demo-modes" role="group" aria-label={demo.viewLabel}>
+          <button
+            type="button"
+            class="demo-mode is-active"
+            data-demo-mode="file"
+            aria-pressed="true"
+          >
+            {demo.modes.file}
+          </button>
+          <button type="button" class="demo-mode" data-demo-mode="api" aria-pressed="false">
+            {demo.modes.api}
+          </button>
+        </div>
+        <button type="button" class="demo-close" data-demo-close aria-label={demo.closeLabel}>
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="demo-body">
+      <aside class="demo-editor">
+        <div class="demo-section-head">
+          <h3>{demo.fieldsTitle}</h3>
+          <span>{demo.fieldsHint}</span>
+        </div>
+        <div class="demo-fields" data-demo-fields></div>
+      </aside>
+
+      <section class="demo-output">
+        <div class="demo-output-top">
+          <div class="demo-tabs" role="group" aria-label={demo.formatLabel} data-demo-tabs>
+            {DEMO_FORMAT_ORDER.map((format) => (
+              <button
+                type="button"
+                class="demo-tab"
+                data-demo-format-choice={format}
+                aria-pressed="false"
+              >
+                <span class="demo-tab-dot" data-format={format}></span>
+                {common.formats[format]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div class="demo-filebar" data-demo-filebar>
+          <span class="demo-file-dot" data-demo-file-dot data-format="json"></span>
+          <span class="demo-filename" data-demo-filename>
+            api_config.json
+          </span>
+          <span class="demo-size" data-demo-size></span>
+        </div>
+
+        <div class="demo-request" data-demo-request hidden>
+          <span class="demo-method">GET</span>
+          <span class="demo-url" data-demo-url></span>
+          <button type="button" class="demo-send" data-demo-send>
+            {demo.send}
+          </button>
+        </div>
+
+        <div class="demo-response-meta" data-demo-response-meta hidden>
+          <span class="demo-status">{demo.statusOk}</span>
+          <span data-demo-time></span>
+          <span class="demo-content-type" data-demo-type></span>
+        </div>
+
+        <div class="demo-notice is-error" data-demo-error hidden>
+          <p data-demo-error-message></p>
+          <code data-demo-error-code></code>
+          <button type="button" class="demo-notice-action" data-demo-try hidden></button>
+        </div>
+
+        <div class="demo-notice is-warning" data-demo-warning hidden>
+          <p data-demo-warning-message></p>
+          <code data-demo-warning-code></code>
+        </div>
+
+        <div class="demo-api-placeholder" data-demo-placeholder hidden>
+          {demo.apiHint}
+        </div>
+
+        <pre class="demo-code" data-demo-code-wrap><code data-demo-code></code></pre>
+
+        <div class="demo-output-foot">
+          <span class="demo-copied" data-demo-copied role="status" hidden></span>
+          <button type="button" class="demo-copy" data-demo-copy>
+            {demo.copy}
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<script is:inline type="application/json" id="demo-copy" set:html={demoCopyJson}></script>
+
+<script>
+  import { initHeroDemo } from '@/lib/hero-demo-ui'
+
+  initHeroDemo()
+</script>
 
 <script is:inline>
   function initCanvas(canvasId) {

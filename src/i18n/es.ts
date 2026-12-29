@@ -45,7 +45,38 @@ export const es = {
       demo: {
         jsonOutputTitle: 'Salida JSON',
         validatedChip: 'Validado ✓',
-        fieldsChip: '3 campos · 0 errores'
+        fieldsChip: '3 campos · 0 errores',
+        caption: 'Demo interactiva: toca un nodo para probarlo',
+        openLabel: 'Abrir demo interactiva de',
+        mobileTitle: 'Preludio interactivo',
+        mobileText: 'Edita api_config y míralo como JSON, TOML, XML, CSV, TS o respuesta de API.',
+        mobileHint: 'Sin cuenta · no se guarda nada',
+        closeLabel: 'Cerrar demo',
+        viewLabel: 'Vista',
+        fieldsTitle: 'Campos',
+        fieldsHint: 'Edita y mira el resultado',
+        modes: {
+          file: 'Archivo',
+          api: 'API'
+        },
+        formatLabel: 'Formato',
+        copy: 'Copiar',
+        copied: 'Copiado ✓',
+        copyError: 'No se pudo copiar',
+        send: 'Enviar',
+        sending: 'Enviando…',
+        resend: 'Enviar de nuevo',
+        apiHint: 'Pulsa Enviar para simular la petición',
+        statusOk: '200 OK',
+        tryWith: 'Probar con',
+        messages: {
+          tomlRoot: 'TOML necesita un objeto en la raíz para exportarse.',
+          csvRoot: 'CSV necesita una lista de objetos en la raíz para exportarse.',
+          xmlTypes: 'XML guarda los valores como texto: al reimportar pueden cambiar de tipo.',
+          xmlSanitized: 'Algunos nombres de etiqueta no eran válidos en XML y se han saneado.',
+          tomlNull: 'Las claves con valor null se omiten en TOML.',
+          csvJsonCell: 'Las celdas con objetos o listas se guardan como JSON.'
+        }
       }
     }
   }

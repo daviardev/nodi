@@ -37,11 +37,14 @@
   --nodi-surface-glass: rgba(255, 255, 255, 0.82);
   --nodi-surface-glass-strong: rgba(255, 255, 255, 0.8);
   --nodi-surface-glass-soft: rgba(255, 255, 255, 0.75);
+  --nodi-surface-glass-dialog: rgba(255, 255, 255, 0.94);
+  --nodi-overlay: rgba(14, 14, 14, 0.24);
 
   /* Semánticos */
   --nodi-success: #2ebd7e;
   --nodi-warning: #d97706;
   --nodi-error: #dc2626;
+  --nodi-error-soft: rgba(220, 38, 38, 0.08);
   --nodi-info: #5b4fe8;
 
   /* Fondos suaves de tiles */
@@ -88,11 +91,23 @@
   --nodi-grid: 4px;
   --nodi-radius-control: 8px;
   --nodi-radius-card: 12px;
+  --nodi-radius-modal: 16px;
   --nodi-radius-pill: 999px;
+
+  /* Código */
+  --nodi-code-text: #e5e7eb;
+  --nodi-code-key: #a5b4fc;
+  --nodi-code-string: #86efac;
+  --nodi-code-number: #fdba74;
+  --nodi-code-boolean: #c4b5fd;
+  --nodi-code-tag: #67e8f9;
+  --nodi-code-muted: #9ca3af;
 
   /* Sombras */
   --nodi-shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.06);
   --nodi-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.07), 0 1px 4px rgba(0, 0, 0, 0.05);
+  --nodi-shadow-card-hover: 0 10px 30px rgba(91, 79, 232, 0.18), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --nodi-shadow-modal: 0 24px 80px rgba(14, 14, 14, 0.18), 0 4px 16px rgba(0, 0, 0, 0.08);
   --nodi-shadow-glow: 0 4px 20px rgba(91, 79, 232, 0.35), 0 1px 3px rgba(91, 79, 232, 0.2);
   --nodi-shadow-glow-hover: 0 8px 30px rgba(91, 79, 232, 0.45);
   --nodi-shadow-dark: 0 4px 16px rgba(0, 0, 0, 0.22);
