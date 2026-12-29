@@ -13,7 +13,7 @@ Crea y edita *nodos* (documentos de datos con forma de árbol) por clave y valor
 
 Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado sin configurar nada y desplegar tu propia instancia.
 
-> **Estado del proyecto:** F0–F3 completadas, F6 y F7 completas en su parte local/invitado y F9 local completada. Por decisión del proyecto (D-21) se completó primero la experiencia local/invitado antes de conectar GitHub, Supabase y el servidor. El repositorio incluye la landing completa con demo en vivo, páginas públicas y legales, documentación en `/docs` (Astro Starlight, 15 páginas con portada splash, tema claro/oscuro y navegación mejorada), workspace invitado en `/app` (con **Ajustes** completos: preferencias, backup/restauración, gestión de datos, cuenta y APIs locales) (dashboard, CRUD de nodos, 6 plantillas, editor Árbol · Tabla · Código con undo/redo/autosave e import/export en 5 formatos), Playground de APIs local (con variables, respuesta → nodo y ejecución en sandbox de tus APIs locales desde `/api/d/<slug>/...`) y constructor de APIs local con flujos visuales, generador CRUD, prueba con traza y accesibilidad axe AA; todo con E2E de Playwright. Quedan pendientes de las fases con backend (F4/F5/F8 y automatizaciones v1.1), aparcadas por D-21. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); el detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
+> **Estado del proyecto:** F0–F3 completadas, F6 y F7 completas en su parte local/invitado y F9 local completada. Por decisión del proyecto (D-21) se completó primero la experiencia local/invitado antes de conectar GitHub, Supabase y el servidor. El repositorio incluye la landing completa con demo en vivo y navbar píldora animada estilo isla dinámica con nodos, páginas públicas y legales, documentación en `/docs` (Astro Starlight, 15 páginas con portada splash, tema claro/oscuro y navegación mejorada), workspace invitado en `/app` (con **Ajustes** completos: preferencias, backup/restauración, gestión de datos, cuenta y APIs locales) (dashboard, CRUD de nodos, 6 plantillas, editor Árbol · Tabla · Código con undo/redo/autosave e import/export en 5 formatos), Playground de APIs local (con variables, respuesta → nodo y ejecución en sandbox de tus APIs locales desde `/api/d/<slug>/...`) y constructor de APIs local con flujos visuales, generador CRUD, prueba con traza y accesibilidad axe AA; todo con E2E de Playwright. Quedan pendientes de las fases con backend (F4/F5/F8 y automatizaciones v1.1), aparcadas por D-21. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); el detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
 
 ## Tabla de contenidos
 
@@ -73,6 +73,7 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 | Estilos | [Tailwind CSS 3](https://tailwindcss.com) + tokens CSS propios | En uso |
 | Lenguaje | TypeScript estricto, alias `@/*` | En uso |
 | UI de la app | React 19 + `@astrojs/react`, Zustand, React Router, lucide-react, clsx | En uso (F2) |
+| Animaciones | Framer Motion 15 (`PillNavbar` con isla dinámica y nodos animados) | En uso (F9) |
 | Validación | Zod | En uso (F1) |
 | Formatos | JSON nativo, `smol-toml`, `fast-xml-parser`, `papaparse`, parser/emisor TS propio | En uso (F1) |
 | Editor de código | CodeMirror 6 | En uso (F3) |
@@ -107,7 +108,7 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm lint` / `pnpm format` | ESLint / Prettier (formatea el código) | Sí |
 | `pnpm format:check` | Comprueba el formato sin modificar archivos | Sí |
 | `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Sí |
-| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 19 pruebas de editor, Playground, APIs locales, públicas/docs, ajustes, docs UI/UX y accesibilidad | Sí (F9 local) |
+| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 21 pruebas de editor, Playground, APIs locales, públicas/docs, ajustes, docs UI/UX, navbar píldora y accesibilidad | Sí (F9 local) |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
 > F0–F3, F6 local, F7 local y F9 local están completas: tooling, tests unitarios/de componentes/E2E, CI, dominio, codecs, persistencia local, workspace invitado, editor de nodos, Playground, constructor de APIs, landing, páginas públicas y docs ya funcionan. Los scripts de Supabase se añadirán en F4.
@@ -145,15 +146,15 @@ Mientras no configures Supabase, la instancia funciona solo en modo invitado. No
 
 ## Rendimiento
 
-Medido sobre `pnpm build` (31 páginas, build 100 % estático). Tamaños sin comprimir de los assets principales:
+Medido sobre `pnpm build` (32 páginas, build 100 % estático). Tamaños sin comprimir de los assets principales:
 
 | Zona | JS inicial | CSS | Notas |
 |---|---|---|---|
-| Landing `/` | ~20 kB (`page` 2,2 kB + hero 14,9 kB + demo 1,7 kB + preload 1,1 kB) | ~31 kB (`landing.css` + `hero.css` + `site.css`) | Los codecs reales de la demo en vivo (~135 kB) se cargan con `import()` **solo al interactuar**; el hero no usa React ni CodeMirror. |
-| App `/app` | ~421 kB en el chunk principal (`App.*.js`) | ~40 kB de CSS de la app | Incluye React 19, router, Zustand, iconos y codecs; CodeMirror 6, lenguajes y vistas pesadas se cargan en chunks separados bajo demanda; la isla se monta con `client:only`. |
+| Landing `/` | ~390 kB sin comprimir (`client` React 211 kB + `PillNavbar` 162 kB con Framer Motion + hero 14,9 kB + demo 1,7 kB + preload/otros ~9 kB) | ~31 kB (`landing.css` + `hero.css` + `site.css`) | La navbar píldora con isla dinámica usa React + Framer Motion bajo petición explícita (`client:load`); los codecs reales de la demo en vivo (~135 kB) se cargan con `import()` **solo al interactuar**; el hero no usa CodeMirror. |
+| App `/app` | ~440 kB en el chunk principal (`App.*.js`) | ~40 kB de CSS de la app | Incluye React 19, router, Zustand, iconos y codecs; CodeMirror 6, lenguajes y vistas pesadas se cargan en chunks separados bajo demanda; la isla se monta con `client:only`. |
 | Docs `/docs` | JS propio de Starlight + Pagefind | CSS de Starlight + tokens | Búsqueda estática generada en build; no bloquea la landing. |
 
-Reglas de mantenimiento: la landing no importa React ni el bundle de la app; los codecs de la demo se mantienen en carga diferida; `prefers-reduced-motion` desactiva animaciones y blobs; las rutas `/app` se sirven con HTML estático + isla React (sin SSR mientras no se active F4).
+Reglas de mantenimiento: la landing no importa el bundle de la app (solo la isla aislada de la navbar con React + Framer Motion); los codecs de la demo se mantienen en carga diferida; `prefers-reduced-motion` desactiva animaciones y blobs; las rutas `/app` se sirven con HTML estático + isla React (sin SSR mientras no se active F4).
 
 ## Arquitectura
 
