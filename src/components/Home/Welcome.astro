@@ -1,294 +1,298 @@
 ---
-import Layout from '@/layouts/Layout.astro'
+import { es } from '@/i18n/es'
 import '@/styles/hero.css'
+
+const { common } = es
+const { hero } = es.home
 ---
 
-<Layout title="Inicio" description="Bienvenido a Nodi">
-  <div class="fixed inset-0 z-0 overflow-hidden bg-surface">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
+<div class="fixed inset-0 z-0 overflow-hidden bg-surface">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+</div>
+
+<section class="relative z-10 flex-1 grid min-h-screen grid-cols-1 items-center gap-0 overflow-hidden lg:grid-cols-3">
+  <div class="side side-left hidden lg:block" id="left-side">
+    <canvas id="canvas-left"></canvas>
+
+    <div
+      class="node-card"
+      id="nc1"
+      style="left:18%;top:22%;animation-delay:.5s;animation:cardIn .6s .5s var(--nodi-ease) both, floatY 6s 1.2s ease-in-out infinite"
+    >
+      <div class="nc-head">
+        <div class="nc-dot" style="background:var(--nodi-brand-soft);color:var(--nodi-brand)">
+          {' { } '}
+        </div>
+        api_config
+      </div>
+      <div class="nc-row">
+        <div class="nc-port lit"></div>
+        <span>host</span>
+        <span class="nc-val">"api.dev"</span>
+      </div>
+      <div class="nc-row">
+        <div class="nc-port lit"></div>
+        <span>port</span>
+        <span class="nc-val">8443</span>
+      </div>
+      <div class="nc-row">
+        <div class="nc-port lit"></div>
+        <span>ssl</span>
+        <span class="nc-val">true</span>
+      </div>
+    </div>
+
+    <div
+      class="node-card"
+      id="nc2"
+      style="left:42%;top:58%;animation-delay:.7s;animation:cardIn .6s .7s var(--nodi-ease) both, floatYr 7s 1.5s ease-in-out infinite"
+    >
+      <div class="nc-head">
+        <div
+          class="nc-dot"
+          style="background:var(--nodi-tint-orange);color:var(--nodi-type-number)"
+        >
+          [ ]
+        </div>
+        endpoints
+      </div>
+      <div class="nc-row">
+        <div class="nc-port lit"></div>
+        <span>0</span>
+        <span class="nc-val">"/users"</span>
+      </div>
+      <div class="nc-row">
+        <div class="nc-port"></div>
+        <span>1</span>
+        <span class="nc-val">"/posts"</span>
+      </div>
+    </div>
+
+    <div
+      class="node-card"
+      style="left:8%;top:62%;animation-delay:.9s;animation:cardIn .6s .9s var(--nodi-ease) both, floatY 8s 2s ease-in-out infinite"
+    >
+      <div class="nc-head">
+        <div class="nc-dot" style="background:var(--nodi-tint-green);color:var(--nodi-type-string)">
+          Aa
+        </div>
+        base_url
+      </div>
+      <div class="nc-row">
+        <div class="nc-port lit"></div>
+        <span>value</span>
+        <span class="nc-val">"https://…"</span>
+      </div>
+    </div>
+
+    <div
+      class="fmt-badge"
+      style="left:12%;top:12%;animation-delay:.3s;animation:cardIn .6s .3s var(--nodi-ease) both"
+    >
+      <div class="fb-color" style="background:var(--nodi-format-json)"></div>
+      {common.formats.json}
+    </div>
+    <div
+      class="fmt-badge"
+      style="left:52%;top:80%;animation-delay:1.1s;animation:cardIn .6s 1.1s var(--nodi-ease) both"
+    >
+      <div class="fb-color" style="background:var(--nodi-format-xml)"></div>
+      {common.formats.xml}
+    </div>
+
+    <div
+      class="float-chip"
+      style="left:28%;top:44%;animation-delay:.6s;animation:cardIn .6s .6s var(--nodi-ease) both"
+    >
+      <span class="fc-dot" style="background:var(--nodi-format-toml)"></span>
+      {hero.demo.validatedChip}
+    </div>
   </div>
 
-  <section class="relative z-10 flex-1 grid min-h-screen grid-cols-1 items-center gap-0 overflow-hidden lg:grid-cols-3">
-    <div class="side side-left hidden lg:block" id="left-side">
-      <canvas id="canvas-left"></canvas>
-
-      <div
-        class="node-card"
-        id="nc1"
-        style="left:18%;top:22%;animation-delay:.5s;animation:cardIn .6s .5s var(--nodi-ease) both, floatY 6s 1.2s ease-in-out infinite"
-      >
-        <div class="nc-head">
-          <div class="nc-dot" style="background:var(--nodi-brand-soft);color:var(--nodi-brand)">
-            {' { } '}
-          </div>
-          api_config
-        </div>
-        <div class="nc-row">
-          <div class="nc-port lit"></div>
-          <span>host</span>
-          <span class="nc-val">"api.dev"</span>
-        </div>
-        <div class="nc-row">
-          <div class="nc-port lit"></div>
-          <span>port</span>
-          <span class="nc-val">8443</span>
-        </div>
-        <div class="nc-row">
-          <div class="nc-port lit"></div>
-          <span>ssl</span>
-          <span class="nc-val">true</span>
-        </div>
-      </div>
-
-      <div
-        class="node-card"
-        id="nc2"
-        style="left:42%;top:58%;animation-delay:.7s;animation:cardIn .6s .7s var(--nodi-ease) both, floatYr 7s 1.5s ease-in-out infinite"
-      >
-        <div class="nc-head">
-          <div
-            class="nc-dot"
-            style="background:var(--nodi-tint-orange);color:var(--nodi-type-number)"
-          >
-            [ ]
-          </div>
-          endpoints
-        </div>
-        <div class="nc-row">
-          <div class="nc-port lit"></div>
-          <span>0</span>
-          <span class="nc-val">"/users"</span>
-        </div>
-        <div class="nc-row">
-          <div class="nc-port"></div>
-          <span>1</span>
-          <span class="nc-val">"/posts"</span>
-        </div>
-      </div>
-
-      <div
-        class="node-card"
-        style="left:8%;top:62%;animation-delay:.9s;animation:cardIn .6s .9s var(--nodi-ease) both, floatY 8s 2s ease-in-out infinite"
-      >
-        <div class="nc-head">
-          <div
-            class="nc-dot"
-            style="background:var(--nodi-tint-green);color:var(--nodi-type-string)"
-          >
-            Aa
-          </div>
-          base_url
-        </div>
-        <div class="nc-row">
-          <div class="nc-port lit"></div>
-          <span>value</span>
-          <span class="nc-val">"https://…"</span>
-        </div>
-      </div>
-
-      <div
-        class="fmt-badge"
-        style="left:12%;top:12%;animation-delay:.3s;animation:cardIn .6s .3s var(--nodi-ease) both"
-      >
-        <div class="fb-color" style="background:var(--nodi-format-json)"></div>JSON
-      </div>
-      <div
-        class="fmt-badge"
-        style="left:52%;top:80%;animation-delay:1.1s;animation:cardIn .6s 1.1s var(--nodi-ease) both"
-      >
-        <div class="fb-color" style="background:var(--nodi-format-xml)"></div>XML
-      </div>
-
-      <div
-        class="float-chip"
-        style="left:28%;top:44%;animation-delay:.6s;animation:cardIn .6s .6s var(--nodi-ease) both"
-      >
-        <span class="fc-dot" style="background:var(--nodi-format-toml)"></span>Validado ✓
-      </div>
+  <div class="z-20 flex flex-col items-center px-5 py-14 text-center sm:px-10 lg:px-12 lg:py-0">
+    <div class="lockup flex items-center gap-4 mb-5">
+      <svg class="h-12 w-12 shrink-0 sm:h-14 sm:w-14" viewBox="0 0 52 52" fill="none">
+        <rect x="16" y="2" width="20" height="13" rx="3.5" fill="var(--nodi-ink)"></rect>
+        <rect x="2" y="24" width="18" height="12" rx="3" fill="var(--nodi-ink)"></rect>
+        <rect x="32" y="24" width="18" height="12" rx="3" fill="var(--nodi-ink)"></rect>
+        <line
+          x1="26"
+          y1="15"
+          x2="26"
+          y2="22"
+          stroke="var(--nodi-ink)"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        ></line>
+        <line
+          x1="26"
+          y1="22"
+          x2="11"
+          y2="24"
+          stroke="var(--nodi-ink)"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        ></line>
+        <line
+          x1="26"
+          y1="22"
+          x2="41"
+          y2="24"
+          stroke="var(--nodi-ink)"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        ></line>
+        <circle cx="11" cy="42" r="3" fill="var(--nodi-brand)"></circle>
+        <circle cx="41" cy="42" r="3" fill="var(--nodi-brand)"></circle>
+        <line
+          x1="11"
+          y1="36"
+          x2="11"
+          y2="39"
+          stroke="var(--nodi-ink)"
+          stroke-width="2"
+          stroke-linecap="round"
+        ></line>
+        <line
+          x1="41"
+          y1="36"
+          x2="41"
+          y2="39"
+          stroke="var(--nodi-ink)"
+          stroke-width="2"
+          stroke-linecap="round"
+        ></line>
+      </svg>
+      <span class="text-4xl font-extrabold text-[var(--nodi-ink-strong)] sm:text-5xl">
+        {hero.lockupLabel}
+      </span>
     </div>
 
-    <div class="z-20 flex flex-col items-center px-5 py-14 text-center sm:px-10 lg:px-12 lg:py-0">
-      <div class="lockup flex items-center gap-4 mb-5">
-        <svg class="h-12 w-12 shrink-0 sm:h-14 sm:w-14" viewBox="0 0 52 52" fill="none">
-          <rect x="16" y="2" width="20" height="13" rx="3.5" fill="var(--nodi-ink)"></rect>
-          <rect x="2" y="24" width="18" height="12" rx="3" fill="var(--nodi-ink)"></rect>
-          <rect x="32" y="24" width="18" height="12" rx="3" fill="var(--nodi-ink)"></rect>
-          <line
-            x1="26"
-            y1="15"
-            x2="26"
-            y2="22"
-            stroke="var(--nodi-ink)"
-            stroke-width="2.2"
-            stroke-linecap="round"
-          ></line>
-          <line
-            x1="26"
-            y1="22"
-            x2="11"
-            y2="24"
-            stroke="var(--nodi-ink)"
-            stroke-width="2.2"
-            stroke-linecap="round"
-          ></line>
-          <line
-            x1="26"
-            y1="22"
-            x2="41"
-            y2="24"
-            stroke="var(--nodi-ink)"
-            stroke-width="2.2"
-            stroke-linecap="round"
-          ></line>
-          <circle cx="11" cy="42" r="3" fill="var(--nodi-brand)"></circle>
-          <circle cx="41" cy="42" r="3" fill="var(--nodi-brand)"></circle>
-          <line
-            x1="11"
-            y1="36"
-            x2="11"
-            y2="39"
-            stroke="var(--nodi-ink)"
-            stroke-width="2"
-            stroke-linecap="round"
-          ></line>
-          <line
-            x1="41"
-            y1="36"
-            x2="41"
-            y2="39"
-            stroke="var(--nodi-ink)"
-            stroke-width="2"
-            stroke-linecap="round"
-          ></line>
+    <h1 class="headline">
+      {hero.headline.line1}
+      <br />
+      <em>{hero.headline.accent}</em> {hero.headline.line2}
+    </h1>
+
+    <p class="sub">{hero.subtitle}</p>
+
+    <div class="actions">
+      <button class="btn-main">{hero.ctaPrimary}</button>
+      <button class="btn-gh">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
         </svg>
-        <span class="text-4xl font-extrabold text-[var(--nodi-ink-strong)] sm:text-5xl">Nodi</span>
-      </div>
+        {hero.ctaSecondary}
+      </button>
+    </div>
 
-      <h1 class="headline">
-        Edita estructuras
+    <div class="hint">
+      <span class="kbd">{hero.hint.commandKey}</span>
+      <span class="kbd">{hero.hint.newKey}</span>
+      <span>{hero.hint.newLabel}</span>
+      <span style="color:var(--nodi-text-divider);margin:0 6px">{hero.hint.separator}</span>
+      <span class="kbd">{hero.hint.commandKey}</span>
+      <span class="kbd">{hero.hint.exportKey}</span>
+      <span>{hero.hint.exportLabel}</span>
+    </div>
+  </div>
+
+  <div class="side side-right hidden lg:block" id="right-side">
+    <canvas id="canvas-right"></canvas>
+
+    <div
+      class="node-card"
+      style="right:18%;top:20%;min-width:160px;animation-delay:.6s;animation:cardIn .6s .6s var(--nodi-ease) both, floatY 7s 1.8s ease-in-out infinite"
+    >
+      <div class="nc-head">
+        <div
+          class="nc-dot"
+          style="background:var(--nodi-tint-mint);color:var(--nodi-type-string);font-size:9px"
+        >
+          OUT
+        </div>
+        {hero.demo.jsonOutputTitle}
+      </div>
+      <div style="font-family:var(--nodi-font-mono);font-size:10px;color:var(--nodi-text-muted);line-height:1.7">
         <br />
-        <em>sin escribir</em> código
-      </h1>
-
-      <p class="sub">
-        Conecta nodos, organiza datos y exporta a JSON, TOML, XML o CSV — todo de forma visual.
-      </p>
-
-      <div class="actions">
-        <button class="btn-main">Crear nuevo nodo</button>
-        <button class="btn-gh">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path>
-          </svg>
-          Continúa con GitHub
-        </button>
-      </div>
-
-      <div class="hint">
-        <span class="kbd">⌘</span>
-        <span class="kbd">N</span>
-        <span>nuevo nodo</span>
-        <span style="color:var(--nodi-text-divider);margin:0 6px">·</span>
-        <span class="kbd">⌘</span>
-        <span class="kbd">E</span>
-        <span>exportar</span>
+        &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"host"</span>:{' '}
+        <span style="color:var(--nodi-type-string)">"api.dev"</span>,<br />
+        &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"port"</span>:{' '}
+        <span style="color:var(--nodi-type-number)">8443</span>,<br />
+        &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"ssl"</span>:{' '}
+        <span style="color:var(--nodi-type-boolean)">true</span>
+        <br />
       </div>
     </div>
 
-    <div class="side side-right hidden lg:block" id="right-side">
-      <canvas id="canvas-right"></canvas>
-
-      <div
-        class="node-card"
-        style="right:18%;top:20%;min-width:160px;animation-delay:.6s;animation:cardIn .6s .6s var(--nodi-ease) both, floatY 7s 1.8s ease-in-out infinite"
-      >
-        <div class="nc-head">
-          <div
-            class="nc-dot"
-            style="background:var(--nodi-tint-mint);color:var(--nodi-type-string);font-size:9px"
-          >
-            OUT
-          </div>
-          Salida JSON
+    <div
+      class="node-card"
+      style="right:44%;top:56%;animation-delay:.8s;animation:cardIn .6s .8s var(--nodi-ease) both, floatYr 8s 2.2s ease-in-out infinite"
+    >
+      <div class="nc-head">
+        <div class="nc-dot" style="background:var(--nodi-tint-amber);color:var(--nodi-warning)">
+          12
         </div>
-        <div style="font-family:var(--nodi-font-mono);font-size:10px;color:var(--nodi-text-muted);line-height:1.7">
-          <br />
-          &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"host"</span>:{' '}
-          <span style="color:var(--nodi-type-string)">"api.dev"</span>,<br />
-          &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"port"</span>:{' '}
-          <span style="color:var(--nodi-type-number)">8443</span>,<br />
-          &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"ssl"</span>:{' '}
-          <span style="color:var(--nodi-type-boolean)">true</span>
-          <br />
-        </div>
+        timeout
       </div>
-
-      <div
-        class="node-card"
-        style="right:44%;top:56%;animation-delay:.8s;animation:cardIn .6s .8s var(--nodi-ease) both, floatYr 8s 2.2s ease-in-out infinite"
-      >
-        <div class="nc-head">
-          <div class="nc-dot" style="background:var(--nodi-tint-amber);color:var(--nodi-warning)">
-            12
-          </div>
-          timeout
-        </div>
-        <div class="nc-row">
-          <div class="nc-port lit"></div>
-          <span>value</span>
-          <span class="nc-val">30000</span>
-        </div>
-        <div class="nc-row">
-          <div class="nc-port"></div>
-          <span>unit</span>
-          <span class="nc-val">"ms"</span>
-        </div>
+      <div class="nc-row">
+        <div class="nc-port lit"></div>
+        <span>value</span>
+        <span class="nc-val">30000</span>
       </div>
-
-      <div
-        class="node-card"
-        style="right:6%;top:64%;animation-delay:1s;animation:cardIn .6s 1s var(--nodi-ease) both, floatY 9s 1s ease-in-out infinite"
-      >
-        <div class="nc-head">
-          <div
-            class="nc-dot"
-            style="background:var(--nodi-tint-violet);color:var(--nodi-type-boolean)"
-          >
-            ✓
-          </div>
-          retry
-        </div>
-        <div class="nc-row">
-          <div class="nc-port lit"></div>
-          <span>enabled</span>
-          <span class="nc-val">true</span>
-        </div>
-      </div>
-
-      <div
-        class="fmt-badge"
-        style="right:14%;top:10%;animation-delay:.4s;animation:cardIn .6s .4s var(--nodi-ease) both"
-      >
-        <div class="fb-color" style="background:var(--nodi-format-toml)"></div>TOML
-      </div>
-      <div
-        class="fmt-badge"
-        style="right:48%;top:82%;animation-delay:1.2s;animation:cardIn .6s 1.2s var(--nodi-ease) both"
-      >
-        <div class="fb-color" style="background:var(--nodi-format-csv)"></div>CSV
-      </div>
-
-      <div
-        class="float-chip"
-        style="right:26%;top:43%;animation-delay:.75s;animation:cardIn .6s .75s var(--nodi-ease) both"
-      >
-        <span class="fc-dot" style="background:var(--nodi-brand)"></span>3 campos · 0 errores
+      <div class="nc-row">
+        <div class="nc-port"></div>
+        <span>unit</span>
+        <span class="nc-val">"ms"</span>
       </div>
     </div>
-  </section>
-</Layout>
+
+    <div
+      class="node-card"
+      style="right:6%;top:64%;animation-delay:1s;animation:cardIn .6s 1s var(--nodi-ease) both, floatY 9s 1s ease-in-out infinite"
+    >
+      <div class="nc-head">
+        <div
+          class="nc-dot"
+          style="background:var(--nodi-tint-violet);color:var(--nodi-type-boolean)"
+        >
+          ✓
+        </div>
+        retry
+      </div>
+      <div class="nc-row">
+        <div class="nc-port lit"></div>
+        <span>enabled</span>
+        <span class="nc-val">true</span>
+      </div>
+    </div>
+
+    <div
+      class="fmt-badge"
+      style="right:14%;top:10%;animation-delay:.4s;animation:cardIn .6s .4s var(--nodi-ease) both"
+    >
+      <div class="fb-color" style="background:var(--nodi-format-toml)"></div>
+      {common.formats.toml}
+    </div>
+    <div
+      class="fmt-badge"
+      style="right:48%;top:82%;animation-delay:1.2s;animation:cardIn .6s 1.2s var(--nodi-ease) both"
+    >
+      <div class="fb-color" style="background:var(--nodi-format-csv)"></div>
+      {common.formats.csv}
+    </div>
+
+    <div
+      class="float-chip"
+      style="right:26%;top:43%;animation-delay:.75s;animation:cardIn .6s .75s var(--nodi-ease) both"
+    >
+      <span class="fc-dot" style="background:var(--nodi-brand)"></span>
+      {hero.demo.fieldsChip}
+    </div>
+  </div>
+</section>
 
 <script is:inline>
   function initCanvas(canvasId) {
