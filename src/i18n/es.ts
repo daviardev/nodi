@@ -207,6 +207,194 @@ export const es = {
         deleted: 'Nodo eliminado'
       }
     },
+    editor: {
+      loading: 'Cargando nodo…',
+      loadError: 'No se pudo cargar el nodo.',
+      notFoundTitle: 'No encontramos ese nodo',
+      notFoundText: 'Puede que lo hayas eliminado o que el enlace no sea correcto.',
+      back: 'Volver a nodos',
+      nameLabel: 'Nombre del nodo',
+      namePlaceholder: 'Nombre del nodo',
+      nameRequired: 'El nombre no puede estar vacío.',
+      nameTooLong: 'El nombre admite como máximo 120 caracteres.',
+      formatLabel: 'Formato',
+      viewLabel: 'Vista',
+      views: {
+        tree: 'Árbol',
+        table: 'Tabla',
+        code: 'Código'
+      },
+      actions: {
+        undo: 'Deshacer',
+        undoShortcut: 'Deshacer (⌘Z)',
+        redo: 'Rehacer',
+        redoShortcut: 'Rehacer (⇧⌘Z)',
+        export: 'Exportar',
+        exportShortcut: 'Exportar (⌘E)',
+        import: 'Importar',
+        template: 'Desde plantilla',
+        retrySave: 'Reintentar guardado',
+        sidePanel: 'Vista previa y problemas',
+        addField: 'Añadir campo',
+        addItem: 'Añadir elemento',
+        addFirstField: 'Añadir primer campo',
+        addFirstRow: 'Añadir primera fila',
+        addRow: 'Añadir fila',
+        switchToTree: 'Ir a la vista Árbol',
+        applyCode: 'Aplicar cambios',
+        cancelCode: 'Cancelar',
+        editAsCode: 'Editar como código'
+      },
+      save: {
+        idle: 'Sin cambios',
+        saving: 'Guardando…',
+        saved: 'Guardado',
+        error: 'Error al guardar',
+        quota: 'Sin espacio: exporta un backup o elimina nodos.',
+        conflict: 'El nodo cambió desde fuera. Recarga antes de guardar.',
+        unknown: 'No se pudo guardar el nodo.'
+      },
+      status: {
+        fields: 'campos',
+        bytes: 'bytes',
+        warnings: 'avisos',
+        errors: 'errores',
+        noProblems: 'Sin problemas',
+        format: 'Formato',
+        autoSave: 'Autosave'
+      },
+      side: {
+        title: 'Vista previa y problemas',
+        previewTitle: 'Vista previa',
+        problemsTitle: 'Problemas',
+        noProblems: 'Todo listo: este nodo se puede exportar sin avisos.',
+        warningsHint: 'Avisos de pérdida al exportar en este formato.',
+        errorTitle: 'Formato no representable',
+        readOnly: 'Solo lectura · vista previa'
+      },
+      tree: {
+        rootLabel: '$',
+        ariaLabel: 'Árbol del nodo',
+        keyLabel: 'Clave',
+        valueLabel: 'Valor',
+        typeLabel: 'Tipo',
+        actionsLabel: 'Acciones',
+        menuLabel: 'Acciones de',
+        rowLabel: 'Fila',
+        emptyObject: 'Este objeto está vacío. Añade un campo para empezar.',
+        emptyArray: 'Este arreglo está vacío. Añade un elemento para empezar.',
+        dragHint: 'Arrastra para reordenar',
+        expand: 'Expandir',
+        collapse: 'Colapsar',
+        dragHandle: 'Reordenar',
+        menu: {
+          addChildField: 'Añadir campo dentro',
+          addChildItem: 'Añadir elemento dentro',
+          addSibling: 'Añadir campo debajo',
+          addSiblingItem: 'Añadir elemento debajo',
+          duplicate: 'Duplicar',
+          wrapObject: 'Envolver en objeto',
+          wrapArray: 'Envolver en arreglo',
+          remove: 'Eliminar'
+        },
+        types: {
+          string: 'Texto',
+          number: 'Número',
+          boolean: 'Booleano',
+          null: 'Null',
+          object: 'Objeto',
+          array: 'Arreglo'
+        },
+        keyRequired: 'La clave no puede estar vacía.',
+        keyDuplicate: 'Ya existe una clave con ese nombre.',
+        keyForbidden: 'Esa clave está reservada.',
+        numberInvalid: 'Escribe un número finito válido.',
+        newKeyBase: 'campo',
+        boolTrue: 'true',
+        boolFalse: 'false',
+        itemLabel: 'Elemento',
+        objectSummary: 'objeto',
+        arraySummary: 'arreglo'
+      },
+      table: {
+        ariaLabel: 'Tabla de registros',
+        emptyNotTabularTitle: 'Esta vista necesita un arreglo de objetos',
+        emptyNotTabularText:
+          'La raíz del nodo debe ser una lista de objetos con claves. Cambia a la vista Árbol para editar esta estructura.',
+        emptyArrayTitle: 'Arreglo vacío',
+        emptyArrayText: 'Añade la primera fila para empezar a editar como tabla.',
+        rowLabel: 'Fila',
+        columnLabel: 'Columna',
+        deleteRow: 'Eliminar fila',
+        cellComplex: 'Objeto',
+        cellArray: 'Arreglo',
+        cellNull: 'null',
+        editInTree: 'Editar en árbol',
+        columns: 'Columnas',
+        rows: 'filas',
+        cellAria: 'Celda',
+        numberInvalid: 'Número no válido',
+        cellNullHint: 'null'
+      },
+      code: {
+        ariaLabel: 'Editor de código',
+        readOnlyHint:
+          'Vista previa de solo lectura. Pulsa «Editar como código» para modificar el texto.',
+        editingHint: 'Edición como código: al aplicar se valida y se actualiza el árbol.',
+        apply: 'Aplicar cambios',
+        cancel: 'Cancelar',
+        edit: 'Editar como código',
+        copy: 'Copiar',
+        copied: 'Copiado ✓',
+        copyError: 'No se pudo copiar',
+        invalid: 'No se pudo aplicar el código',
+        valid: 'Código válido',
+        notRepresentable:
+          'Este formato no puede representar los datos actuales. Cambia de formato o vuelve al árbol.',
+        loading: 'Cargando editor de código…'
+      },
+      formatDialog: {
+        warningTitle: 'Cambiar de formato con avisos',
+        warningText:
+          'El formato elegido no puede representar todos los datos sin pérdidas. El árbol no se modificará; solo cambiará cómo se exporta.',
+        errorTitle: 'Ese formato no representa estos datos',
+        errorText:
+          'El árbol se conservará intacto, pero este formato no podrá exportarlo mientras tenga esta forma. Puedes cambiar de todos modos o mantener el formato actual.',
+        warningsLabel: 'Avisos',
+        cancel: 'Mantener formato actual',
+        confirm: 'Cambiar de todos modos'
+      },
+      export: {
+        title: 'Exportar nodo',
+        done: 'Archivo exportado',
+        withWarnings: 'Archivo exportado con avisos de pérdida',
+        error: 'No se pudo exportar en este formato'
+      },
+      import: {
+        button: 'Importar archivo',
+        importing: 'Importando…',
+        errorTitle: 'No se pudo importar',
+        warningsTitle: 'Nodo importado con avisos',
+        warningsText:
+          'El nodo se creó correctamente, pero la conversión perdió información. Revisa los avisos:',
+        viewNode: 'Ver nodo',
+        close: 'Cerrar',
+        created: 'Archivo importado',
+        readError: 'No se pudo leer el archivo.',
+        tooBig: 'El archivo supera el tamaño máximo permitido (5 MB).',
+        quota:
+          'No hay espacio suficiente para importar el archivo. Exporta un backup o elimina algún nodo.',
+        genericError: 'No se pudo crear el nodo importado.'
+      },
+      templates: {
+        button: 'Desde plantilla',
+        title: 'Crear nodo desde plantilla',
+        description: 'Elige una plantilla para crear un nodo nuevo y editarlo.'
+      },
+      toasts: {
+        saved: 'Cambios guardados'
+      }
+    },
     screens: {
       home: {
         whisper: 'Workspace',

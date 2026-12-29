@@ -1,50 +1,170 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { AlertTriangle, ArrowLeft, Clock, HardDrive, Sparkles } from 'lucide-react'
-import { formatPath } from '@/domain/node/path'
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Code2,
+  Download,
+  LayoutTemplate,
+  ListTree,
+  PanelRight,
+  Redo2,
+  Table2,
+  Undo2
+} from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Sheet } from '@/components/ui/Sheet'
+import { Tabs } from '@/components/ui/Tabs'
+import { useToast } from '@/components/ui/Toast'
 import { serializeFormat } from '@/domain/formats'
-import type { NodeDocument } from '@/domain/node/types'
+import { BUILT_IN_TEMPLATES } from '@/domain/node/templates'
+import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
 import { es } from '@/i18n/es'
-import { formatDateTime } from '@/lib/format'
-import { formatBytes, utf8ByteLength } from '@/storage'
+import { buildExportFile } from '@/lib/node-io'
+import { formatBytes, downloadTextFile, utf8ByteLength } from '@/storage'
+import { useEditorStore } from '@/stores/editor'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { CodePanel } from '../editor/CodePanel'
+import { EditorSidePanel } from '../editor/EditorSidePanel'
+import { FormatLossDialog, type PendingFormatChange } from '../editor/FormatLossDialog'
+import { TableView } from '../editor/TableView'
+import { TreeView } from '../editor/TreeView'
+import { displayFieldCount } from '../editor/tree-utils'
+import { ImportFileButton } from '../ImportFileButton'
 import { ScreenPlaceholder } from './ScreenPlaceholder'
 
-const copy = es.app.workspace.node
+type EditorView = 'tree' | 'table' | 'code'
+
+const copy = es.app.editor
+const editorCopy = es.app.editor
+
+const formatTabs = FORMAT_IDS.map((format) => ({
+  id: format,
+  label: es.common.formats[format]
+}))
+
+const viewTabs = [
+  { id: 'tree', label: copy.views.tree, icon: <ListTree size={15} aria-hidden="true" /> },
+  { id: 'table', label: copy.views.table, icon: <Table2 size={15} aria-hidden="true" /> },
+  { id: 'code', label: copy.views.code, icon: <Code2 size={15} aria-hidden="true" /> }
+]
+
+function saveErrorMessage(saveError: string | null): string {
+  if (saveError === 'quota_exceeded') return copy.save.quota
+  if (saveError === 'conflict') return copy.save.conflict
+  return copy.save.unknown
+}
 
 export function NodeEditorScreen() {
   const { id } = useParams<{ id: string }>()
-  const loadNode = useWorkspaceStore((state) => state.loadNode)
-  const [node, setNode] = useState<NodeDocument | null | undefined>(undefined)
-  const [error, setError] = useState<string | null>(null)
+  const status = useEditorStore((state) => state.status)
+  const node = useEditorStore((state) => state.node)
+  const loadError = useEditorStore((state) => state.loadError)
+  const past = useEditorStore((state) => state.past)
+  const future = useEditorStore((state) => state.future)
+  const saveStatus = useEditorStore((state) => state.saveStatus)
+  const saveError = useEditorStore((state) => state.saveError)
+  const loadNode = useEditorStore((state) => state.loadNode)
+  const setName = useEditorStore((state) => state.setName)
+  const setFormat = useEditorStore((state) => state.setFormat)
+  const undo = useEditorStore((state) => state.undo)
+  const redo = useEditorStore((state) => state.redo)
+  const flushSave = useEditorStore((state) => state.flushSave)
+  const openCreateSheet = useWorkspaceStore((state) => state.openCreateSheet)
+  const { toast } = useToast()
+
+  const [view, setView] = useState<EditorView>('tree')
+  const [sideOpen, setSideOpen] = useState(false)
+  const [pendingFormat, setPendingFormat] = useState<PendingFormatChange | null>(null)
+  const [nameDraft, setNameDraft] = useState('')
+  const [nameError, setNameError] = useState<string | null>(null)
+  const nameInputRef = useRef<HTMLInputElement>(null)
+
+  const nodeId = node?.id
+  const nodeName = node?.name ?? ''
 
   useEffect(() => {
-    let cancelled = false
-    setNode(undefined)
-    setError(null)
-    if (!id) {
-      setNode(null)
-      return
-    }
-    void loadNode(id).then((result) => {
-      if (cancelled) return
-      if (result.ok) setNode(result.value)
-      else {
-        setNode(null)
-        setError(result.code)
-      }
-    })
+    if (!id) return
+    setView('tree')
+    setPendingFormat(null)
+    setSideOpen(false)
+    void loadNode(id)
     return () => {
-      cancelled = true
+      void flushSave()
     }
-  }, [id, loadNode])
+  }, [id, loadNode, flushSave])
+
+  useEffect(() => {
+    if (document.activeElement === nameInputRef.current) return
+    setNameDraft(nodeName)
+    setNameError(null)
+  }, [nodeId, nodeName])
 
   const preview = useMemo(() => {
     if (!node) return null
     return serializeFormat(node.format, node.data, { nodeName: node.name })
   }, [node])
 
-  if (node === undefined) {
+  const handleExport = useCallback(() => {
+    if (!node) return
+    const result = buildExportFile(node)
+    if (!result.ok) {
+      toast(`${copy.export.error}: ${result.error.message}`, { tone: 'error' })
+      return
+    }
+    const ok = downloadTextFile(result.value.filename, result.value.text, result.value.mediaType)
+    if (!ok) {
+      toast(copy.export.error, { tone: 'error' })
+      return
+    }
+    toast(result.value.warnings.length > 0 ? copy.export.withWarnings : copy.export.done, {
+      tone: result.value.warnings.length > 0 ? 'warning' : 'success'
+    })
+  }, [node, toast])
+
+  useEffect(() => {
+    const onExport = () => handleExport()
+    const onSave = () => {
+      void flushSave()
+      toast(editorCopy.toasts.saved, { tone: 'success' })
+    }
+    window.addEventListener('nodi:export-node', onExport)
+    window.addEventListener('nodi:save-node', onSave)
+    return () => {
+      window.removeEventListener('nodi:export-node', onExport)
+      window.removeEventListener('nodi:save-node', onSave)
+    }
+  }, [handleExport, flushSave, toast])
+
+  useEffect(() => {
+    if (status !== 'ready') return
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      const mod = event.metaKey || event.ctrlKey
+      if (!mod) return
+      const target = event.target
+      if (
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+      const key = event.key.toLowerCase()
+      if (key === 'z' && !event.shiftKey) {
+        event.preventDefault()
+        undo()
+      } else if ((key === 'z' && event.shiftKey) || key === 'y') {
+        event.preventDefault()
+        redo()
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [status, undo, redo])
+
+  if (status === 'idle' || status === 'loading') {
     return (
       <div className="ws-page">
         <p className="ws-card ws-loading" aria-live="polite">
@@ -55,7 +175,7 @@ export function NodeEditorScreen() {
     )
   }
 
-  if (node === null) {
+  if (status === 'not-found') {
     return (
       <ScreenPlaceholder
         whisper={es.app.notFound.badge}
@@ -70,11 +190,73 @@ export function NodeEditorScreen() {
     )
   }
 
-  const sizeBytes = preview?.ok ? utf8ByteLength(preview.text) : 0
-  const formatLabel = es.common.formats[node.format]
+  if (status === 'error' || !node || !preview) {
+    return (
+      <ScreenPlaceholder
+        whisper={es.app.notFound.badge}
+        title={copy.loadError}
+        text={loadError ?? ''}
+      >
+        <Button variant="secondary" onClick={() => id && void loadNode(id)}>
+          {es.app.workspace.home.retry}
+        </Button>
+      </ScreenPlaceholder>
+    )
+  }
+
+  const fields = displayFieldCount(node.data)
+  const bytes = preview.ok ? utf8ByteLength(preview.text) : 0
+  const errorsCount = preview.ok ? 0 : 1
+  const warningsCount = preview.ok ? preview.warnings.length : 0
+  const saveLabel =
+    saveStatus === 'saving'
+      ? copy.save.saving
+      : saveStatus === 'saved'
+        ? copy.save.saved
+        : saveStatus === 'error'
+          ? copy.save.error
+          : copy.save.idle
+
+  const requestFormatChange = (nextId: string) => {
+    const next = nextId as FormatId
+    if (next === node.format) return
+    const result = serializeFormat(next, node.data, { nodeName: node.name })
+    if (!result.ok || result.warnings.length > 0) {
+      setPendingFormat({ from: node.format, to: next, result })
+      return
+    }
+    setFormat(next)
+  }
+
+  const handleNameChange = (value: string) => {
+    setNameDraft(value)
+    const trimmed = value.trim()
+    if (trimmed.length === 0) {
+      setNameError(copy.nameRequired)
+      return
+    }
+    if (trimmed.length > 120) {
+      setNameError(copy.nameTooLong)
+      return
+    }
+    setNameError(null)
+    if (trimmed !== node.name) setName(trimmed)
+  }
+
+  const handleNameBlur = () => {
+    const trimmed = nameDraft.trim()
+    if (trimmed.length === 0) {
+      setNameDraft(node.name)
+      setNameError(null)
+      return
+    }
+    setNameDraft(trimmed)
+    setNameError(null)
+    if (trimmed !== node.name) setName(trimmed)
+  }
 
   return (
-    <div className="ws-page">
+    <div className="ws-page editor-page">
       <div className="ws-editor-top">
         <Link to="/app/nodos" className="ws-back-link">
           <ArrowLeft size={15} aria-hidden="true" />
@@ -82,82 +264,186 @@ export function NodeEditorScreen() {
         </Link>
       </div>
 
-      <header className="ws-editor-head">
-        <div>
-          <span className="ws-format-pill" data-format={node.format}>
-            <span className="ws-format-dot" aria-hidden="true" />
-            {formatLabel}
-          </span>
-          <h1>{node.name}</h1>
-          <div className="ws-editor-meta">
-            <span className="ws-meta-item">
-              <Clock size={13} aria-hidden="true" />
-              {copy.updated}:{' '}
-              <time dateTime={node.updatedAt}>{formatDateTime(node.updatedAt)}</time>
-            </span>
-            {preview?.ok ? (
-              <span className="ws-meta-item">
-                <HardDrive size={13} aria-hidden="true" />
-                {copy.size}: {formatBytes(sizeBytes)}
+      <header className="editor-header">
+        <div className="editor-title-block">
+          <label className="sr-only" htmlFor="editor-node-name">
+            {copy.nameLabel}
+          </label>
+          <input
+            ref={nameInputRef}
+            id="editor-node-name"
+            className={`editor-name-input${nameError ? ' is-invalid' : ''}`}
+            aria-label={copy.nameLabel}
+            placeholder={copy.namePlaceholder}
+            value={nameDraft}
+            onChange={(event) => handleNameChange(event.target.value)}
+            onBlur={handleNameBlur}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                event.currentTarget.blur()
+              } else if (event.key === 'Escape') {
+                event.preventDefault()
+                setNameDraft(node.name)
+                setNameError(null)
+                event.currentTarget.blur()
+              }
+            }}
+          />
+          {nameError ? (
+            <p className="editor-name-error" role="alert">
+              {nameError}
+            </p>
+          ) : null}
+          <div className="editor-header-meta">
+            <span className={`editor-save editor-save--${saveStatus}`}>
+              <span className="editor-save-dot" aria-hidden="true" />
+              <span role="status" aria-live="polite">
+                {saveLabel}
               </span>
-            ) : null}
+            </span>
+            <Tabs
+              label={copy.formatLabel}
+              items={formatTabs}
+              value={node.format}
+              onChange={requestFormatChange}
+              className="editor-format-tabs"
+            />
           </div>
         </div>
-        <span className="app-coming-soon">{copy.comingSoon}</span>
+
+        <div className="editor-header-actions">
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Undo2 size={15} aria-hidden="true" />}
+            onClick={undo}
+            disabled={past.length === 0}
+            aria-label={copy.actions.undoShortcut}
+            title={copy.actions.undoShortcut}
+          >
+            {copy.actions.undo}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Redo2 size={15} aria-hidden="true" />}
+            onClick={redo}
+            disabled={future.length === 0}
+            aria-label={copy.actions.redoShortcut}
+            title={copy.actions.redoShortcut}
+          >
+            {copy.actions.redo}
+          </Button>
+          <ImportFileButton label={copy.actions.import} variant="secondary" />
+          <Button
+            variant="secondary"
+            icon={<LayoutTemplate size={15} aria-hidden="true" />}
+            onClick={() => openCreateSheet(BUILT_IN_TEMPLATES[0]?.id)}
+            title={copy.templates.title}
+          >
+            {copy.actions.template}
+          </Button>
+          <Button
+            variant="primary"
+            icon={<Download size={15} aria-hidden="true" />}
+            onClick={handleExport}
+            title={copy.actions.exportShortcut}
+          >
+            {copy.actions.export}
+          </Button>
+        </div>
       </header>
 
-      {error ? (
-        <div className="ws-error-banner" role="alert">
+      {saveStatus === 'error' ? (
+        <div className="ws-error-banner editor-save-error" role="alert">
           <AlertTriangle size={16} aria-hidden="true" />
-          <span>{es.app.workspace.create.genericError}</span>
+          <div>
+            <strong>{copy.save.error}</strong>
+            <p>{saveErrorMessage(saveError)}</p>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => void flushSave()}>
+            {copy.actions.retrySave}
+          </Button>
         </div>
       ) : null}
 
-      <div className="ws-info-banner">
-        <Sparkles size={16} aria-hidden="true" />
-        <span>{copy.previewHint}</span>
+      <div className="editor-layout">
+        <section className="editor-main" aria-label={copy.views.tree}>
+          <div className="editor-view-bar">
+            <Tabs
+              label={copy.viewLabel}
+              items={viewTabs}
+              value={view}
+              onChange={(next) => setView(next as EditorView)}
+              className="editor-view-tabs"
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="editor-side-toggle"
+              icon={<PanelRight size={15} aria-hidden="true" />}
+              onClick={() => setSideOpen(true)}
+            >
+              {copy.actions.sidePanel}
+            </Button>
+          </div>
+
+          <div className="editor-view-body">
+            {view === 'tree' ? (
+              <TreeView />
+            ) : view === 'table' ? (
+              <TableView onSwitchToTree={() => setView('tree')} />
+            ) : (
+              <CodePanel onApplied={() => setView('tree')} />
+            )}
+          </div>
+        </section>
+
+        <aside className="editor-side" aria-label={copy.side.title}>
+          <EditorSidePanel node={node} preview={preview} />
+        </aside>
       </div>
 
-      <section className="ws-preview-card" aria-labelledby="ws-preview-title">
-        <header className="ws-preview-head">
-          <h2 id="ws-preview-title">{copy.previewTitle}</h2>
-          <span className="ws-preview-file">
-            <span className="ws-format-dot" data-format={node.format} aria-hidden="true" />
-            {node.name}.{node.format}
-          </span>
-        </header>
+      <footer className="editor-statusbar" aria-label={copy.status.autoSave}>
+        <span className="editor-status-item">
+          <strong>{fields}</strong> {copy.status.fields}
+        </span>
+        <span className="editor-status-item">
+          <strong>{formatBytes(bytes)}</strong>
+        </span>
+        <span
+          className={`editor-status-item${errorsCount > 0 ? ' is-error' : warningsCount > 0 ? ' is-warning' : ''}`}
+        >
+          {errorsCount > 0
+            ? `${errorsCount} ${copy.status.errors}`
+            : warningsCount > 0
+              ? `${warningsCount} ${copy.status.warnings}`
+              : copy.status.noProblems}
+        </span>
+        <span className={`editor-save editor-save--${saveStatus}`}>
+          <span className="editor-save-dot" aria-hidden="true" />
+          {copy.status.autoSave}: {saveLabel}
+        </span>
+      </footer>
 
-        {preview?.ok ? (
-          <>
-            {preview.warnings.length > 0 ? (
-              <ul className="ws-warning-list">
-                {preview.warnings.map((warning, index) => (
-                  <li key={`${warning.code}-${index}`} className="ws-warning">
-                    <AlertTriangle size={14} aria-hidden="true" />
-                    <span>
-                      {warning.message}
-                      {warning.path && warning.path.length > 0 ? (
-                        <code> ({formatPath(warning.path)})</code>
-                      ) : null}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <pre className="ws-code-preview" tabIndex={0}>
-              <code>{preview.text.length > 0 ? preview.text : copy.emptyPreview}</code>
-            </pre>
-          </>
-        ) : (
-          <div className="ws-error-banner" role="alert">
-            <AlertTriangle size={16} aria-hidden="true" />
-            <div>
-              <strong>{preview?.error.code}</strong>
-              <p>{preview?.error.message}</p>
-            </div>
-          </div>
-        )}
-      </section>
+      <Sheet
+        open={sideOpen}
+        onClose={() => setSideOpen(false)}
+        title={copy.side.title}
+        side="right"
+      >
+        <EditorSidePanel node={node} preview={preview} />
+      </Sheet>
+
+      <FormatLossDialog
+        pending={pendingFormat}
+        onCancel={() => setPendingFormat(null)}
+        onConfirm={() => {
+          if (pendingFormat) setFormat(pendingFormat.to)
+          setPendingFormat(null)
+        }}
+      />
     </div>
   )
 }

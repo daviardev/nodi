@@ -81,16 +81,45 @@ export function AppShell({ children }: AppShellProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      const mod = event.metaKey || event.ctrlKey
+      const key = event.key.toLowerCase()
+      if (mod && key === 'k') {
         event.preventDefault()
         setPaletteOpen((open) => !open)
-      } else if (event.key === 'Escape' && mobileOpen) {
+        return
+      }
+      if (event.key === 'Escape' && mobileOpen) {
         setMobileOpen(false)
+        return
+      }
+      const target = event.target
+      const editable =
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      if (editable) return
+
+      if (mod && key === 'n') {
+        event.preventDefault()
+        useWorkspaceStore.getState().openCreateSheet()
+        return
+      }
+      const isEditor = location.pathname.startsWith('/app/nodos/')
+      if (isEditor && mod && key === 'e') {
+        event.preventDefault()
+        window.dispatchEvent(new CustomEvent('nodi:export-node'))
+        return
+      }
+      if (isEditor && mod && key === 's') {
+        event.preventDefault()
+        window.dispatchEvent(new CustomEvent('nodi:save-node'))
       }
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [mobileOpen])
+  }, [mobileOpen, location.pathname])
 
   const { section, crumb } = getBreadcrumb(location.pathname)
 

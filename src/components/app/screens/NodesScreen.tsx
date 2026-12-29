@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/Input'
 import { es } from '@/i18n/es'
 import type { NodeSummary } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { ImportFileButton } from '../ImportFileButton'
 import { NodeCard } from '../NodeCard'
 import { RenameNodeDialog } from '../RenameNodeDialog'
 import { useNodeActions } from '../use-node-actions'
@@ -51,13 +52,16 @@ export function NodesScreen() {
           <h1>{copy.title}</h1>
           <p>{copy.subtitle}</p>
         </div>
-        <Button
-          variant="primary"
-          icon={<Plus size={16} aria-hidden="true" />}
-          onClick={() => openCreateSheet()}
-        >
-          {es.app.workspace.create.title}
-        </Button>
+        <div className="ws-page-actions">
+          <ImportFileButton />
+          <Button
+            variant="primary"
+            icon={<Plus size={16} aria-hidden="true" />}
+            onClick={() => openCreateSheet()}
+          >
+            {es.app.workspace.create.title}
+          </Button>
+        </div>
       </header>
 
       {loading ? (

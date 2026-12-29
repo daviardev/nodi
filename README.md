@@ -13,7 +13,7 @@ Crea y edita *nodos* (documentos de datos con forma de árbol) por clave y valor
 
 Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado sin configurar nada y desplegar tu propia instancia.
 
-> **Estado del proyecto:** F0, F1 y F2 completadas. El repositorio ya tiene la landing open source con demo interactiva, el chrome del sitio (header, footer, avisos), páginas placeholder honestas, tooling de calidad, archivos de comunidad + CI, el dominio puro de nodos, formatos y plantillas, y el workspace invitado en `/app` con dashboard, CRUD local de nodos y galería de plantillas (persistencia en `localStorage`, límite 5 MB). La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); las funcionalidades marcadas como planificadas describen el alcance de v1 y se van habilitando fase a fase. El detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
+> **Estado del proyecto:** F0, F1, F2 y F3 completadas. El repositorio ya tiene la landing open source con demo interactiva, el chrome del sitio (header, footer, avisos), páginas placeholder honestas, tooling de calidad, archivos de comunidad + CI, el dominio puro de nodos, formatos y plantillas, el workspace invitado en `/app` con dashboard, CRUD local de nodos y galería de plantillas (persistencia en `localStorage`, límite 5 MB), y el editor completo de nodos con vistas Árbol · Tabla · Código, undo/redo, autosave, export/import en los 5 formatos y E2E con Playwright. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); las funcionalidades marcadas como planificadas describen el alcance de v1 y se van habilitando fase a fase. El detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
 
 ## Tabla de contenidos
 
@@ -73,15 +73,15 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 | UI de la app | React 19 + `@astrojs/react`, Zustand, React Router, lucide-react, clsx | En uso (F2) |
 | Validación | Zod | En uso (F1) |
 | Formatos | JSON nativo, `smol-toml`, `fast-xml-parser`, `papaparse`, parser/emisor TS propio | En uso (F1) |
-| Editor de código | CodeMirror 6 | Planificado (F3) |
-| Drag & drop | `@dnd-kit/core` + `@dnd-kit/sortable` | Planificado (F3) |
+| Editor de código | CodeMirror 6 | En uso (F3) |
+| Drag & drop | `@dnd-kit/core` + `@dnd-kit/sortable` | En uso (F3) |
 | Auth + base de datos | Supabase (Postgres + Auth GitHub + RLS) con `@supabase/ssr` | Planificado (F4) |
 | Hosting | Vercel con `@astrojs/vercel` | Planificado (F4) |
 | Docs públicas | Astro Starlight en `/docs` | Planificado (F9) |
-| Tests | Vitest + Testing Library + Playwright | Vitest y Testing Library en uso (F2); Playwright en F3 |
+| Tests | Vitest + Testing Library + Playwright | Vitest, Testing Library y Playwright en uso (F3) |
 | Lint y formato | ESLint 10 + `eslint-plugin-astro` + `typescript-eslint`; Prettier + `prettier-plugin-astro` | En uso (F0) |
 
-**Requisitos:** Node 22 LTS y pnpm 9+ (para desarrollo). Para el modo conectado/self-hosting: cuenta de [Supabase](https://supabase.com) y una OAuth App de GitHub.
+**Requisitos:** Node 22 LTS y pnpm 9+ (para desarrollo). Para los E2E: `pnpm exec playwright install chromium`. Para el modo conectado/self-hosting: cuenta de [Supabase](https://supabase.com) y una OAuth App de GitHub.
 
 ## Empezar en local
 
@@ -105,10 +105,10 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm lint` / `pnpm format` | ESLint / Prettier (formatea el código) | Sí |
 | `pnpm format:check` | Comprueba el formato sin modificar archivos | Sí |
 | `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Sí |
-| `pnpm test:e2e` | Tests end-to-end con Playwright | F3 |
+| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`) | Sí (F3) |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
-> F0, F1 y F2 están cerradas: tooling, tests unitarios y de componentes, CI, dominio, codecs, persistencia local y workspace invitado ya funcionan. Playwright se añade en F3 y Supabase en F4; esta tabla se actualiza cuando cada script entra en `package.json`.
+> F0–F3 están cerradas: tooling, tests unitarios/de componentes/E2E, CI, dominio, codecs, persistencia local, workspace invitado y editor de nodos ya funcionan. Supabase se añade en F4; esta tabla se actualiza cuando cada script entra en `package.json`.
 
 ## Variables de entorno
 
@@ -176,7 +176,7 @@ El proyecto avanza por fases con criterios de terminado verificables. El detalle
 | **F0** | Fundaciones: tooling, tokens, fuentes, landing con header/footer open source y CTAs, base de comunidad y CI. | Completada |
 | **F1** | Dominio: nodos, operaciones de árbol, 5 formatos y plantillas con tests. | Completada |
 | **F2** | Persistencia local, shell de la app y dashboard en modo invitado. | Completada |
-| **F3** | Editor de nodos (Árbol · Tabla · Código), undo/redo, autosave, import/export y E2E. | Pendiente |
+| **F3** | Editor de nodos (Árbol · Tabla · Código), undo/redo, autosave, import/export y E2E. | Completada |
 | **F4** | Cuenta GitHub + Supabase + nube: OAuth, RLS, migración invitado → nube y guía de self-hosting. | Pendiente |
 | **F5** | Integración GitHub: repos, archivos, diff, commit y push. | Pendiente |
 | **F6** | Playground de APIs: peticiones, variables, proxy CORS y respuesta → nodo. | Pendiente |
