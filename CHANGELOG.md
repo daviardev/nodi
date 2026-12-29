@@ -8,6 +8,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- **Dominio de nodos (F1):** tipos `DataValue`, `NodeDocument` y `Path`; operaciones de árbol inmutables (`getAtPath`, `setAtPath`, `removeAtPath`, `renameKey`, `moveItem`, `duplicateAtPath`, `wrapInObject`, `wrapInArray`, `validateTree`) con errores tipados, profundidad máxima 32 y protección frente a claves de prototipo.
+- **Formatos (F1):** codecs JSON, TOML (`smol-toml`), XML (`fast-xml-parser` + emisor propio), CSV (`papaparse`) y TS con emisor y parser de literales propio sin `eval`; avisos de pérdida (`null_omitido`, `xml_tipos_como_texto`, `xml_nombres_saneados`, `celda_json`) y detección por extensión.
+- **Plantillas integradas (F1):** `api_config`, `usuarios`, `producto`, `settings`, `tipos_pedido` y `pedidos`, validadas con Zod.
 - **Landing open source:** hero con demo interactiva de formatos y API simulada; tarjetas glass, badges y chips abren un diálogo para editar campos y ver la salida en JSON, TOML, XML, CSV y TS (con avisos de pérdida y sugerencia de formato/nodo compatible).
 - **Chrome del sitio:** header sticky con navegación, menú móvil, `Iniciar sesión` y `Crear nodo`; footer open source; pill `Open source · MIT`; CTAs funcionales hacia `/app?nuevo=1` y `/auth/github?next=/app` (con aviso honesto cuando Supabase no está configurado).
 - **Páginas placeholder honestas** para `/producto`, `/plantillas`, `/apis`, `/docs`, `/open-source`, `/changelog`, `/privacidad`, `/terminos`, `/seguridad` y `/app/*` (“Workspace en construcción”, sin React todavía).

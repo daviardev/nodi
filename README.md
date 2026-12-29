@@ -13,7 +13,7 @@ Crea y edita *nodos* (documentos de datos con forma de árbol) por clave y valor
 
 Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado sin configurar nada y desplegar tu propia instancia.
 
-> **Estado del proyecto:** F0 completada. El repositorio ya tiene la landing open source con demo interactiva, el chrome del sitio (header, footer, avisos), páginas placeholder honestas, tooling de calidad y archivos de comunidad + CI. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); las funcionalidades marcadas como planificadas describen el alcance de v1 y se van habilitando fase a fase. El detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
+> **Estado del proyecto:** F0 y F1 completadas. El repositorio ya tiene la landing open source con demo interactiva, el chrome del sitio (header, footer, avisos), páginas placeholder honestas, tooling de calidad, archivos de comunidad + CI y el dominio puro de nodos, formatos y plantillas. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); las funcionalidades marcadas como planificadas describen el alcance de v1 y se van habilitando fase a fase. El detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
 
 ## Tabla de contenidos
 
@@ -71,8 +71,8 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 | Estilos | [Tailwind CSS 3](https://tailwindcss.com) + tokens CSS propios | En uso |
 | Lenguaje | TypeScript estricto, alias `@/*` | En uso |
 | UI de la app | React 18 + `@astrojs/react`, Zustand, React Router, lucide-react, clsx | Planificado (F2) |
-| Validación | Zod | Planificado (F1+) |
-| Formatos | JSON nativo, `smol-toml`, `fast-xml-parser`, `papaparse`, parser/emisor TS propio | Planificado (F1) |
+| Validación | Zod | En uso (F1) |
+| Formatos | JSON nativo, `smol-toml`, `fast-xml-parser`, `papaparse`, parser/emisor TS propio | En uso (F1) |
 | Editor de código | CodeMirror 6 | Planificado (F3) |
 | Drag & drop | `@dnd-kit/core` + `@dnd-kit/sortable` | Planificado (F3) |
 | Auth + base de datos | Supabase (Postgres + Auth GitHub + RLS) con `@supabase/ssr` | Planificado (F4) |
@@ -108,7 +108,7 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm test:e2e` | Tests end-to-end con Playwright | F3 |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
-> F0 está cerrada: tooling, tests unitarios y CI ya funcionan. Playwright se añade en F3 y Supabase en F4; esta tabla se actualiza cuando cada script entra en `package.json`.
+> F0 y F1 están cerradas: tooling, tests unitarios, CI, dominio y codecs ya funcionan. Playwright se añade en F3 y Supabase en F4; esta tabla se actualiza cuando cada script entra en `package.json`.
 
 ## Variables de entorno
 
@@ -174,7 +174,7 @@ El proyecto avanza por fases con criterios de terminado verificables. El detalle
 | Fase | Objetivo | Estado |
 |---|---|---|
 | **F0** | Fundaciones: tooling, tokens, fuentes, landing con header/footer open source y CTAs, base de comunidad y CI. | Completada |
-| **F1** | Dominio: nodos, operaciones de árbol, 5 formatos y plantillas con tests. | Pendiente |
+| **F1** | Dominio: nodos, operaciones de árbol, 5 formatos y plantillas con tests. | Completada |
 | **F2** | Persistencia local, shell de la app y dashboard en modo invitado. | Pendiente |
 | **F3** | Editor de nodos (Árbol · Tabla · Código), undo/redo, autosave, import/export y E2E. | Pendiente |
 | **F4** | Cuenta GitHub + Supabase + nube: OAuth, RLS, migración invitado → nube y guía de self-hosting. | Pendiente |
