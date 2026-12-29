@@ -1071,6 +1071,22 @@ export const es = {
     contributeUrl: 'https://github.com/daviardev/nodi/blob/main/README.md#contribuir',
     license: 'MIT'
   },
+  docsUi: {
+    pageEyebrow: 'Documentación',
+    topNavLabel: 'Enlaces rápidos de Nodi',
+    topNav: {
+      home: 'Web',
+      app: 'Workspace',
+      apis: 'APIs',
+      playground: 'Playground'
+    },
+    sidebar: {
+      openApp: 'Abrir workspace',
+      home: 'Inicio',
+      changelog: 'Changelog',
+      openSource: 'Open source'
+    }
+  },
   meta: {
     home: {
       title: 'Inicio',

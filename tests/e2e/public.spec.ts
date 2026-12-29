@@ -24,7 +24,7 @@ test('landing completa: secciones, demo en vivo con codecs reales y enlaces inte
   })
 
   await page.goto('/')
-  await expect(page.locator('h1')).toContainText('Edita estructuras')
+  await expect(page.locator('.hero-section h1')).toContainText('Edita estructuras')
   for (const id of [
     'demo',
     'producto',
@@ -105,8 +105,8 @@ test('páginas públicas, legales y docs cargan con su contenido', async ({ page
   await expect(page.locator('.pub-report-card')).toContainText('Reportar una vulnerabilidad')
 
   await page.goto('/docs/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Introducción y modos')
-  await expect(page.locator('.sl-markdown-content')).toContainText('Dos modos de uso')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Aprende Nodi')
+  await expect(page.locator('.sl-link-card').first()).toBeVisible()
   await page.goto('/docs/apis/')
   await expect(page.locator('.sl-markdown-content')).toContainText('Generar CRUD desde un nodo')
   await page.goto('/docs/self-hosting/')

@@ -13,7 +13,7 @@ Crea y edita *nodos* (documentos de datos con forma de árbol) por clave y valor
 
 Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado sin configurar nada y desplegar tu propia instancia.
 
-> **Estado del proyecto:** F0–F3 completadas, F6 y F7 completas en su parte local/invitado y F9 local completada. Por decisión del proyecto (D-21) se completó primero la experiencia local/invitado antes de conectar GitHub, Supabase y el servidor. El repositorio incluye la landing completa con demo en vivo, páginas públicas y legales, documentación en `/docs` (Astro Starlight, 15 páginas), workspace invitado en `/app` (con **Ajustes** completos: preferencias, backup/restauración, gestión de datos, cuenta y APIs locales) (dashboard, CRUD de nodos, 6 plantillas, editor Árbol · Tabla · Código con undo/redo/autosave e import/export en 5 formatos), Playground de APIs local (con variables, respuesta → nodo y ejecución en sandbox de tus APIs locales desde `/api/d/<slug>/...`) y constructor de APIs local con flujos visuales, generador CRUD, prueba con traza y accesibilidad axe AA; todo con E2E de Playwright. Quedan pendientes de las fases con backend (F4/F5/F8 y automatizaciones v1.1), aparcadas por D-21. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); el detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
+> **Estado del proyecto:** F0–F3 completadas, F6 y F7 completas en su parte local/invitado y F9 local completada. Por decisión del proyecto (D-21) se completó primero la experiencia local/invitado antes de conectar GitHub, Supabase y el servidor. El repositorio incluye la landing completa con demo en vivo, páginas públicas y legales, documentación en `/docs` (Astro Starlight, 15 páginas con portada splash, tema claro/oscuro y navegación mejorada), workspace invitado en `/app` (con **Ajustes** completos: preferencias, backup/restauración, gestión de datos, cuenta y APIs locales) (dashboard, CRUD de nodos, 6 plantillas, editor Árbol · Tabla · Código con undo/redo/autosave e import/export en 5 formatos), Playground de APIs local (con variables, respuesta → nodo y ejecución en sandbox de tus APIs locales desde `/api/d/<slug>/...`) y constructor de APIs local con flujos visuales, generador CRUD, prueba con traza y accesibilidad axe AA; todo con E2E de Playwright. Quedan pendientes de las fases con backend (F4/F5/F8 y automatizaciones v1.1), aparcadas por D-21. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); el detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
 
 ## Tabla de contenidos
 
@@ -79,7 +79,7 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 | Drag & drop | `@dnd-kit/core` + `@dnd-kit/sortable` | En uso (F3) |
 | Auth + base de datos | Supabase (Postgres + Auth GitHub + RLS) con `@supabase/ssr` | Planificado (F4) |
 | Hosting | Vercel con `@astrojs/vercel` | Planificado (F4) |
-| Docs públicas | Astro Starlight 0.37 en `/docs` (logo y accent de marca, búsqueda Pagefind) | En uso (F9) |
+| Docs públicas | Astro Starlight 0.37 en `/docs` (tema claro/oscuro de marca, portada splash, header/sidebar propios, búsqueda Pagefind) | En uso (F9) |
 | Tests | Vitest + Testing Library + Playwright + `@axe-core/playwright` | En uso (F0–F9) |
 | Lint y formato | ESLint 10 + `eslint-plugin-astro` + `typescript-eslint`; Prettier + `prettier-plugin-astro` | En uso (F0) |
 
@@ -107,7 +107,7 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm lint` / `pnpm format` | ESLint / Prettier (formatea el código) | Sí |
 | `pnpm format:check` | Comprueba el formato sin modificar archivos | Sí |
 | `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Sí |
-| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 16 pruebas de editor, Playground, APIs locales, públicas/docs, ajustes y accesibilidad | Sí (F9 local) |
+| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 19 pruebas de editor, Playground, APIs locales, públicas/docs, ajustes, docs UI/UX y accesibilidad | Sí (F9 local) |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
 > F0–F3, F6 local, F7 local y F9 local están completas: tooling, tests unitarios/de componentes/E2E, CI, dominio, codecs, persistencia local, workspace invitado, editor de nodos, Playground, constructor de APIs, landing, páginas públicas y docs ya funcionan. Los scripts de Supabase se añadirán en F4.

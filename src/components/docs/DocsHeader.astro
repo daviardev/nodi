@@ -1,0 +1,30 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro'
+import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro'
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro'
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro'
+import { es } from '@/i18n/es'
+
+const copy = es.docsUi
+---
+
+<div class="header docs-header">
+  <div class="title-wrapper sl-flex">
+    <SiteTitle />
+  </div>
+  <nav class="docs-top-nav" aria-label={copy.topNavLabel}>
+    <a href="/">{copy.topNav.home}</a>
+    <a href="/app">{copy.topNav.app}</a>
+    <a href="/app/apis">{copy.topNav.apis}</a>
+    <a href="/app/playground">{copy.topNav.playground}</a>
+  </nav>
+  <div class="docs-search sl-flex">
+    <Search />
+  </div>
+  <div class="sl-hidden md:sl-flex print:hidden right-group">
+    <div class="sl-flex social-icons">
+      <SocialIcons />
+    </div>
+    <ThemeSelect />
+  </div>
+</div>

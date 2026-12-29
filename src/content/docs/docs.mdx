@@ -1,0 +1,123 @@
+---
+title: Documentación de Nodi
+description: 'Guía práctica de Nodi: editor visual de nodos, formatos, Playground, constructor de APIs, ajustes, self-hosting y seguridad.'
+template: splash
+tableOfContents: false
+hero:
+  title: 'Aprende Nodi <em>a tu ritmo</em>'
+  tagline: 'Todo lo que necesitas para editar datos, probar APIs y construir endpoints visuales. Empieza sin cuenta y conecta cuando quieras.'
+  actions:
+    - text: Inicio rápido
+      link: /docs/inicio-rapido/
+      icon: right-arrow
+      variant: primary
+    - text: Constructor de APIs
+      link: /docs/apis/
+      icon: open-book
+      variant: secondary
+    - text: Abrir workspace
+      link: /app
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components'
+
+<div class="docs-home-intro">
+  Documentación en español de <strong>Nodi</strong>, el workspace visual de datos y APIs. Elige una
+  guía para empezar o explora cada área desde el menú lateral.
+</div>
+
+## Empieza aquí
+
+<CardGrid>
+  <LinkCard
+    title="Introducción y modos"
+    description="Qué es Nodi, qué puedes hacer como invitado y qué se suma al conectar GitHub y Supabase."
+    href="/docs/"
+  />
+  <LinkCard
+    title="Inicio rápido"
+    description="Crea tu primer nodo, cámbialo de formato y conviértelo en una API local en pocos minutos."
+    href="/docs/inicio-rapido/"
+  />
+  <LinkCard
+    title="Plantillas"
+    description="Las seis plantillas integradas para configuraciones, listas, comercio y tipos."
+    href="/docs/plantillas/"
+  />
+  <LinkCard
+    title="Formatos y pérdidas"
+    description="Reglas de JSON, TOML, XML, CSV y TS, avisos de pérdida y árbol canónico."
+    href="/docs/formatos/"
+  />
+  <LinkCard
+    title="Editor de nodos"
+    description="Vistas Árbol, Tabla y Código, undo/redo, autosave, importación y exportación."
+    href="/docs/editor/"
+  />
+  <LinkCard
+    title="Ajustes del workspace"
+    description="Preferencias, almacenamiento local, backup, restauración y gestión de datos por ámbitos."
+    href="/docs/ajustes/"
+  />
+</CardGrid>
+
+## Playground y APIs
+
+<CardGrid>
+  <LinkCard
+    title="Playground"
+    description="Envía peticiones REST con variables y entornos, convierte respuestas en nodos y llama a tus APIs locales."
+    href="/docs/playground/"
+  />
+  <LinkCard
+    title="Constructor de APIs"
+    description="Diseña endpoints con flujos visuales, genera un CRUD desde un nodo y pruébalo con traza."
+    href="/docs/apis/"
+  />
+  <LinkCard
+    title="Publicar APIs"
+    description="URL pública, API keys, CORS, rate limit, logs y secretos cifrados. En roadmap (F8)."
+    href="/docs/publicar-apis/"
+  />
+  <LinkCard
+    title="Automatizaciones (v1.1)"
+    description="Tareas programadas por cron: GitHub, peticiones y endpoints. Planificado para v1.1."
+    href="/docs/automatizaciones/"
+  />
+</CardGrid>
+
+## Conectar y desplegar
+
+<CardGrid>
+  <LinkCard
+    title="GitHub"
+    description="Cómo funcionará la integración de repositorios, archivos, diff y commit (en roadmap)."
+    href="/docs/github/"
+  />
+  <LinkCard
+    title="Self-hosting"
+    description="Despliega tu propia instancia con Vercel + Supabase paso a paso y configura OAuth de GitHub."
+    href="/docs/self-hosting/"
+  />
+  <LinkCard
+    title="Seguridad"
+    description="RLS, cifrado, protección SSRF, límites y cómo reportar vulnerabilidades."
+    href="/docs/seguridad/"
+  />
+</CardGrid>
+
+## Proyecto
+
+<CardGrid>
+  <LinkCard
+    title="Contribuir"
+    description="Flujo recomendado, comandos de verificación y dónde vive cada parte del código."
+    href="/docs/contribuir/"
+  />
+  <LinkCard
+    title="FAQ"
+    description="Cuentas, datos locales, URLs /api/d, publicación de APIs y self-hosting."
+    href="/docs/faq/"
+  />
+</CardGrid>

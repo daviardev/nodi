@@ -1,0 +1,29 @@
+---
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro'
+import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro'
+import MobileMenuFooter from '@astrojs/starlight/components/MobileMenuFooter.astro'
+import { es } from '@/i18n/es'
+
+const { sidebar } = Astro.locals.starlightRoute
+const copy = es.docsUi.sidebar
+---
+
+<SidebarPersister>
+  <SidebarSublist sublist={sidebar} />
+</SidebarPersister>
+
+<div class="docs-sidebar-footer">
+  <a class="docs-sidebar-cta" href="/app">
+    <span>{copy.openApp}</span>
+    <span aria-hidden="true">→</span>
+  </a>
+  <div class="docs-sidebar-mini">
+    <a href="/">{copy.home}</a>
+    <a href="/changelog">{copy.changelog}</a>
+    <a href="/open-source">{copy.openSource}</a>
+  </div>
+</div>
+
+<div class="md:sl-hidden">
+  <MobileMenuFooter />
+</div>

@@ -1,11 +1,12 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
-const pages = [
+const pages: Array<{ path: string; ready: string; scheme?: 'light' | 'dark' }> = [
   { path: '/', ready: '.lp-demo-card' },
   { path: '/plantillas', ready: '.pub-templates-grid' },
   { path: '/open-source', ready: '#licencia' },
-  { path: '/docs/', ready: '.sl-markdown-content' },
+  { path: '/docs/', ready: '.sl-markdown-content', scheme: 'light' },
+  { path: '/docs/apis/', ready: '.sl-markdown-content', scheme: 'dark' },
   { path: '/app', ready: '.ws-page' },
   { path: '/app/apis', ready: '.ws-page' },
   { path: '/app/ajustes', ready: '.st-section' },
@@ -16,7 +17,6 @@ test('páginas clave sin violaciones críticas o serias de accesibilidad (axe WC
   page
 }) => {
   test.setTimeout(120_000)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
   const failures: Array<{
     page: string
     id: string
@@ -24,6 +24,7 @@ test('páginas clave sin violaciones críticas o serias de accesibilidad (axe WC
     nodes: Array<{ target: string; summary: string }>
   }> = []
   for (const entry of pages) {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: entry.scheme ?? 'light' })
     await page.goto(entry.path)
     await page.locator(entry.ready).first().waitFor()
     await page.waitForLoadState('networkidle')

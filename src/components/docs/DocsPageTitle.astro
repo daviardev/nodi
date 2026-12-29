@@ -1,0 +1,16 @@
+---
+import { es } from '@/i18n/es'
+
+const { entry } = Astro.locals.starlightRoute
+const { title, description } = entry.data
+---
+
+<header class="docs-page-head">
+  <a class="docs-page-eyebrow" href="/docs/">
+    {es.docsUi.pageEyebrow}
+  </a>
+  <h1 id="_top" data-page-title>
+    {title}
+  </h1>
+  {description ? <p class="docs-page-lead">{description}</p> : null}
+</header>

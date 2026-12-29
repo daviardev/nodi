@@ -12,11 +12,18 @@ export default defineConfig({
       description:
         'Documentación pública de Nodi: editor visual, formatos, Playground, APIs y self-hosting.',
       logo: {
-        src: './public/nodi-logo.svg',
+        light: './public/nodi-logo.svg',
+        dark: './public/nodi-logo-dark.svg',
         alt: 'Nodi'
       },
       favicon: '/favicon.svg',
       disable404Route: true,
+      tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
+      components: {
+        Header: './src/components/docs/DocsHeader.astro',
+        Sidebar: './src/components/docs/DocsSidebar.astro',
+        PageTitle: './src/components/docs/DocsPageTitle.astro'
+      },
       head: [
         {
           tag: 'script',
@@ -52,14 +59,26 @@ export default defineConfig({
           items: [
             { label: 'Playground', slug: 'docs/playground' },
             { label: 'Constructor de APIs', slug: 'docs/apis' },
-            { label: 'Publicar APIs', slug: 'docs/publicar-apis' },
-            { label: 'Automatizaciones (v1.1)', slug: 'docs/automatizaciones' }
+            {
+              label: 'Publicar APIs',
+              slug: 'docs/publicar-apis',
+              badge: { text: 'F8', variant: 'caution' }
+            },
+            {
+              label: 'Automatizaciones (v1.1)',
+              slug: 'docs/automatizaciones',
+              badge: { text: 'v1.1', variant: 'note' }
+            }
           ]
         },
         {
           label: 'Conectar y desplegar',
           items: [
-            { label: 'GitHub', slug: 'docs/github' },
+            {
+              label: 'GitHub',
+              slug: 'docs/github',
+              badge: { text: 'F5', variant: 'caution' }
+            },
             { label: 'Self-hosting', slug: 'docs/self-hosting' },
             { label: 'Seguridad', slug: 'docs/seguridad' }
           ]
