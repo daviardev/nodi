@@ -1,0 +1,29 @@
+import { BrowserRouter, Route, Routes } from 'react-router'
+import { AppShell } from './AppShell'
+import { HomeScreen } from './screens/HomeScreen'
+import { ModulePlaceholderScreen } from './screens/ModulePlaceholderScreen'
+import { NodeEditorScreen } from './screens/NodeEditorScreen'
+import { NodesScreen } from './screens/NodesScreen'
+import { NotFoundScreen } from './screens/NotFoundScreen'
+import { TemplatesScreen } from './screens/TemplatesScreen'
+
+/** Raíz de la isla React que se monta con `client:only="react"` en `/app/*`. */
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppShell>
+        <Routes>
+          <Route path="/app" element={<HomeScreen />} />
+          <Route path="/app/nodos" element={<NodesScreen />} />
+          <Route path="/app/nodos/:id" element={<NodeEditorScreen />} />
+          <Route path="/app/plantillas" element={<TemplatesScreen />} />
+          <Route path="/app/playground" element={<ModulePlaceholderScreen screen="playground" />} />
+          <Route path="/app/apis" element={<ModulePlaceholderScreen screen="apis" />} />
+          <Route path="/app/github" element={<ModulePlaceholderScreen screen="github" />} />
+          <Route path="/app/ajustes" element={<ModulePlaceholderScreen screen="settings" />} />
+          <Route path="*" element={<NotFoundScreen />} />
+        </Routes>
+      </AppShell>
+    </BrowserRouter>
+  )
+}

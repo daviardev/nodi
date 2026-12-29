@@ -1,0 +1,246 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, NavLink, useLocation } from 'react-router'
+import {
+  Braces,
+  FileText,
+  GitBranch,
+  Home,
+  LayoutTemplate,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Search,
+  Send,
+  Settings,
+  X
+} from 'lucide-react'
+import { es } from '@/i18n/es'
+import { BrandLogo } from './BrandLogo'
+import { CommandPalette } from './CommandPalette'
+
+interface AppShellProps {
+  children: ReactNode
+}
+
+const { shell, nav, breadcrumb } = es.app
+
+const navItems = [
+  { to: '/app', label: nav.home, icon: Home, end: true },
+  { to: '/app/nodos', label: nav.nodes, icon: FileText, end: false },
+  { to: '/app/plantillas', label: nav.templates, icon: LayoutTemplate, end: false },
+  { to: '/app/playground', label: nav.playground, icon: Send, end: false },
+  { to: '/app/apis', label: nav.apis, icon: Braces, end: false },
+  { to: '/app/github', label: nav.github, icon: GitBranch, end: false },
+  { to: '/app/ajustes', label: nav.settings, icon: Settings, end: false }
+]
+
+function getBreadcrumb(pathname: string): { section: string; crumb: string } {
+  if (pathname.startsWith('/app/nodos/'))
+    return { section: breadcrumb.nodes, crumb: breadcrumb.node }
+  if (pathname.startsWith('/app/nodos'))
+    return { section: breadcrumb.nodes, crumb: breadcrumb.nodes }
+  if (pathname.startsWith('/app/plantillas')) {
+    return { section: breadcrumb.templates, crumb: breadcrumb.templates }
+  }
+  if (pathname.startsWith('/app/playground')) {
+    return { section: breadcrumb.playground, crumb: breadcrumb.playground }
+  }
+  if (pathname.startsWith('/app/apis')) return { section: breadcrumb.apis, crumb: breadcrumb.apis }
+  if (pathname.startsWith('/app/github')) {
+    return { section: breadcrumb.github, crumb: breadcrumb.github }
+  }
+  if (pathname.startsWith('/app/ajustes')) {
+    return { section: breadcrumb.settings, crumb: breadcrumb.settings }
+  }
+  if (pathname === '/app' || pathname === '/app/') {
+    return { section: breadcrumb.home, crumb: breadcrumb.home }
+  }
+  return { section: breadcrumb.notFound, crumb: breadcrumb.notFound }
+}
+
+export function AppShell({ children }: AppShellProps) {
+  const location = useLocation()
+  const [collapsed, setCollapsed] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
+
+  useEffect(() => {
+    setMobileOpen(false)
+  }, [location.pathname, location.search])
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen((open) => !open)
+      } else if (event.key === 'Escape' && mobileOpen) {
+        setMobileOpen(false)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen])
+
+  const { section, crumb } = getBreadcrumb(location.pathname)
+
+  return (
+    <div
+      className={`app-shell${collapsed ? ' is-collapsed' : ''}${mobileOpen ? ' is-mobile-open' : ''}`}
+    >
+      <a className="skip-link" href="#app-contenido">
+        {shell.skipToContent}
+      </a>
+
+      {mobileOpen ? (
+        <button
+          type="button"
+          className="app-sidebar-overlay"
+          aria-label={shell.closeMenu}
+          onClick={() => setMobileOpen(false)}
+        />
+      ) : null}
+
+      <aside className="app-sidebar" id="app-sidebar" aria-label={shell.navLabel}>
+        <div className="app-sidebar-head">
+          <Link to="/app" className="app-brand" aria-label={`${es.app.name} · ${nav.home}`}>
+            <BrandLogo className="app-brand-logo" />
+            <span className="app-brand-name">{es.app.name}</span>
+          </Link>
+          <button
+            type="button"
+            className="app-icon-btn app-sidebar-collapse"
+            onClick={() => setCollapsed((value) => !value)}
+            aria-label={collapsed ? shell.expandSidebar : shell.collapseSidebar}
+            aria-expanded={!collapsed}
+            aria-controls="app-sidebar"
+            title={collapsed ? shell.expandSidebar : shell.collapseSidebar}
+          >
+            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+          </button>
+          <button
+            type="button"
+            className="app-icon-btn app-sidebar-close-mobile"
+            onClick={() => setMobileOpen(false)}
+            aria-label={shell.closeMenu}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <nav className="app-nav" aria-label={shell.navLabel}>
+          {navItems.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={({ isActive }) => `app-nav-link${isActive ? ' is-active' : ''}`}
+                title={collapsed ? item.label : undefined}
+              >
+                <Icon size={17} aria-hidden="true" />
+                <span className="app-nav-label">{item.label}</span>
+              </NavLink>
+            )
+          })}
+        </nav>
+
+        <div className="app-sidebar-foot">
+          <div className="app-guest-card">
+            <span className="app-guest-dot" aria-hidden="true" />
+            <div className="app-guest-text">
+              <strong>{shell.guestBadge}</strong>
+              <span>{shell.guestNote}</span>
+            </div>
+          </div>
+          <a className="app-sidebar-back" href="/">
+            <span aria-hidden="true">←</span>
+            <span className="app-nav-label">{shell.backHome}</span>
+          </a>
+        </div>
+      </aside>
+
+      <div className="app-main">
+        <header className="app-topbar">
+          <div className="app-topbar-left">
+            <button
+              type="button"
+              className="app-icon-btn app-mobile-menu-btn"
+              onClick={() => setMobileOpen(true)}
+              aria-label={shell.openMenu}
+              aria-controls="app-sidebar"
+              aria-expanded={mobileOpen}
+            >
+              <Menu size={18} />
+            </button>
+            <nav className="app-breadcrumb" aria-label="Miga de pan">
+              {crumb === breadcrumb.home ? (
+                <>
+                  <span className="app-breadcrumb-current">{breadcrumb.home}</span>
+                  <span className="sr-only" aria-current="page">
+                    {breadcrumb.home}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Link to="/app" className="app-breadcrumb-link">
+                    {breadcrumb.home}
+                  </Link>
+                  <span aria-hidden="true">/</span>
+                  {section !== crumb ? (
+                    <>
+                      <span className="app-breadcrumb-link">{section}</span>
+                      <span aria-hidden="true">/</span>
+                      <span aria-current="page" className="app-breadcrumb-current">
+                        {crumb}
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="app-breadcrumb-current">{crumb}</span>
+                      <span className="sr-only" aria-current="page">
+                        {crumb}
+                      </span>
+                    </>
+                  )}
+                </>
+              )}
+            </nav>
+          </div>
+
+          <div className="app-topbar-right">
+            <span className="app-status-badge" title={shell.guestBadge}>
+              <span className="app-status-dot" aria-hidden="true" />
+              {shell.localBadge}
+            </span>
+            <button
+              type="button"
+              className="app-search-trigger"
+              onClick={() => setPaletteOpen(true)}
+              aria-label={shell.searchButton}
+            >
+              <Search size={15} aria-hidden="true" />
+              <span className="app-search-trigger-text">{shell.searchButton}</span>
+              <kbd>{shell.searchShortcutHint}</kbd>
+            </button>
+            <Link
+              to="/app?nuevo=1"
+              className="app-primary-btn app-topbar-create"
+              aria-label={shell.createNode}
+            >
+              <Plus size={16} aria-hidden="true" />
+              <span>{shell.createNode}</span>
+            </Link>
+          </div>
+        </header>
+
+        <main id="app-contenido" className="app-content">
+          {children}
+        </main>
+      </div>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+    </div>
+  )
+}

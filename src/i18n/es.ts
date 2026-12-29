@@ -4,7 +4,116 @@
  */
 export const es = {
   app: {
-    name: 'Nodi'
+    name: 'Nodi',
+    meta: {
+      title: 'Workspace',
+      description:
+        'Workspace visual de Nodi: crea, edita y exporta nodos de datos. Modo invitado sin cuenta.'
+    },
+    shell: {
+      navLabel: 'Navegación del workspace',
+      openMenu: 'Abrir menú',
+      closeMenu: 'Cerrar menú',
+      collapseSidebar: 'Contraer barra lateral',
+      expandSidebar: 'Expandir barra lateral',
+      backHome: 'Volver al sitio',
+      localBadge: 'Local',
+      guestBadge: 'Modo invitado',
+      guestNote: 'Se guarda solo en este navegador',
+      searchButton: 'Buscar o ejecutar acciones',
+      searchShortcutHint: '⌘K',
+      createNode: 'Crear nodo',
+      skipToContent: 'Saltar al contenido'
+    },
+    nav: {
+      home: 'Inicio',
+      nodes: 'Nodos',
+      templates: 'Plantillas',
+      playground: 'Playground',
+      apis: 'APIs',
+      github: 'GitHub',
+      settings: 'Ajustes'
+    },
+    breadcrumb: {
+      home: 'Inicio',
+      nodes: 'Nodos',
+      node: 'Nodo',
+      templates: 'Plantillas',
+      playground: 'Playground',
+      apis: 'APIs',
+      github: 'GitHub',
+      settings: 'Ajustes',
+      notFound: 'No encontrado'
+    },
+    palette: {
+      title: 'Comando rápido',
+      inputLabel: 'Buscar acciones o pantallas',
+      placeholder: '¿A dónde quieres ir?',
+      empty: 'Sin resultados para',
+      hint: '↑↓ mover · Enter abrir · Esc cerrar',
+      groupNavigate: 'Ir a',
+      close: 'Cerrar',
+      actions: {
+        home: 'Ir al inicio',
+        nodes: 'Ver todos los nodos',
+        templates: 'Explorar plantillas',
+        playground: 'Abrir Playground',
+        apis: 'Abrir constructor de APIs',
+        github: 'Abrir GitHub',
+        settings: 'Abrir ajustes',
+        create: 'Crear nuevo nodo'
+      }
+    },
+    notFound: {
+      badge: '404',
+      title: 'Esta ruta no existe',
+      text: 'Revisa la dirección o vuelve al inicio del workspace.',
+      back: 'Volver al inicio'
+    },
+    screens: {
+      home: {
+        whisper: 'Workspace',
+        title: 'Tu inicio',
+        text: 'Aquí aparecerán tus nodos recientes, las plantillas destacadas y tu almacenamiento local.'
+      },
+      nodes: {
+        whisper: 'Nodos',
+        title: 'Todos tus nodos',
+        text: 'La lista completa de nodos locales con búsqueda, duplicado y papelera.'
+      },
+      nodeEditor: {
+        whisper: 'Nodo',
+        title: 'Editor en construcción',
+        text: 'El editor de árbol, tabla y código llegará en la próxima fase. Por ahora la ruta del nodo ya está lista.',
+        back: 'Volver a nodos'
+      },
+      templates: {
+        whisper: 'Plantillas',
+        title: 'Galería de plantillas',
+        text: 'Crea un nodo a partir de una de las plantillas integradas: config, usuarios, producto, settings, tipos y pedidos.'
+      },
+      playground: {
+        whisper: 'Playground',
+        title: 'Playground de APIs',
+        text: 'Enviar peticiones, variables y respuesta → nodo llegarán en la fase 6. Mientras tanto puedes usar la demo del inicio.'
+      },
+      apis: {
+        whisper: 'APIs',
+        title: 'Constructor de APIs',
+        text: 'Diseñar endpoints con flujos visuales y probarlos en local llegará en la fase 7.'
+      },
+      github: {
+        whisper: 'GitHub',
+        title: 'Conexión con GitHub',
+        text: 'Explorar repositorios, abrir archivos como nodos y hacer commit llegará en las fases 4 y 5.'
+      },
+      settings: {
+        whisper: 'Ajustes',
+        title: 'Ajustes del workspace',
+        text: 'Cuenta, sincronización, preferencias y datos locales vivirán aquí. Por ahora estás en modo invitado.'
+      },
+      comingSoon: 'Próximamente'
+    }
   },
   site: {
     repoUrl: 'https://github.com/daviardev/nodi',
