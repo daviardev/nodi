@@ -74,12 +74,12 @@ Eres el **ingeniero senior de producto** de Nodi y mentor técnico del usuario. 
 
 | Área | Estado |
 |---|---|
-| Stack | Astro `^5.1.8` + `@astrojs/tailwind ^5.1.5` + Tailwind `^3.4.17`, TypeScript 5.9 strict, alias `@/*`, ESLint 10 (flat config) + Prettier 3 + Vitest 5 configurados con scripts (`check`, `lint`, `format`, `test`). |
+| Stack | Astro `^5.1.8` + `@astrojs/tailwind ^5.1.5` + Tailwind `^3.4.17`, TypeScript 5.9 strict, alias `@/*`, ESLint 10 (flat config) + Prettier 3 + Vitest 5 configurados con scripts (`check`, `lint`, `format`, `test`); tokens en `src/styles/tokens.css` + `global.css` con fuentes locales (Gilroy, Instrument Serif, JetBrains Mono). |
 | Páginas | Solo `src/pages/index.astro` (landing) con `src/layouts/Layout.astro` y `src/components/Home/Welcome.astro`. |
 | Landing | Hero visual de 3 columnas con blobs pastel, canvas de red de nodos, tarjetas glass (`api_config`, `endpoints`, `Salida JSON`), badges JSON/XML/TOML/CSV, headline serif con acento morado y dos CTAs. |
 | Funcionalidad | **Ninguna.** Los botones “Crear nuevo nodo” y “Continúa con GitHub” no navegan ni hacen nada; el hint `⌘N` / `⌘E` no existe. |
 | Datos / API | No existe capa de datos, editor, persistencia, auth ni rutas API. |
-| Deuda conocida | `Layout.astro` tiene `lang="en"` y carga Gilroy (`.woff` declarado como `woff2`); `Welcome.astro` usa Instrument Serif y DM Sans sin cargarlas. |
+| Deuda conocida | El hero aún usa colores/tamaños/animaciones literales en su `<style is:inline>` (pendiente extraer a tokens sin cambiar el render); los CTAs y el header/footer open source llegan en las siguientes tareas de F0. |
 | Open source | `README.md` completo; faltan `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `ROADMAP.md`, plantillas de issues/PR, CI y docs públicas. Todo entra en F0/F9. |
 | Fase en curso | **F0** (ver §16). |
 
@@ -709,7 +709,7 @@ Todas heredan el tono del home (fondo blanco/`#FAFAFA`, blobs pastel muy suaves 
 - [x] Quitar `pnpm-lock.yaml` de `.gitignore` y versionarlo; ignorar `.env.local`, `.env.*.local` y mantener `.env.example` versionado. Renombrar el paquete a `nodi`.
 - [x] Instalar y configurar: `typescript`, `@astrojs/check`, `vitest`, ESLint 10 + `eslint-plugin-astro` + `typescript-eslint`, Prettier + `prettier-plugin-astro`. Eliminar `standard`. Scripts `check`, `lint`, `format`, `test`, `test:watch`.
 - [ ] Base open source: `LICENSE` (MIT, D-16; confirmar titular con el usuario), `README.md` (propuesta, badges, demo, quickstart, deploy, enlaces + sección de desarrollo con requisitos/comandos/variables), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `ROADMAP.md`, `.github/ISSUE_TEMPLATE/` (bug, feature), `.github/PULL_REQUEST_TEMPLATE.md` y `.github/workflows/ci.yml` (`check`, `lint`, `test`, `build`).
-- [ ] `Layout.astro`: `lang="es"`, fuentes reales (Gilroy con `format("woff")` o woff2 convertido, Instrument Serif itálica cargada, retirar DM Sans) y crear `src/styles/tokens.css` + `src/styles/global.css` con tokens de §12.2 y valores del Anexo B.
+- [x] `Layout.astro`: `lang="es"`, fuentes reales (Gilroy con `format("woff")` o woff2 convertido, Instrument Serif itálica cargada, retirar DM Sans) y crear `src/styles/tokens.css` + `src/styles/global.css` con tokens de §12.2 y valores del Anexo B.
 - [ ] Extraer los estilos del hero a tokens/global **sin cambiar el render**: capturas antes/después en 375/768/1024/1440 (Anexo B).
 - [ ] Crear `src/i18n/es.ts` (diccionario inicial) y `src/env.d.ts` con tipos de variables de entorno.
 - [ ] Landing: header sticky y footer open source (enlaces a anclas existentes o placeholders honestos, nunca `#`), pill `Open source · MIT`, microcopy bajo CTAs, CTAs funcionales (`/app?nuevo=1` y `/auth/github?next=/app`, con aviso honesto si la auth aún no existe), hint `⌘N`/`⌘E` retirado del home y copy revisado. El hero conserva composición, blobs, canvas, glass cards y tipografías (Anexo B).
@@ -931,6 +931,7 @@ Registrar una entrada por tarea/fase cerrada. Formato: `fecha · fase · qué se
 | 2026-12-28 | F0 (parcial) | `README.md` open source en español: propuesta de valor, modos invitado/conectado, tabla de funcionalidades por fase, stack actual y objetivo, quickstart, scripts, variables de entorno, self-hosting, arquitectura, roadmap, docs, contribución, seguridad y licencia. | Enlaces relativos verificados contra archivos existentes (`AGENTS.md`) y estado real del repo; sin cambios de código. Pendiente en F0: `LICENSE`, archivos de comunidad, CI, tooling, fuentes y landing. |
 | 2026-12-28 | F0 | Higiene del repo: `pnpm-lock.yaml` versionado, `.env.local`/`.env.*.local` ignorados (`.env.example` versionable) y paquete renombrado a `nodi`. | `git check-ignore` OK; `pnpm install --frozen-lockfile` y `pnpm build` verdes. Siguiente: tooling (TypeScript, Vitest, ESLint, Prettier) y scripts. |
 | 2026-12-28 | F0 | Tooling: TypeScript 5.9 + `@astrojs/check`, Vitest 5, ESLint 10 flat config (`@eslint/js`, `typescript-eslint`, `eslint-plugin-astro`), Prettier 3 + `prettier-plugin-astro`, `@types/node`; retirado `standard`; scripts `check`, `lint`, `format`, `format:check`, `test`, `test:watch`; configs `eslint.config.mjs`, `prettier.config.mjs`, `.prettierignore`, `vitest.config.ts`; formateados los `.astro` existentes sin cambios de lógica; test trivial `tests/smoke.test.ts`. | `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test` y `pnpm build` verdes. Siguiente: fuentes reales, tokens CSS y landing open source de F0. |
+| 2026-12-28 | F0 | Fuentes reales y tokens: `Layout.astro` con `lang="es"`, importación de `global.css` y preloads; Gilroy corregida a `format('woff')`; descargadas y autoalojadas Instrument Serif (regular + itálica) y JetBrains Mono; retirado DM Sans del hero; creados `src/styles/tokens.css` y `src/styles/global.css` (§12.2 + Anexo B) con `theme.extend` en `tailwind.config.mjs`. | `pnpm check`, `pnpm lint`, `pnpm test` y `pnpm build` verdes; HTML generado con `lang="es"`, fuentes copiadas y CSS con `@font-face` correctos. Siguiente: extraer estilos del hero a tokens/global sin cambiar render y landing open source de F0. |
 
 <!-- ejemplo de nueva entrada:
 | 2026-12-29 | F0 | Tooling: scripts check/lint/test + ESLint/Prettier; lockfile versionado. | `pnpm check && pnpm lint && pnpm test && pnpm build` OK. |

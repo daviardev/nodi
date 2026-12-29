@@ -1,0 +1,85 @@
+/**
+ * Nodi · Design tokens
+ * Fuente de verdad de color, tipografía, forma y movimiento.
+ * Valores canónicos en AGENTS.md §12.2 y Anexo B.
+ */
+:root {
+  /* Marca */
+  --nodi-brand: #5b4fe8;
+  --nodi-brand-soft: #eef0ff;
+  --nodi-brand-hover: #6b5ff8;
+  --nodi-brand-tint: rgba(91, 79, 232, 0.08);
+  --nodi-brand-glow: rgba(91, 79, 232, 0.35);
+  --nodi-brand-glow-hover: rgba(91, 79, 232, 0.45);
+
+  /* Neutros */
+  --nodi-ink: #0e0e0e;
+  --nodi-ink-strong: #09090b;
+  --nodi-text-muted: #666666;
+  --nodi-text-subtle: #888888;
+  --nodi-text-faint: #aaaaaa;
+  --nodi-border: rgba(0, 0, 0, 0.08);
+  --nodi-border-soft: rgba(0, 0, 0, 0.06);
+  --nodi-border-strong: rgba(0, 0, 0, 0.15);
+  --nodi-bg: #fafafa;
+  --nodi-surface: #ffffff;
+  --nodi-code-bg: #0e0e0e;
+  --nodi-surface-glass: rgba(255, 255, 255, 0.82);
+  --nodi-surface-glass-soft: rgba(255, 255, 255, 0.75);
+
+  /* Semánticos */
+  --nodi-success: #2ebd7e;
+  --nodi-warning: #d97706;
+  --nodi-error: #dc2626;
+  --nodi-info: #5b4fe8;
+
+  /* Tipos de dato */
+  --nodi-type-key: #5b4fe8;
+  --nodi-type-string: #2ebd7e;
+  --nodi-type-number: #e8853a;
+  --nodi-type-boolean: #8b5cf6;
+  --nodi-type-null: #9ca3af;
+  --nodi-type-object: #06b6d4;
+  --nodi-type-array: #e8853a;
+
+  /* Métodos HTTP */
+  --nodi-method-get: #2ebd7e;
+  --nodi-method-post: #5b4fe8;
+  --nodi-method-put: #e8853a;
+  --nodi-method-patch: #d97706;
+  --nodi-method-delete: #dc2626;
+
+  /* Formatos */
+  --nodi-format-json: #f97316;
+  --nodi-format-xml: #8b5cf6;
+  --nodi-format-toml: #2ebd7e;
+  --nodi-format-csv: #06b6d4;
+  --nodi-format-ts: #5b4fe8;
+
+  /* Tipografía */
+  --nodi-font-sans: 'Gilroy', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --nodi-font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --nodi-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  /* Forma */
+  --nodi-grid: 4px;
+  --nodi-radius-control: 8px;
+  --nodi-radius-card: 12px;
+  --nodi-radius-pill: 999px;
+
+  /* Sombras */
+  --nodi-shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.06);
+  --nodi-shadow-card: 0 4px 20px rgba(0, 0, 0, 0.07), 0 1px 4px rgba(0, 0, 0, 0.05);
+  --nodi-shadow-glow: 0 4px 20px rgba(91, 79, 232, 0.35), 0 1px 3px rgba(91, 79, 232, 0.2);
+  --nodi-shadow-glow-hover: 0 8px 30px rgba(91, 79, 232, 0.45);
+  --nodi-shadow-dark: 0 4px 16px rgba(0, 0, 0, 0.22);
+  --nodi-shadow-dark-hover: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --nodi-focus-ring: 0 0 0 3px rgba(91, 79, 232, 0.28);
+
+  /* Movimiento */
+  --nodi-ease: cubic-bezier(0.22, 0.68, 0, 1.2);
+  --nodi-duration-hover: 120ms;
+  --nodi-duration-control: 200ms;
+  --nodi-duration-panel: 300ms;
+  --nodi-duration-enter: 600ms;
+}
