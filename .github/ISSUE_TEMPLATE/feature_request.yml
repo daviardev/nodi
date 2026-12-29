@@ -1,0 +1,50 @@
+name: Mejora
+description: Proponer una idea o mejora para Nodi
+title: 'feat: '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Las ideas son bienvenidas. Antes de escribir, revisa [AGENTS.md](https://github.com/daviardev/nodi/blob/main/AGENTS.md) para ver qué está en el alcance de v1 y qué queda para v1.1.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema o necesidad
+      description: ¿Qué te cuesta hacer hoy o qué te gustaría poder hacer?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: ¿Cómo te imaginas la solución? Si puedes, con un ejemplo de uso.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas
+    validations:
+      required: false
+  - type: dropdown
+    id: audience
+    attributes:
+      label: ¿A quién beneficia?
+      options:
+        - Invitado (sin cuenta)
+        - Conectado (GitHub + Supabase)
+        - Ambos
+        - Personas que self-hospedan Nodi
+        - Personas que contribuyen al código
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Comprobaciones
+      options:
+        - label: He buscado si ya existía una propuesta parecida.
+          required: true
+        - label: Esto describe un caso de uso, no solo una solución técnica.
+          required: false

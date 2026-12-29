@@ -1,0 +1,26 @@
+# Changelog
+
+Todos los cambios relevantes de Nodi se documentan en este archivo.
+
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/). Mientras no exista la v1.0.0, los cambios se agrupan en `Unreleased`.
+
+## [Unreleased]
+
+### Añadido
+
+- **Landing open source:** hero con demo interactiva de formatos y API simulada; tarjetas glass, badges y chips abren un diálogo para editar campos y ver la salida en JSON, TOML, XML, CSV y TS (con avisos de pérdida y sugerencia de formato/nodo compatible).
+- **Chrome del sitio:** header sticky con navegación, menú móvil, `Iniciar sesión` y `Crear nodo`; footer open source; pill `Open source · MIT`; CTAs funcionales hacia `/app?nuevo=1` y `/auth/github?next=/app` (con aviso honesto cuando Supabase no está configurado).
+- **Páginas placeholder honestas** para `/producto`, `/plantillas`, `/apis`, `/docs`, `/open-source`, `/changelog`, `/privacidad`, `/terminos`, `/seguridad` y `/app/*` (“Workspace en construcción”, sin React todavía).
+- **Sistema de diseño:** tokens en `src/styles/tokens.css`, fuentes autoalojadas (Gilroy, Instrument Serif y JetBrains Mono), keyframes de marca y estilos del hero/demo/sitio con solo tokens.
+- **Copy centralizado** en `src/i18n/es.ts` y variables de entorno tipadas en `src/env.d.ts`.
+- **`LICENSE` MIT**, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1), `SECURITY.md`, `ROADMAP.md`, plantillas de issues/PR, CI de GitHub Actions y `.env.example` con Supabase opcional para invitado.
+- **Tooling:** TypeScript estricto, `astro check`, Vitest, ESLint 10 (flat config) + `typescript-eslint` + `eslint-plugin-astro`, Prettier 3 + `prettier-plugin-astro` y alias `@`.
+
+### Cambiado
+
+- El paquete pasa a llamarse `nodi` y `pnpm-lock.yaml` se versiona.
+- `Layout.astro` usa `lang="es"`, fuentes locales y `PageLayout`/`AppLayout` como layouts de landing y workspace.
+- El hero mantiene su composición y atmósfera originales, ahora construido con tokens y sin estilos inline con hex.
+- Se retiran el hint `⌘N`/`⌘E` del home y la fuente DM Sans.
+
+[Unreleased]: https://github.com/daviardev/nodi/commits/main

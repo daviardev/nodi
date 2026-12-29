@@ -13,7 +13,7 @@ Crea y edita *nodos* (documentos de datos con forma de árbol) por clave y valor
 
 Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado sin configurar nada y desplegar tu propia instancia.
 
-> **Estado del proyecto:** en desarrollo activo. Hoy el repositorio contiene la landing; la construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta). Las funcionalidades marcadas como planificadas describen el alcance de v1 y se van habilitando fase a fase. El detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
+> **Estado del proyecto:** F0 completada. El repositorio ya tiene la landing open source con demo interactiva, el chrome del sitio (header, footer, avisos), páginas placeholder honestas, tooling de calidad y archivos de comunidad + CI. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); las funcionalidades marcadas como planificadas describen el alcance de v1 y se van habilitando fase a fase. El detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
 
 ## Tabla de contenidos
 
@@ -108,11 +108,11 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm test:e2e` | Tests end-to-end con Playwright | F3 |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
-> El repo está en F0: el tooling de calidad y los tests unitarios ya están configurados; Playwright y Supabase se añaden en sus fases correspondientes. Esta tabla se actualiza cuando cada script entra en `package.json`.
+> F0 está cerrada: tooling, tests unitarios y CI ya funcionan. Playwright se añade en F3 y Supabase en F4; esta tabla se actualiza cuando cada script entra en `package.json`.
 
 ## Variables de entorno
 
-Copia `.env.example` a `.env` (el archivo de ejemplo se añade en F0) y completa solo lo que necesites. **Todas las variables de Supabase son opcionales para el modo invitado**: sin ellas la app compila y funciona en local; las funciones que dependen de la nube muestran un aviso de “instancia no configurada”.
+Copia `.env.example` a `.env` y completa solo lo que necesites. **Todas las variables de Supabase son opcionales para el modo invitado**: sin ellas la app compila y funciona en local; las funciones que dependen de la nube muestran un aviso de “instancia no configurada”.
 
 | Variable | Ámbito | Uso |
 |---|---|---|
@@ -127,7 +127,7 @@ Copia `.env.example` a `.env` (el archivo de ejemplo se añade en F0) y completa
 
 - Nunca prefijes con `PUBLIC_` nada secreto: Astro lo expone al cliente.
 - `.env`, `.env.local`, `.env.*.local` y `.env.production` están ignorados; `.env.example` sí se versiona.
-- Las guías para obtener cada valor (Supabase, OAuth App de GitHub, clave de cifrado) se publicarán en `/docs/self-hosting` y en `.env.example`.
+- Las guías completas para obtener cada valor (Supabase, OAuth App de GitHub, clave de cifrado) se publicarán en `/docs/self-hosting`; `.env.example` ya incluye valores de ejemplo y cómo generar la clave de cifrado.
 
 ## Self-hosting
 
@@ -173,7 +173,7 @@ El proyecto avanza por fases con criterios de terminado verificables. El detalle
 
 | Fase | Objetivo | Estado |
 |---|---|---|
-| **F0** | Fundaciones: tooling, tokens, fuentes, landing con header/footer open source y CTAs, base de comunidad y CI. | En curso |
+| **F0** | Fundaciones: tooling, tokens, fuentes, landing con header/footer open source y CTAs, base de comunidad y CI. | Completada |
 | **F1** | Dominio: nodos, operaciones de árbol, 5 formatos y plantillas con tests. | Pendiente |
 | **F2** | Persistencia local, shell de la app y dashboard en modo invitado. | Pendiente |
 | **F3** | Editor de nodos (Árbol · Tabla · Código), undo/redo, autosave, import/export y E2E. | Pendiente |
@@ -200,17 +200,17 @@ Hasta entonces, la fuente de verdad técnica y operativa del proyecto es [`AGENT
 4. Ejecuta las comprobaciones (`pnpm check`, `pnpm lint`, `pnpm test`, `pnpm build`) y añade tests si tocas dominio o UI.
 5. Abre un Pull Request pequeño con Conventional Commits (`feat(editor): ...`, `fix(api): ...`, `docs: ...`) y explica qué problema resuelve.
 
-Guías formales de contribución (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`) y plantillas de issues/PR se incorporan en F0. Mientras tanto, aplican el sentido común y el respeto: queremos un espacio abierto y acogedor para todos.
+Lee también [`CONTRIBUTING.md`](./CONTRIBUTING.md) y [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md); las plantillas de issues y PR ya están en `.github/`. Queremos un espacio abierto y acogedor para todo el mundo.
 
 ## Seguridad
 
 - Reporta vulnerabilidades de forma **privada** usando los [GitHub Security Advisories](https://github.com/daviardev/nodi/security/advisories/new) del repositorio; no las publiques en un issue abierto.
 - El modelo de seguridad completo está en [`AGENTS.md` §14](./AGENTS.md#14-seguridad-no-negociable): protección SSRF, cifrado de tokens y secretos, RLS obligatorio, API keys hasheadas, rate limiting, límites de tamaño y logs sin cuerpos ni datos sensibles.
-- `SECURITY.md` y la página pública `/seguridad` se añaden en F0/F9.
+- El detalle del reporte privado y el alcance están en [`SECURITY.md`](./SECURITY.md); la página pública `/seguridad` se completará en F9.
 
 ## Licencia
 
-**MIT.** Nodi es software libre y open source: puedes usarlo, modificarlo, desplegarlo y distribuirlo. El archivo `LICENSE` se añade en la primera tarea de F0 junto con el resto de archivos de comunidad.
+**MIT.** Nodi es software libre y open source: puedes usarlo, modificarlo, desplegarlo y distribuirlo. Consulta el archivo [`LICENSE`](./LICENSE).
 
 ---
 

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar una vulnerabilidad
+    url: https://github.com/daviardev/nodi/security/advisories/new
+    about: Envía un reporte privado de seguridad; no publiques vulnerabilidades en issues abiertos.
+  - name: Preguntas y comunidad
+    url: https://github.com/daviardev/nodi/discussions
+    about: Preguntas, ideas y conversaciones generales sobre Nodi.
+  - name: Documentación y guía operativa
+    url: https://github.com/daviardev/nodi/blob/main/AGENTS.md
+    about: Alcance, arquitectura, hoja de ruta y bitácora del proyecto.
