@@ -20,11 +20,6 @@ import { ResponseTree } from './ResponseTree'
 
 const copy = es.app.playground.response
 
-const responseTabs = [
-  { id: 'body', label: copy.body },
-  { id: 'headers', label: copy.headers }
-]
-
 const formatOptions = RESPONSE_FORMATS.map((format) => ({
   value: format,
   label: es.common.formats[format]
@@ -96,7 +91,7 @@ export function ResponsePanel() {
   const { toast } = useToast()
   const navigate = useNavigate()
 
-  const [tab, setTab] = useState<'body' | 'headers'>('body')
+  const [tab, setTab] = useState<'body' | 'headers' | 'trace'>('body')
   const [bodyView, setBodyView] = useState<'text' | 'tree'>('text')
   const [formatOverride, setFormatOverride] = useState<ResponseFormat>('json')
   const [converting, setConverting] = useState(false)
@@ -107,6 +102,15 @@ export function ResponsePanel() {
     setFormatOverride('json')
     setConverting(false)
   }, [response])
+
+  const responseTabs = useMemo(() => {
+    const items: Array<{ id: string; label: string }> = [
+      { id: 'body', label: copy.body },
+      { id: 'headers', label: copy.headers }
+    ]
+    if (response?.local) items.push({ id: 'trace', label: copy.trace })
+    return items
+  }, [response?.local])
 
   const detectedFormat = useMemo(
     () => (response ? detectResponseFormat(response.contentType, response.bodyText) : null),
@@ -273,9 +277,20 @@ export function ResponsePanel() {
               label={copy.title}
               items={responseTabs}
               value={tab}
-              onChange={(id) => setTab(id as 'body' | 'headers')}
+              onChange={(id) => setTab(id as 'body' | 'headers' | 'trace')}
             />
           </div>
+
+          {response.local ? (
+            <div className="pg-notice pg-notice--info pg-local-banner" role="status">
+              <span className="pg-local-badge">{es.app.playground.localApis.sandboxBadge}</span>
+              <span>
+                <strong>{response.local.apiName ?? response.local.apiSlug}</strong>
+                {response.local.endpointName ? ` · ${response.local.endpointName}` : ''} —{' '}
+                {copy.localBanner}
+              </span>
+            </div>
+          ) : null}
 
           {response.truncated ? (
             <div className="pg-notice pg-notice--warning" role="status">
@@ -339,7 +354,7 @@ export function ResponsePanel() {
                 </p>
               ) : null}
             </>
-          ) : (
+          ) : tab === 'headers' ? (
             <div className="pg-headers-panel">
               {response.headers.length === 0 ? (
                 <p className="pg-empty-body">{copy.noHeaders}</p>
@@ -354,7 +369,61 @@ export function ResponsePanel() {
                 </ul>
               )}
             </div>
-          )}
+          ) : response.local ? (
+            <div className="pg-local-trace">
+              <p className="pg-tab-hint">
+                {copy.localApiLabel}: {response.local.apiName ?? response.local.apiSlug}
+                {response.local.endpointName
+                  ? ` · ${copy.localEndpointLabel}: ${response.local.endpointName}`
+                  : ''}
+              </p>
+              {response.local.trace.length === 0 ? (
+                <p className="pg-empty-body">{copy.traceEmpty}</p>
+              ) : (
+                <ol className="pg-trace-list">
+                  {response.local.trace.map((entry, index) => (
+                    <li
+                      key={`${entry.stepId}-${index}`}
+                      className={`pg-trace-item${entry.ok ? ' is-ok' : ' is-error'}`}
+                    >
+                      <div className="pg-trace-head">
+                        <span aria-hidden="true">{entry.ok ? '✓' : '✗'}</span>
+                        <strong>{entry.name || entry.stepId}</strong>
+                        <code>{entry.type}</code>
+                        <span className="pg-trace-ms">{entry.durationMs} ms</span>
+                      </div>
+                      {entry.ok ? (
+                        entry.outputPreview !== undefined ? (
+                          <pre className="pg-trace-output">
+                            {JSON.stringify(entry.outputPreview, null, 2)}
+                          </pre>
+                        ) : null
+                      ) : (
+                        <p className="pg-trace-error">{entry.error}</p>
+                      )}
+                      {entry.warnings && entry.warnings.length > 0 ? (
+                        <ul className="pg-trace-warnings">
+                          {entry.warnings.map((warning, warningIndex) => (
+                            <li key={warningIndex}>{warning}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {response.local.logs.length > 0 ? (
+                <div className="pg-local-logs">
+                  <h3>{copy.logs}</h3>
+                  <ul>
+                    {response.local.logs.map((line, index) => (
+                      <li key={index}>{line}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           {parsed?.ok && parsed.warnings.length > 0 ? (
             <ul className="pg-response-warnings">

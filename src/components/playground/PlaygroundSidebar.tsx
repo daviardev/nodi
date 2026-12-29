@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Link } from 'react-router'
 import { Copy, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -35,12 +36,15 @@ export function PlaygroundSidebar() {
   const duplicateCurrent = usePlaygroundStore((state) => state.duplicateCurrent)
   const deleteSaved = usePlaygroundStore((state) => state.deleteSaved)
   const clearHistory = usePlaygroundStore((state) => state.clearHistory)
+  const localApis = usePlaygroundStore((state) => state.localApis)
+  const useLocalEndpoint = usePlaygroundStore((state) => state.useLocalEndpoint)
   const { toast } = useToast()
 
-  const [tab, setTab] = useState<'saved' | 'history'>('saved')
+  const [tab, setTab] = useState<'saved' | 'history' | 'local'>('saved')
   const [query, setQuery] = useState('')
   const [deleteTarget, setDeleteTarget] = useState<SavedRequest | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const localEndpointCount = localApis.reduce((total, entry) => total + entry.endpoints.length, 0)
 
   const needle = normalize(query.trim())
   const filtered = useMemo(() => {
@@ -77,10 +81,11 @@ export function PlaygroundSidebar() {
       <Tabs
         label={copy.sidebarLabel}
         value={tab}
-        onChange={(id) => setTab(id as 'saved' | 'history')}
+        onChange={(id) => setTab(id as 'saved' | 'history' | 'local')}
         items={[
           { id: 'saved', label: `${copy.tabsSaved} (${savedRequests.length})` },
-          { id: 'history', label: `${copy.tabsHistory} (${history.length})` }
+          { id: 'history', label: `${copy.tabsHistory} (${history.length})` },
+          { id: 'local', label: `${copy.localApis.tab} (${localEndpointCount})` }
         ]}
       />
 
@@ -156,7 +161,7 @@ export function PlaygroundSidebar() {
             </ul>
           )}
         </>
-      ) : (
+      ) : tab === 'history' ? (
         <>
           {history.length > 0 ? (
             <div className="pg-history-head">
@@ -182,6 +187,9 @@ export function PlaygroundSidebar() {
                     <span className="pg-history-name">{entry.name}</span>
                     <span className="pg-history-url">{entry.url}</span>
                     <span className="pg-history-meta">
+                      {entry.local ? (
+                        <span className="pg-history-local">{copy.localApis.sandboxBadge}</span>
+                      ) : null}
                       {entry.status !== null ? (
                         <>
                           <span className={`pg-history-status${entry.ok ? ' is-ok' : ' is-error'}`}>
@@ -199,6 +207,57 @@ export function PlaygroundSidebar() {
                 </li>
               ))}
             </ul>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="pg-tab-hint">{copy.localApis.hint}</p>
+          {localApis.length === 0 ? (
+            <EmptyState
+              className="pg-sidebar-empty"
+              title={copy.localApis.emptyTitle}
+              text={copy.localApis.emptyText}
+              action={
+                <Link className="ui-btn ui-btn--secondary ui-btn--sm" to="/app/apis">
+                  {copy.localApis.goTo}
+                </Link>
+              }
+            />
+          ) : (
+            <div className="pg-local-list">
+              {localApis.map(({ api, endpoints }) => (
+                <section key={api.id} className="pg-local-api">
+                  <header className="pg-local-api-head">
+                    <span className="pg-local-api-name">{api.name}</span>
+                    <code>/api/d/{api.slug}</code>
+                  </header>
+                  {endpoints.length === 0 ? (
+                    <p className="pg-local-empty">{copy.localApis.noEndpoints}</p>
+                  ) : (
+                    <ul className="pg-local-endpoints">
+                      {endpoints.map((endpoint) => (
+                        <li key={endpoint.id}>
+                          <button
+                            type="button"
+                            className="pg-local-endpoint"
+                            aria-label={`${endpoint.method} ${endpoint.name}`}
+                            onClick={() => void useLocalEndpoint(api.id, endpoint.id)}
+                          >
+                            <span className="pg-method-badge" data-method={endpoint.method}>
+                              {endpoint.method}
+                            </span>
+                            <span className="pg-local-endpoint-info">
+                              <span className="pg-local-endpoint-name">{endpoint.name}</span>
+                              <code className="pg-local-endpoint-path">{endpoint.path}</code>
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+            </div>
           )}
         </>
       )}

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Save, Send, SlidersHorizontal, Square } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -29,6 +30,10 @@ export function PlaygroundScreen() {
   const saveCurrent = usePlaygroundStore((state) => state.saveCurrent)
   const send = usePlaygroundStore((state) => state.send)
   const cancel = usePlaygroundStore((state) => state.cancel)
+  const refreshLocalApis = usePlaygroundStore((state) => state.refreshLocalApis)
+  const useLocalEndpoint = usePlaygroundStore((state) => state.useLocalEndpoint)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const appliedQuery = useRef(false)
   const { toast } = useToast()
 
   const [saving, setSaving] = useState(false)
@@ -37,6 +42,21 @@ export function PlaygroundScreen() {
   useEffect(() => {
     void init()
   }, [init])
+
+  useEffect(() => {
+    void refreshLocalApis()
+  }, [refreshLocalApis])
+
+  useEffect(() => {
+    if (status !== 'ready' || appliedQuery.current) return
+    const apiId = searchParams.get('api')
+    const endpointId = searchParams.get('endpoint')
+    if (!apiId || !endpointId) return
+    appliedQuery.current = true
+    void useLocalEndpoint(apiId, endpointId).finally(() => {
+      setSearchParams({}, { replace: true })
+    })
+  }, [status, searchParams, useLocalEndpoint, setSearchParams])
 
   const handleSave = useCallback(async () => {
     if (saving) return

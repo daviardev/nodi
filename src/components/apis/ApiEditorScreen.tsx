@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, Copy, Globe, Plus, Save, Trash2 } from 'lucide-react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { ArrowLeft, Copy, Globe, Plus, Save, Send, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -48,6 +48,7 @@ function MethodBadge({ method }: { method: string }) {
 
 export function ApiEditorScreen() {
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const { toast } = useToast()
   const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
@@ -287,6 +288,11 @@ export function ApiEditorScreen() {
 
   const handlePublishClick = () => setPublishOpen(true)
 
+  const handleTestInPlayground = () => {
+    if (!id || !selectedEndpoint) return
+    navigate(`/app/playground?api=${id}&endpoint=${selectedEndpoint.id}`)
+  }
+
   const handleConnectGithub = () => {
     setPublishOpen(false)
     openAuthNotice()
@@ -375,6 +381,14 @@ export function ApiEditorScreen() {
           </div>
         </div>
         <div className="ap-editor-head-actions">
+          <Button
+            variant="secondary"
+            icon={<Send size={15} aria-hidden="true" />}
+            disabled={!selectedEndpoint}
+            onClick={handleTestInPlayground}
+          >
+            {editorCopy.testInPlayground}
+          </Button>
           <Button
             variant="secondary"
             icon={<Globe size={15} aria-hidden="true" />}

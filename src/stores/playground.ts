@@ -5,6 +5,7 @@ import {
   type Environment,
   type EnvironmentPatch,
   type KeyValueEntry,
+  type RequestMethod,
   type SavedRequest,
   type SavedRequestPatch
 } from '@/domain/request'
@@ -15,6 +16,13 @@ import {
   type StorageErrorCode
 } from '@/storage'
 import { executeRequest, prepareRequest, type ExecutionResult } from '@/runtime/request-runner'
+import {
+  buildLocalEndpointRequest,
+  isLocalApiCandidate,
+  listLocalApis,
+  resolveLocalApiCall,
+  type LocalApiEntry
+} from '@/runtime/api-playground'
 import { useWorkspaceStore } from './workspace'
 
 export type PlaygroundErrorCode =
@@ -47,6 +55,7 @@ export interface HistoryEntry {
   durationMs: number
   ok: boolean
   error?: string
+  local?: boolean
 }
 
 export const HISTORY_LIMIT = 20
@@ -66,6 +75,7 @@ export interface PlaygroundState {
   responseError: ResponseErrorState | null
   lastMissing: string[]
   history: HistoryEntry[]
+  localApis: LocalApiEntry[]
 
   init: () => Promise<void>
   newRequest: () => void
@@ -81,6 +91,9 @@ export interface PlaygroundState {
   deleteEnvironment: (id: string) => Promise<PlaygroundResult<void>>
   setSessionVariables: (rows: KeyValueEntry[]) => void
 
+  refreshLocalApis: () => Promise<void>
+  useLocalEndpoint: (apiId: string, endpointId: string) => Promise<boolean>
+
   send: () => Promise<void>
   cancel: () => void
   clearHistory: () => void
@@ -90,6 +103,8 @@ export interface PlaygroundState {
 export interface PlaygroundStoreDeps {
   adapter?: LocalStorageAdapter
   fetchImpl?: typeof fetch
+  /** Origen para detectar URLs locales; por defecto `location.origin`. */
+  origin?: string
   onStorageError?: (code: StorageErrorCode) => Promise<void> | void
   now?: () => number
 }
@@ -116,7 +131,8 @@ function initialData() {
     response: null as ResponseState | null,
     responseError: null as ResponseErrorState | null,
     lastMissing: [] as string[],
-    history: [] as HistoryEntry[]
+    history: [] as HistoryEntry[],
+    localApis: [] as LocalApiEntry[]
   }
 }
 
@@ -159,6 +175,15 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
       set({ savedRequests, environments, activeEnvironmentId: nextActive })
     }
 
+    const loadLocalApis = async (): Promise<void> => {
+      try {
+        const entries = await listLocalApis(getAdapter())
+        set({ localApis: entries })
+      } catch {
+        set({ localApis: [] })
+      }
+    }
+
     const nextHistoryId = (): string => {
       historyCounter += 1
       return `hist-${Date.now()}-${historyCounter}`
@@ -171,7 +196,7 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
         if (get().status === 'loading' || get().status === 'ready') return
         set({ status: 'loading', loadError: null })
         try {
-          await refreshCollections()
+          await Promise.all([refreshCollections(), loadLocalApis()])
           set({ status: 'ready' })
         } catch (error) {
           set({
@@ -345,6 +370,47 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
         set({ sessionVariables: rows.map((row) => ({ ...row })) })
       },
 
+      async refreshLocalApis() {
+        await loadLocalApis()
+      },
+
+      async useLocalEndpoint(apiId, endpointId) {
+        try {
+          const adapter = getAdapter()
+          const api = await adapter.getApi(apiId)
+          if (!api) return false
+          const endpoint = api.endpoints.find((item) => item.id === endpointId)
+          if (!endpoint) return false
+          const template = buildLocalEndpointRequest(api, endpoint)
+          const headers = Object.entries(template.headers).map(([key, value]) => ({
+            key,
+            value,
+            enabled: true
+          }))
+          const hasBody = template.body !== undefined
+          set({
+            current: {
+              ...createDefaultRequest(),
+              id: '',
+              name: `${api.name} · ${endpoint.name}`.slice(0, 120),
+              method: template.method as RequestMethod,
+              url: template.url,
+              headers,
+              body: hasBody
+                ? { type: 'json', content: JSON.stringify(template.body, null, 2) }
+                : { type: 'none', content: '' }
+            },
+            dirty: true,
+            response: null,
+            responseError: null,
+            lastMissing: []
+          })
+          return true
+        } catch {
+          return false
+        }
+      },
+
       async send() {
         if (get().sending) return
         const state = get()
@@ -358,7 +424,11 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
           sessionMap[key] = row.value
         }
         const variables = buildVariables(activeEnvironment, sessionMap)
-        const prepared = prepareRequest(state.current, variables)
+        const prepared = prepareRequest(
+          state.current,
+          variables,
+          deps.origin ? { baseUrl: deps.origin } : {}
+        )
 
         if (!prepared.ok) {
           set({
@@ -383,6 +453,35 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
           responseError: null,
           lastMissing: prepared.value.missing
         })
+
+        const localResult = isLocalApiCandidate(prepared.value.url, deps.origin)
+          ? await resolveLocalApiCall(prepared.value, {
+              adapter: getAdapter(),
+              origin: deps.origin
+            })
+          : null
+        if (localResult) {
+          if (abortController === controller) abortController = null
+          const localEntry: HistoryEntry = {
+            id: nextHistoryId(),
+            at: startedAt,
+            name: requestSnapshot.name,
+            method: requestSnapshot.method,
+            url: localResult.url,
+            status: localResult.status,
+            statusText: localResult.statusText,
+            durationMs: localResult.durationMs,
+            ok: localResult.responseOk,
+            local: true
+          }
+          set({
+            sending: false,
+            response: localResult,
+            responseError: null,
+            history: [localEntry, ...get().history].slice(0, HISTORY_LIMIT)
+          })
+          return
+        }
 
         const outcome = await executeRequest(prepared.value, {
           fetchImpl: deps.fetchImpl,

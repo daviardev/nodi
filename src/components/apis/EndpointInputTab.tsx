@@ -15,7 +15,7 @@ import type { DataValue } from '@/domain/node/types'
 import { es } from '@/i18n/es'
 
 const copy = es.app.apis.inputSection
-const NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/
+const NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_-]*$/
 
 export interface EndpointInputTabProps {
   input: EndpointInput

@@ -212,9 +212,19 @@ export const es = {
       title: 'Playground',
       subtitle:
         'Prueba APIs externas desde el navegador, guarda tus peticiones y conviértelas en nodos.',
-      sidebarLabel: 'Peticiones guardadas e historial',
+      sidebarLabel: 'Peticiones guardadas, historial y APIs locales',
       tabsSaved: 'Guardadas',
       tabsHistory: 'Historial',
+      localApis: {
+        tab: 'APIs',
+        title: 'APIs locales',
+        hint: 'Elige un endpoint para cargar método, URL, headers y body de ejemplo. Se ejecuta en local (sandbox) al enviar.',
+        emptyTitle: 'Sin APIs locales',
+        emptyText: 'Crea una API en el constructor y pruébala aquí con todas sus operaciones.',
+        goTo: 'Ir a APIs',
+        noEndpoints: 'Sin endpoints',
+        sandboxBadge: 'Local'
+      },
       searchLabel: 'Buscar peticiones guardadas',
       searchPlaceholder: 'Buscar por nombre, URL o método…',
       savedEmptyTitle: 'Sin peticiones guardadas',
@@ -354,7 +364,13 @@ export const es = {
         abortedTitle: 'Petición cancelada',
         abortedText: 'No se recibió respuesta.',
         missing: 'Variables sin definir:',
-        invalidTitle: 'Revisa la petición'
+        invalidTitle: 'Revisa la petición',
+        localBanner: 'Ejecución local (sandbox): los cambios no se guardan en tus nodos.',
+        trace: 'Traza',
+        traceEmpty: 'Sin pasos ejecutados.',
+        logs: 'Logs',
+        localApiLabel: 'API',
+        localEndpointLabel: 'Endpoint'
       },
       shortcuts: {
         sendHint: '⌘+Enter para enviar',
@@ -580,6 +596,7 @@ export const es = {
       apiDuplicated: 'API duplicada',
       editor: {
         publish: 'Publicar',
+        testInPlayground: 'Probar en Playground',
         publishGuestTitle: 'Publicar requiere conectar GitHub',
         publishGuestText:
           'En modo invitado puedes diseñar y probar tus endpoints en local. Para publicar una URL pública y guardar en la nube, conecta GitHub y Supabase.',
@@ -677,7 +694,7 @@ export const es = {
           object: 'Objeto',
           array: 'Arreglo'
         },
-        invalidName: 'Usa un identificador simple (letras, números y _).',
+        invalidName: 'Usa un identificador simple (letras, números, _ o -).',
         nameRequired: 'Cada campo necesita un nombre.'
       },
       responseSection: {

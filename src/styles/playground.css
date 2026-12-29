@@ -971,3 +971,252 @@
     padding: 12px;
   }
 }
+
+/* ─── Playground · APIs locales (F7) ───────────────── */
+.pg-local-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 520px;
+  overflow-y: auto;
+}
+
+.pg-local-api {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-bg);
+}
+
+.pg-local-api-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.pg-local-api-name {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--nodi-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pg-local-api-head code {
+  font-family: var(--nodi-font-mono);
+  font-size: 10.5px;
+  color: var(--nodi-text-subtle);
+  overflow-wrap: anywhere;
+}
+
+.pg-local-endpoints {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-local-endpoint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  padding: 5px 5px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--nodi-duration-hover) var(--nodi-ease),
+    border-color var(--nodi-duration-hover) var(--nodi-ease);
+}
+
+.pg-local-endpoint:hover,
+.pg-local-endpoint:focus-visible {
+  border-color: var(--nodi-brand-ring-soft);
+  background: var(--nodi-surface);
+  outline: none;
+}
+
+.pg-local-endpoint-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.pg-local-endpoint-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nodi-ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pg-local-endpoint-path {
+  overflow: hidden;
+  font-family: var(--nodi-font-mono);
+  font-size: 10.5px;
+  color: var(--nodi-text-subtle);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pg-local-empty {
+  margin: 4px 2px 0;
+  font-size: 11.5px;
+  color: var(--nodi-text-muted);
+}
+
+.pg-history-local {
+  padding: 1px 5px;
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-brand-soft);
+  color: var(--nodi-brand);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.pg-notice--info {
+  border-color: var(--nodi-brand-ring-soft);
+  background: var(--nodi-brand-soft);
+  color: var(--nodi-brand);
+}
+
+.pg-local-banner {
+  align-items: center;
+}
+
+.pg-local-badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-brand);
+  color: var(--nodi-on-brand);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.pg-local-trace {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pg-trace-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pg-trace-item {
+  padding: 8px 10px;
+  border: 1px solid var(--nodi-border);
+  border-left-width: 3px;
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-surface);
+}
+
+.pg-trace-item.is-ok {
+  border-left-color: var(--nodi-success);
+}
+
+.pg-trace-item.is-error {
+  border-left-color: var(--nodi-error);
+  background: var(--nodi-error-soft);
+}
+
+.pg-trace-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--nodi-ink);
+}
+
+.pg-trace-item.is-ok .pg-trace-head > span:first-child {
+  color: var(--nodi-success);
+}
+
+.pg-trace-item.is-error .pg-trace-head > span:first-child {
+  color: var(--nodi-error);
+}
+
+.pg-trace-head code {
+  font-family: var(--nodi-font-mono);
+  font-size: 10.5px;
+  color: var(--nodi-text-subtle);
+}
+
+.pg-trace-ms {
+  margin-left: auto;
+  font-family: var(--nodi-font-mono);
+  font-size: 11px;
+  color: var(--nodi-text-subtle);
+}
+
+.pg-trace-output {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--nodi-bg);
+  font-family: var(--nodi-font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pg-trace-error {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: var(--nodi-error);
+}
+
+.pg-trace-warnings {
+  margin: 5px 0 0;
+  padding-left: 18px;
+  font-size: 11.5px;
+  color: var(--nodi-warning);
+}
+
+.pg-local-logs h3 {
+  margin: 2px 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--nodi-text-subtle);
+}
+
+.pg-local-logs ul {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 8px 10px 8px 24px;
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-bg);
+  font-family: var(--nodi-font-mono);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--nodi-text-soft);
+}

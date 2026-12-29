@@ -44,7 +44,10 @@ export const endpointInputFieldSchema = z.object({
   name: z
     .string()
     .trim()
-    .regex(/^[A-Za-z_][A-Za-z0-9_]*$/, 'El nombre del campo debe ser un identificador simple.'),
+    .regex(
+      /^[A-Za-z_][A-Za-z0-9_-]*$/,
+      'El nombre del campo debe ser un identificador simple (letras, números, _ o -).'
+    ),
   in: z.enum(INPUT_LOCATIONS),
   type: z.enum(INPUT_TYPES),
   required: z.boolean().default(false),

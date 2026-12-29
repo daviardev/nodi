@@ -1,5 +1,6 @@
 import { interpolateRequest } from '@/domain/request/interpolate'
 import type { RequestMethod, SavedRequest } from '@/domain/request/types'
+import type { TraceEntry } from '@/domain/flows/types'
 
 export const MAX_RESPONSE_BODY_CHARS = 200_000
 
@@ -24,6 +25,21 @@ export interface ResponseHeader {
   value: string
 }
 
+export interface LocalExecutionMeta {
+  runtime: 'local'
+  apiId?: string
+  apiName?: string
+  apiSlug: string
+  endpointId?: string
+  endpointName?: string
+  method: string
+  path: string
+  concretePath?: string
+  trace: TraceEntry[]
+  logs: string[]
+  sandbox: true
+}
+
 export interface ExecutionResult {
   status: number
   statusText: string
@@ -37,6 +53,8 @@ export interface ExecutionResult {
   durationMs: number
   url: string
   method: RequestMethod
+  /** Presente cuando la petición se ejecutó contra una API local (sandbox). */
+  local?: LocalExecutionMeta
 }
 
 export type ExecutionErrorKind = 'aborted' | 'network'
