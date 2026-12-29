@@ -1,0 +1,412 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router'
+import { AlertTriangle, Check, FileText, LoaderCircle, RefreshCw, Send } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
+import { Tabs } from '@/components/ui/Tabs'
+import { useToast } from '@/components/ui/Toast'
+import { formatPath } from '@/domain/node/path'
+import {
+  RESPONSE_FORMATS,
+  detectResponseFormat,
+  responseToNode,
+  type ResponseFormat
+} from '@/domain/request'
+import { es } from '@/i18n/es'
+import { formatBytes } from '@/storage'
+import { usePlaygroundStore } from '@/stores/playground'
+import { useWorkspaceStore } from '@/stores/workspace'
+import { ResponseTree } from './ResponseTree'
+
+const copy = es.app.playground.response
+
+const responseTabs = [
+  { id: 'body', label: copy.body },
+  { id: 'headers', label: copy.headers }
+]
+
+const formatOptions = RESPONSE_FORMATS.map((format) => ({
+  value: format,
+  label: es.common.formats[format]
+}))
+
+const JSON_TOKEN =
+  /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g
+
+function highlightJson(text: string): ReactNode[] {
+  const nodes: ReactNode[] = []
+  let last = 0
+  let key = 0
+  for (const match of text.matchAll(JSON_TOKEN)) {
+    const index = match.index ?? 0
+    if (index > last) nodes.push(text.slice(last, index))
+    const full = match[0]
+    const stringToken = match[1]
+    const colon = match[2]
+    if (stringToken) {
+      if (colon) {
+        nodes.push(
+          <span key={key++} className="pg-json-key">
+            {stringToken}
+            {colon}
+          </span>
+        )
+      } else {
+        nodes.push(
+          <span key={key++} className="pg-json-string">
+            {full}
+          </span>
+        )
+      }
+    } else if (match[3]) {
+      nodes.push(
+        <span key={key++} className="pg-json-boolean">
+          {full}
+        </span>
+      )
+    } else {
+      nodes.push(
+        <span key={key++} className="pg-json-number">
+          {full}
+        </span>
+      )
+    }
+    last = index + full.length
+  }
+  if (last < text.length) nodes.push(text.slice(last))
+  return nodes
+}
+
+function statusTone(status: number): 'success' | 'info' | 'warning' | 'danger' {
+  if (status >= 500) return 'danger'
+  if (status >= 400) return 'warning'
+  if (status >= 300) return 'info'
+  return 'success'
+}
+
+export function ResponsePanel() {
+  const response = usePlaygroundStore((state) => state.response)
+  const responseError = usePlaygroundStore((state) => state.responseError)
+  const sending = usePlaygroundStore((state) => state.sending)
+  const lastMissing = usePlaygroundStore((state) => state.lastMissing)
+  const send = usePlaygroundStore((state) => state.send)
+  const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
+  const createNode = useWorkspaceStore((state) => state.createNode)
+  const workspaceNodes = useWorkspaceStore((state) => state.nodes)
+  const { toast } = useToast()
+  const navigate = useNavigate()
+
+  const [tab, setTab] = useState<'body' | 'headers'>('body')
+  const [bodyView, setBodyView] = useState<'text' | 'tree'>('text')
+  const [formatOverride, setFormatOverride] = useState<ResponseFormat>('json')
+  const [converting, setConverting] = useState(false)
+
+  useEffect(() => {
+    setTab('body')
+    setBodyView('text')
+    setFormatOverride('json')
+    setConverting(false)
+  }, [response])
+
+  const detectedFormat = useMemo(
+    () => (response ? detectResponseFormat(response.contentType, response.bodyText) : null),
+    [response]
+  )
+  const effectiveFormat: ResponseFormat = detectedFormat ?? formatOverride
+
+  const parsed = useMemo(() => {
+    if (!response) return null
+    return responseToNode({
+      body: response.bodyText,
+      contentType: response.contentType,
+      format: effectiveFormat,
+      url: response.url
+    })
+  }, [response, effectiveFormat])
+
+  const treeAvailable = Boolean(response && !response.truncated && parsed?.ok)
+
+  const prettyBody = useMemo(() => {
+    if (!response) return { text: '', isJson: false }
+    if (effectiveFormat === 'json' && !response.truncated && response.bodyText.length > 0) {
+      try {
+        return { text: JSON.stringify(JSON.parse(response.bodyText), null, 2), isJson: true }
+      } catch {
+        return { text: response.bodyText, isJson: false }
+      }
+    }
+    return { text: response.bodyText, isJson: false }
+  }, [response, effectiveFormat])
+
+  const handleConvert = async () => {
+    if (!response || converting) return
+    const baseName = 'respuesta_'
+    const existing = workspaceNodes.filter((node) => node.name.startsWith(baseName)).length
+    const result = responseToNode({
+      body: response.bodyText,
+      contentType: response.contentType,
+      format: effectiveFormat,
+      url: response.url,
+      index: existing + 1
+    })
+    if (!result.ok) {
+      toast(`${copy.convertError}: ${result.error.message}`, { tone: 'error' })
+      return
+    }
+    setConverting(true)
+    const created = await createNode({
+      name: result.suggestedName,
+      format: result.format,
+      data: result.data
+    })
+    setConverting(false)
+    if (!created.ok) {
+      toast(
+        created.code === 'quota_exceeded' ? es.app.workspace.create.quotaError : copy.convertError,
+        { tone: 'error' }
+      )
+      return
+    }
+    toast(result.warnings.length > 0 ? copy.convertCreatedWarnings : copy.convertCreated, {
+      tone: result.warnings.length > 0 ? 'warning' : 'success'
+    })
+    navigate(`/app/nodos/${created.value.id}`)
+  }
+
+  return (
+    <section className="pg-response" aria-labelledby="pg-response-title">
+      <h2 id="pg-response-title" className="sr-only">
+        {copy.title}
+      </h2>
+
+      {lastMissing.length > 0 ? (
+        <div className="pg-notice pg-notice--warning" role="status">
+          <AlertTriangle size={15} aria-hidden="true" />
+          <span>
+            {copy.missing} <code>{lastMissing.join(', ')}</code>
+          </span>
+        </div>
+      ) : null}
+
+      {sending ? (
+        <div className="pg-response-card pg-response-sending" aria-live="polite">
+          <LoaderCircle className="ui-spin pg-response-spinner" size={22} aria-hidden="true" />
+          <div>
+            <strong>{copy.sending}</strong>
+            <p>{copy.cancelHint}</p>
+          </div>
+          <div className="pg-skeleton" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+        </div>
+      ) : responseError ? (
+        <div className="pg-response-card pg-response-error" role="alert">
+          <span className="pg-response-error-icon" aria-hidden="true">
+            <AlertTriangle size={20} />
+          </span>
+          <div className="pg-response-error-body">
+            <strong>
+              {responseError.kind === 'aborted'
+                ? copy.abortedTitle
+                : responseError.kind === 'network'
+                  ? copy.networkTitle
+                  : copy.invalidTitle}
+            </strong>
+            <p>
+              {responseError.kind === 'aborted'
+                ? copy.abortedText
+                : responseError.kind === 'network'
+                  ? copy.networkText
+                  : responseError.message}
+            </p>
+            {responseError.kind === 'network' && responseError.message ? (
+              <p className="pg-error-detail">{responseError.message}</p>
+            ) : null}
+            {responseError.kind === 'network' ? (
+              <p className="pg-tab-hint">{copy.proxyGuestHint}</p>
+            ) : null}
+            <div className="pg-response-error-actions">
+              {responseError.kind !== 'invalid_request' ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<RefreshCw size={14} aria-hidden="true" />}
+                  onClick={() => void send()}
+                >
+                  {copy.retry}
+                </Button>
+              ) : null}
+              {responseError.kind === 'network' ? (
+                <Button variant="ghost" size="sm" onClick={openAuthNotice}>
+                  {copy.connectGithub}
+                </Button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      ) : !response ? (
+        <div className="pg-response-card pg-response-idle">
+          <span className="pg-response-idle-icon" aria-hidden="true">
+            <Send size={20} />
+          </span>
+          <div>
+            <strong>{copy.idleTitle}</strong>
+            <p>{copy.idleText}</p>
+          </div>
+        </div>
+      ) : (
+        <div className="pg-response-card pg-response-result">
+          <div className="pg-response-top">
+            <div className="pg-response-meta">
+              <span
+                className={`pg-status pg-status--${statusTone(response.status)}`}
+                data-status={response.status}
+              >
+                {response.status} {response.statusText}
+              </span>
+              <span className="pg-meta-item">{response.durationMs} ms</span>
+              <span className="pg-meta-item">{formatBytes(response.bodyBytes)}</span>
+            </div>
+            <Tabs
+              label={copy.title}
+              items={responseTabs}
+              value={tab}
+              onChange={(id) => setTab(id as 'body' | 'headers')}
+            />
+          </div>
+
+          {response.truncated ? (
+            <div className="pg-notice pg-notice--warning" role="status">
+              <AlertTriangle size={15} aria-hidden="true" />
+              <span>{copy.truncated}</span>
+            </div>
+          ) : null}
+
+          {tab === 'body' ? (
+            <>
+              <div className="pg-body-bar">
+                <div className="pg-seg" role="group" aria-label={copy.body}>
+                  <button
+                    type="button"
+                    className={`pg-seg-btn${bodyView === 'text' ? ' is-active' : ''}`}
+                    aria-pressed={bodyView === 'text'}
+                    onClick={() => setBodyView('text')}
+                  >
+                    {copy.text}
+                  </button>
+                  <button
+                    type="button"
+                    className={`pg-seg-btn${bodyView === 'tree' ? ' is-active' : ''}`}
+                    aria-pressed={bodyView === 'tree'}
+                    disabled={!treeAvailable}
+                    title={!treeAvailable ? copy.parseError : undefined}
+                    onClick={() => setBodyView('tree')}
+                  >
+                    {copy.tree}
+                  </button>
+                </div>
+                {detectedFormat === null ? (
+                  <Select
+                    label={copy.formatLabel}
+                    value={formatOverride}
+                    options={formatOptions}
+                    onChange={(event) => {
+                      setFormatOverride(event.target.value as ResponseFormat)
+                      setBodyView('text')
+                    }}
+                    fieldClassName="pg-format-select"
+                  />
+                ) : null}
+              </div>
+
+              {bodyView === 'tree' && treeAvailable && parsed?.ok ? (
+                <ResponseTree data={parsed.data} />
+              ) : response.bodyText.length === 0 ? (
+                <p className="pg-empty-body">{copy.emptyBody}</p>
+              ) : (
+                <pre className="pg-response-code" tabIndex={0}>
+                  <code>
+                    {prettyBody.isJson ? highlightJson(prettyBody.text) : prettyBody.text}
+                  </code>
+                </pre>
+              )}
+
+              {bodyView === 'tree' && !treeAvailable && parsed && !parsed.ok ? (
+                <p className="pg-tab-hint">
+                  {copy.parseError} {parsed.error.message}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <div className="pg-headers-panel">
+              {response.headers.length === 0 ? (
+                <p className="pg-empty-body">{copy.noHeaders}</p>
+              ) : (
+                <ul className="pg-headers-list">
+                  {response.headers.map((header) => (
+                    <li key={header.key}>
+                      <code>{header.key}</code>
+                      <span>{header.value}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {parsed?.ok && parsed.warnings.length > 0 ? (
+            <ul className="pg-response-warnings">
+              {parsed.warnings.map((warning, index) => (
+                <li key={`${warning.code}-${index}`}>
+                  <AlertTriangle size={13} aria-hidden="true" />
+                  <span>
+                    {warning.message}
+                    {warning.path && warning.path.length > 0 ? (
+                      <code> ({formatPath(warning.path)})</code>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <div className="pg-response-foot">
+            {parsed && !parsed.ok && !response.truncated ? (
+              <span className="pg-foot-hint">
+                {copy.parseError} {parsed.error.message}
+              </span>
+            ) : (
+              <span className="pg-foot-hint">
+                {parsed?.ok && !response.truncated ? (
+                  <>
+                    <Check size={13} aria-hidden="true" /> {es.common.formats[parsed.format]}
+                  </>
+                ) : (
+                  copy.truncated
+                )}
+              </span>
+            )}
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<FileText size={14} aria-hidden="true" />}
+              loading={converting}
+              disabled={!treeAvailable}
+              onClick={() => void handleConvert()}
+            >
+              {converting ? copy.converting : copy.convert}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {sending ? (
+        <span className="sr-only" role="status">
+          {copy.sending}
+        </span>
+      ) : null}
+    </section>
+  )
+}

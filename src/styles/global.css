@@ -1,6 +1,7 @@
 @import './tokens.css';
 @import './site.css';
 @import './ui.css';
+@import './playground.css';
 
 /* ─── Fuentes locales ─────────────────────────────── */
 @font-face {

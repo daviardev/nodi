@@ -2,9 +2,9 @@
 
 Nodi se construye por fases con criterios de terminado verificables. La fuente completa (tareas, checkboxes, decisiones y bitácora) es [`AGENTS.md` §16](./AGENTS.md#16-hoja-de-ruta-por-fases); este archivo es el resumen público.
 
-## Estado actual: F3 completada · siguiente F4 — Cuenta GitHub + Supabase
+## Estado actual: F6 local completado · siguiente F7 (constructor de APIs local)
 
-Base cerrada: tooling, tokens, fuentes, landing open source, páginas placeholder honestas, comunidad, CI y `LICENSE` MIT. Dominio puro completo (árboles, codecs JSON/TOML/XML/CSV/TS, 6 plantillas), workspace invitado en `/app` (dashboard, CRUD, persistencia `nodi:v1` con límite 5 MB, cuota y recuperación) y editor de nodos completo (Árbol · Tabla · Código con CodeMirror 6, drag & drop, undo/redo, autosave, export/import y E2E con Playwright). Sin backend todavía. Siguiente: cuenta con GitHub + Supabase, RLS y migración invitado → nube.
+Por decisión del usuario (D-21) se posponen F4 (cuenta GitHub + Supabase), F5 (integración GitHub) y el proxy/servidor de F8; se completan primero las partes locales/invitado. Hecho: fundaciones, dominio, workspace invitado, editor de nodos y Playground de APIs en modo invitado (peticiones y entornos guardados, variables, envío directo con cancelación, árbol/resaltado y convertir respuesta en nodo). Pendiente en F6: `POST /api/proxy` y persistencia en Supabase.
 ## Fases
 
 | Fase | Objetivo | Estado |
@@ -15,7 +15,7 @@ Base cerrada: tooling, tokens, fuentes, landing open source, páginas placeholde
 | **F3** | Editor de nodos (Árbol · Tabla · Código), undo/redo, autosave, import/export, CodeMirror y E2E. | Completada |
 | **F4** | Cuenta con GitHub + Supabase: OAuth, RLS, migración invitado → nube y guía de self-hosting. | Pendiente |
 | **F5** | Integración GitHub: repos, ramas, archivos, diff, commit y push con manejo de conflictos. | Pendiente |
-| **F6** | Playground de APIs: peticiones REST, variables, proxy CORS y respuesta → nodo. | Pendiente |
+| **F6** | Playground de APIs: peticiones REST, variables, proxy CORS y respuesta → nodo. | Parcial (local completo) |
 | **F7** | Constructor de APIs: motor de flujos isomorfo, CRUD sobre nodos, generador y prueba local/servidor. | Pendiente |
 | **F8** | Publicar APIs: URL pública, API keys, CORS, rate limit, logs, secretos cifrados y protección SSRF. | Pendiente |
 | **F9** | Automatizaciones (v1.1), landing completa, páginas públicas, docs con Starlight, E2E y pulido de la v1. | Pendiente |

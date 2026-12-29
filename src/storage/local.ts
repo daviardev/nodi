@@ -3,6 +3,16 @@ import { nodeDocumentSchema, formatIdSchema, nodeNameSchema } from '@/domain/nod
 import { validateTree } from '@/domain/node/tree-ops'
 import type { DataValue, FormatId, NodeDocument } from '@/domain/node/types'
 import { deepCloneValue } from '@/domain/node/value'
+import { createDefaultEnvironment, createDefaultRequest } from '@/domain/request/types'
+import { environmentSchema, savedRequestSchema } from '@/domain/request/schema'
+import type {
+  Environment,
+  EnvironmentPatch,
+  NewEnvironmentInput,
+  NewSavedRequestInput,
+  SavedRequest,
+  SavedRequestPatch
+} from '@/domain/request/types'
 import {
   StorageError,
   type NewNodeInput,
@@ -20,9 +30,9 @@ export const CURRENT_LOCAL_VERSION = 1
 export interface LocalState {
   version: 1
   nodes: NodeDocument[]
-  /** Reservados para fases posteriores (F4/F6/F7); se preservan al migrar. */
-  requests: unknown[]
-  environments: unknown[]
+  requests: SavedRequest[]
+  environments: Environment[]
+  /** Reservado para F7 (constructor de APIs). */
   apis: unknown[]
   settings: Record<string, unknown>
 }
@@ -45,8 +55,8 @@ export type MigrateResult =
 const stateSchema: z.ZodType<LocalState> = z.object({
   version: z.literal(1),
   nodes: z.array(nodeDocumentSchema),
-  requests: z.array(z.unknown()).default([]),
-  environments: z.array(z.unknown()).default([]),
+  requests: z.array(savedRequestSchema).default([]),
+  environments: z.array(environmentSchema).default([]),
   apis: z.array(z.unknown()).default([]),
   settings: z.record(z.string(), z.unknown()).default({})
 })
@@ -159,6 +169,20 @@ function blankDataForFormat(format: FormatId): DataValue {
 
 function cloneNode(node: NodeDocument): NodeDocument {
   return { ...node, data: deepCloneValue(node.data) }
+}
+
+function cloneJson<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T
+}
+
+function definedPatch<T extends object>(patch: T): Partial<T> {
+  const entries = Object.entries(patch).filter(([, value]) => value !== undefined)
+  return Object.fromEntries(entries) as Partial<T>
+}
+
+function withoutSecretVariables(variables: Environment['variables']): Environment['variables'] {
+  // Los secretos locales de prueba solo viven en memoria de sesión.
+  return variables.filter((variable) => variable.secret !== true)
 }
 
 /**
@@ -373,6 +397,165 @@ export class LocalStorageAdapter implements StorageAdapter {
       throw new StorageError('node_not_found', 'El nodo no existe.')
     }
     this.commit({ ...this.state, nodes: this.state.nodes.filter((item) => item.id !== id) })
+  }
+
+  async listRequests(): Promise<SavedRequest[]> {
+    this.ensureLoaded()
+    return this.state.requests
+      .map((request) => cloneJson(request))
+      .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
+  }
+
+  async getRequest(id: string): Promise<SavedRequest | null> {
+    this.ensureLoaded()
+    const request = this.state.requests.find((item) => item.id === id)
+    return request ? cloneJson(request) : null
+  }
+
+  async createRequest(input: NewSavedRequestInput): Promise<SavedRequest> {
+    this.ensureLoaded()
+    const timestamp = this.now().toISOString()
+    const defaults = createDefaultRequest()
+    const candidate: SavedRequest = {
+      ...defaults,
+      method: input.method ?? defaults.method,
+      url: input.url ?? '',
+      params: input.params ?? [],
+      headers: input.headers ?? [],
+      body: input.body ?? defaults.body,
+      auth: input.auth ?? defaults.auth,
+      folder: input.folder ?? null,
+      id: this.newId(),
+      name: input.name.trim(),
+      createdAt: timestamp,
+      updatedAt: timestamp
+    }
+    const parsed = savedRequestSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'La petición no es válida.'
+      )
+    }
+    const request = parsed.data
+    this.commit({ ...this.state, requests: [...this.state.requests, request] })
+    return cloneJson(request)
+  }
+
+  async updateRequest(id: string, patch: SavedRequestPatch): Promise<SavedRequest> {
+    this.ensureLoaded()
+    const index = this.state.requests.findIndex((item) => item.id === id)
+    if (index === -1) {
+      throw new StorageError('node_not_found', 'La petición no existe.')
+    }
+    const current = this.state.requests[index] as SavedRequest
+    const cleanPatch = definedPatch(patch)
+    const candidate: SavedRequest = {
+      ...cloneJson(current),
+      ...cleanPatch,
+      id: current.id,
+      createdAt: current.createdAt,
+      updatedAt: this.now().toISOString()
+    }
+    if (typeof candidate.name === 'string') candidate.name = candidate.name.trim()
+    const parsed = savedRequestSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'La petición no es válida.'
+      )
+    }
+    const requests = [...this.state.requests]
+    requests[index] = parsed.data
+    this.commit({ ...this.state, requests })
+    return cloneJson(parsed.data)
+  }
+
+  async deleteRequest(id: string): Promise<void> {
+    this.ensureLoaded()
+    if (!this.state.requests.some((item) => item.id === id)) {
+      throw new StorageError('node_not_found', 'La petición no existe.')
+    }
+    this.commit({
+      ...this.state,
+      requests: this.state.requests.filter((item) => item.id !== id)
+    })
+  }
+
+  async listEnvironments(): Promise<Environment[]> {
+    this.ensureLoaded()
+    return this.state.environments
+      .map((environment) => cloneJson(environment))
+      .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
+  }
+
+  async createEnvironment(input: NewEnvironmentInput): Promise<Environment> {
+    this.ensureLoaded()
+    const timestamp = this.now().toISOString()
+    const candidate: Environment = {
+      ...createDefaultEnvironment(),
+      id: this.newId(),
+      name: input.name.trim(),
+      variables: withoutSecretVariables(input.variables ?? []),
+      createdAt: timestamp,
+      updatedAt: timestamp
+    }
+    const parsed = environmentSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'El entorno no es válido.'
+      )
+    }
+    const environment = parsed.data
+    this.commit({
+      ...this.state,
+      environments: [...this.state.environments, environment]
+    })
+    return cloneJson(environment)
+  }
+
+  async updateEnvironment(id: string, patch: EnvironmentPatch): Promise<Environment> {
+    this.ensureLoaded()
+    const index = this.state.environments.findIndex((item) => item.id === id)
+    if (index === -1) {
+      throw new StorageError('node_not_found', 'El entorno no existe.')
+    }
+    const current = this.state.environments[index] as Environment
+    const cleanPatch = definedPatch(patch)
+    const candidate: Environment = {
+      ...cloneJson(current),
+      ...cleanPatch,
+      id: current.id,
+      createdAt: current.createdAt,
+      updatedAt: this.now().toISOString()
+    }
+    if (typeof candidate.name === 'string') candidate.name = candidate.name.trim()
+    if (cleanPatch.variables !== undefined) {
+      candidate.variables = withoutSecretVariables(cleanPatch.variables)
+    }
+    const parsed = environmentSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'El entorno no es válido.'
+      )
+    }
+    const environments = [...this.state.environments]
+    environments[index] = parsed.data
+    this.commit({ ...this.state, environments })
+    return cloneJson(parsed.data)
+  }
+
+  async deleteEnvironment(id: string): Promise<void> {
+    this.ensureLoaded()
+    if (!this.state.environments.some((item) => item.id === id)) {
+      throw new StorageError('node_not_found', 'El entorno no existe.')
+    }
+    this.commit({
+      ...this.state,
+      environments: this.state.environments.filter((item) => item.id !== id)
+    })
   }
 
   async getUsage(): Promise<StorageUsage> {
