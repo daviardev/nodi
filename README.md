@@ -1,21 +1,216 @@
 # Nodi
 
-## ¿Qué es Nodi?
+> **Edita estructuras sin escribir código. Y cuando quieras, escribe el código.**
 
-Nodi es una web app que ayuda a crear estructuras de archivos JSON/XML/CSV/TS de forma sencilla, no es necesario que un usuario cuento con conocimientos técnicos, solo necesita crear la `clave` y el `valor` de esa clave.
+[![Open source](https://img.shields.io/badge/open%20source-MIT-5B4FE8?style=flat-square)](#licencia)
+[![Astro](https://img.shields.io/badge/Astro-5-0E0E0E?style=flat-square&logo=astro&logoColor=white)](https://astro.build)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-2EBD7E?style=flat-square)](https://github.com/daviardev/nodi/issues)
 
-## ¿Qué permite nodi?
+**Nodi** es un workspace visual de datos y APIs para personas que no quieren (o no saben) escribir código, sin renunciar al código cuando lo necesitan.
 
-Nodi permite crear, editar, eliminar y actualizar. Organiza tus estructuras de archivos sin conocimientos técnicos, de forma que permite tener tus archivos en un mismo lugar, ya sea local o en una base de datos.
+Crea y edita *nodos* (documentos de datos con forma de árbol) por clave y valor, expórtalos e impórtalos en **JSON, TOML, XML, CSV y TS**, pruébalos con APIs reales y conviértelos en una **API propia** con CRUD sobre tus nodos, flujos visuales y una URL pública. Todo funciona en local sin cuenta; cuando conectas **GitHub** se suman la nube (**Supabase**), la sincronización de repositorios y la publicación.
 
-Permite la conexión con tus repositorios de Github que cuenta con un editor básico en caso que requieras usar este tipo de archivos y realizar cambios pequeños, así mismo como realizar commits y push de los archivos que tienes creado que quieras subir o actualizar el contenido.
+Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado sin configurar nada y desplegar tu propia instancia.
 
-## ¿Qué funcionabilidades tiene nodi?
+> **Estado del proyecto:** en desarrollo activo. Hoy el repositorio contiene la landing; la construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta). Las funcionalidades marcadas como planificadas describen el alcance de v1 y se van habilitando fase a fase. El detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
 
-- Conexión local con localStorage para guardar tus archivos en local con un límite de 5MB.
-- Descargar los archivos a tu PC.
-- Crear, editar, eliminar y actualizar archivos JSON/XML/CSV/TS... etc...
-- Conexión con Github para tener acceso a tus repositorios y hacer modificaciones directamente, subir algún cambio de algún archivo.
-- Commits y push disponible con Git integrado con funcionabilidades básicas.
-- Funcionabilidad de crear nodos en base a un template, para que puedas crear un nodo con un template ya creado.
--
+## Tabla de contenidos
+
+- [Qué puedes hacer con Nodi](#qué-puedes-hacer-con-nodi)
+- [Dos modos de uso](#dos-modos-de-uso)
+- [Stack](#stack)
+- [Empezar en local](#empezar-en-local)
+- [Variables de entorno](#variables-de-entorno)
+- [Self-hosting](#self-hosting)
+- [Arquitectura](#arquitectura)
+- [Hoja de ruta](#hoja-de-ruta)
+- [Documentación](#documentación)
+- [Contribuir](#contribuir)
+- [Seguridad](#seguridad)
+- [Licencia](#licencia)
+
+## Qué puedes hacer con Nodi
+
+| Área | Qué hace | Fase |
+|---|---|---|
+| **Editor de nodos** | CRUD de campos, anidar objetos y arreglos, reordenar con drag & drop, duplicar, colapsar, undo/redo, autosave y validación por tipo. Vistas **Árbol · Tabla · Código** siempre sincronizadas. | F2/F3 |
+| **5 formatos** | Exportar, importar y cambiar entre JSON, TOML, XML, CSV y TS con avisos cuando el formato no puede representar el árbol (nunca se borran datos para “cuadrar”). | F1/F3 |
+| **Plantillas** | Galería integrada (`api_config`, `usuarios`, `producto`, `settings`, `tipos_pedido`, `pedidos`…) y crear un nodo desde plantilla. | F1/F3 |
+| **Modo invitado** | Todo se guarda en `localStorage` (límite 5 MB) con medidor de uso, recuperación de estado corrupto y backup descargable. Sin cuenta. | F2 |
+| **Cuenta + nube** | Login solo con GitHub vía Supabase Auth, nodos en Supabase con RLS y migración de tus nodos locales a la nube. | F4 |
+| **GitHub** | Explorar repos, ramas y archivos; abrir un archivo como nodo, vincularlo, editar, ver el diff, commit y push a la rama elegida. | F5 |
+| **Playground** | Peticiones REST con método, URL, params, headers, body, auth y variables `{{var}}`; respuesta con estado, tiempo y tamaño; guardar peticiones; proxy para CORS; **respuesta → nodo**. | F6 |
+| **Constructor de APIs** | Diseña APIs con endpoints `GET/POST/PUT/PATCH/DELETE`, CRUD sobre nodos, llamadas HTTP a APIs externas o de Nodi, transformaciones, condición `if/else` y respuesta. Generador de CRUD desde un nodo y pruebas en local o servidor con traza paso a paso. | F7 |
+| **Publicar APIs** | URL pública `/api/d/<apiSlug>/<ruta>`, API keys, CORS, rate limit (60 req/min por defecto), logs de 14 días sin cuerpos, secretos cifrados y protección SSRF. | F8 |
+| **Conectar APIs** | Un paso `http.request` puede llamar a una API externa con secreto o a otro endpoint publicado de Nodi. | F7/F8 |
+| **Automatizaciones** | Tareas por cron: empujar un nodo a GitHub, traer un archivo, ejecutar una petición o un endpoint. | v1.1 |
+
+## Dos modos de uso
+
+| | **Invitado** | **Conectado** |
+|---|---|---|
+| **Cómo entra** | “Crear nuevo nodo”, sin cuenta | “Continúa con GitHub” |
+| **Dónde guarda** | `localStorage` de este navegador (5 MB) | Supabase (y tu navegador como caché) |
+| **Editor y formatos** | Sí | Sí |
+| **Playground** | Petición directa desde el navegador | Directo o vía proxy de Nodi para saltar CORS |
+| **APIs** | Diseñar y **probar en local** (sandbox en memoria) | Probar también en servidor y **publicar** con URL |
+| **GitHub** | No | Repos, archivos, diff, commit y push |
+| **Backup** | Exportar/importar archivos | Nube + GitHub |
+
+- Supabase Auth usa **solo** el proveedor GitHub (sin email/contraseña). El registro ocurre en el primer login.
+- Los nodos de invitado se pueden migrar a la nube al conectar GitHub, sin borrar el respaldo local hasta que lo confirmes.
+- El invitado siempre ve un aviso claro: su trabajo solo vive en ese navegador.
+- **Privacidad primero:** la instancia funciona sin variables de Supabase (modo invitado). No hay telemetría obligatoria.
+
+## Stack
+
+| Capa | Tecnología | Estado |
+|---|---|---|
+| Framework | [Astro 5](https://astro.build) (landing estática + rutas API + isla SPA para `/app`) | En uso |
+| Estilos | [Tailwind CSS 3](https://tailwindcss.com) + tokens CSS propios | En uso |
+| Lenguaje | TypeScript estricto, alias `@/*` | En uso |
+| UI de la app | React 18 + `@astrojs/react`, Zustand, React Router, lucide-react, clsx | Planificado (F2) |
+| Validación | Zod | Planificado (F1+) |
+| Formatos | JSON nativo, `smol-toml`, `fast-xml-parser`, `papaparse`, parser/emisor TS propio | Planificado (F1) |
+| Editor de código | CodeMirror 6 | Planificado (F3) |
+| Drag & drop | `@dnd-kit/core` + `@dnd-kit/sortable` | Planificado (F3) |
+| Auth + base de datos | Supabase (Postgres + Auth GitHub + RLS) con `@supabase/ssr` | Planificado (F4) |
+| Hosting | Vercel con `@astrojs/vercel` | Planificado (F4) |
+| Docs públicas | Astro Starlight en `/docs` | Planificado (F9) |
+| Tests | Vitest + Testing Library + Playwright | Planificado (F0/F3) |
+| Lint y formato | ESLint 9 + `eslint-plugin-astro` + `typescript-eslint`; Prettier + `prettier-plugin-astro` | Planificado (F0) |
+
+**Requisitos:** Node 22 LTS y pnpm 9+ (para desarrollo). Para el modo conectado/self-hosting: cuenta de [Supabase](https://supabase.com) y una OAuth App de GitHub.
+
+## Empezar en local
+
+```bash
+git clone https://github.com/daviardev/nodi.git
+cd nodi
+pnpm install
+pnpm dev
+```
+
+Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo para ver la landing y trabajar en el modo invitado.
+
+### Scripts
+
+| Comando | Qué hace | Disponible |
+|---|---|---|
+| `pnpm dev` | Servidor de desarrollo de Astro en `http://localhost:4321` | Sí |
+| `pnpm build` | Build de producción en `dist/` | Sí |
+| `pnpm preview` | Sirve el build de producción en local | Sí |
+| `pnpm check` | Comprobación de tipos (`astro check`) | Al cerrar F0 |
+| `pnpm lint` / `pnpm format` | ESLint / Prettier | Al cerrar F0 |
+| `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Al cerrar F0 |
+| `pnpm test:e2e` | Tests end-to-end con Playwright | F3 |
+| `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
+
+> El repo está en F0: el tooling de calidad, tests y Supabase se añaden en sus fases correspondientes. Esta tabla se actualiza cuando cada script entra en `package.json`.
+
+## Variables de entorno
+
+Copia `.env.example` a `.env` (el archivo de ejemplo se añade en F0) y completa solo lo que necesites. **Todas las variables de Supabase son opcionales para el modo invitado**: sin ellas la app compila y funciona en local; las funciones que dependen de la nube muestran un aviso de “instancia no configurada”.
+
+| Variable | Ámbito | Uso |
+|---|---|---|
+| `PUBLIC_APP_URL` | Público | URL base (`http://localhost:4321` en desarrollo; tu dominio en producción) para redirects OAuth y enlaces. |
+| `PUBLIC_SUPABASE_URL` | Público | URL del proyecto Supabase. |
+| `PUBLIC_SUPABASE_ANON_KEY` | Público | Anon/publishable key (protegida por RLS). |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Servidor** | Solo en `src/lib/supabase/admin.ts`; runtime público, migraciones y tareas admin. |
+| `GITHUB_TOKEN_ENCRYPTION_KEY` | **Servidor** | Clave base64 de 32 bytes para cifrar tokens de GitHub (AES-256-GCM). |
+| `SECRETS_ENCRYPTION_KEY` | **Servidor** (opcional) | Clave para secretos de API; si falta se usa `GITHUB_TOKEN_ENCRYPTION_KEY`. |
+| `CRON_SECRET` | **Servidor** | Header `Authorization: Bearer <CRON_SECRET>` en `/api/cron/tick` (v1.1). |
+| `PROXY_RATE_LIMIT_PER_MIN` | **Servidor** (opcional) | Límite por usuario en `/api/proxy` (por defecto 60). |
+
+- Nunca prefijes con `PUBLIC_` nada secreto: Astro lo expone al cliente.
+- `.env`, `.env.local`, `.env.*.local` y `.env.production` están ignorados; `.env.example` sí se versiona.
+- Las guías para obtener cada valor (Supabase, OAuth App de GitHub, clave de cifrado) se publicarán en `/docs/self-hosting` y en `.env.example`.
+
+## Self-hosting
+
+Nodi está pensado para ser tuyo. La guía paso a paso vivirá en `/docs/self-hosting` (F4/F9); el resumen del despliegue previsto es:
+
+1. **Fork** del repositorio e impórtalo en [Vercel](https://vercel.com).
+2. Crea un proyecto en **Supabase** y aplica las migraciones de `supabase/migrations/`.
+3. Crea una **OAuth App de GitHub** con callback `https://<tu-dominio>/auth/callback` y scope `repo`; configura el proveedor GitHub en Supabase Auth.
+4. Define las variables de entorno de la tabla anterior en Vercel (y en local para desarrollo).
+5. Despliega. La landing se sirve estática y `/app` funciona como SPA; el runtime público de APIs vive en `/api/d/*`.
+
+Mientras no configures Supabase, la instancia funciona solo en modo invitado. No hay funciones de pago ni telemetría obligatoria.
+
+## Arquitectura
+
+Principios que guían el código (detalle completo en [`AGENTS.md`](./AGENTS.md)):
+
+- **Dominio puro primero:** `src/domain/**` no importa React, Astro, Supabase ni APIs del navegador; todo es testeable con Vitest sin DOM.
+- **Árbol canónico:** los formatos (JSON, TOML, XML, CSV, TS) son vistas y serializaciones. Cambiar de formato nunca muta los datos.
+- **Motor isomorfo:** el motor de flujos corre igual en el navegador (`src/runtime/local.ts`) y en el servidor (`src/runtime/server.ts`); inyecta `fetch`, reloj e IDs. **Nunca** usa `eval` ni `new Function`.
+- **Adaptadores en los bordes:** persistencia (`StorageAdapter` local vs nube), GitHub, Supabase y HTTP se inyectan; la UI no conoce credenciales ni SDKs.
+- **Secretos solo en servidor:** tokens de GitHub cifrados con AES-256-GCM, API keys hasheadas con SHA-256 y `service_role` restringido a rutas de servidor.
+- **Invitado primero:** crear, editar, exportar y probar APIs en local no requiere cuenta.
+
+```text
+src/
+├─ pages/          # landing, páginas públicas, /docs, /app (isla React), auth y API
+├─ components/     # Home, ui, app, editor, playground, apis, github, templates
+├─ domain/         # node, formats, flows, request, api (TypeScript puro)
+├─ storage/        # StorageAdapter: local (nodi:v1) y nube (Supabase)
+├─ runtime/        # local, server, data-store, http/ssrf
+├─ stores/         # Zustand
+├─ lib/            # supabase, github, crypto
+├─ i18n/           # es.ts
+└─ styles/         # tokens.css, global.css
+supabase/          # config.toml, migrations/, tests/
+tests/e2e/         # Playwright
+```
+
+## Hoja de ruta
+
+El proyecto avanza por fases con criterios de terminado verificables. El detalle y los checkboxes viven en [`AGENTS.md` §16](./AGENTS.md#16-hoja-de-ruta-por-fases).
+
+| Fase | Objetivo | Estado |
+|---|---|---|
+| **F0** | Fundaciones: tooling, tokens, fuentes, landing con header/footer open source y CTAs, base de comunidad y CI. | En curso |
+| **F1** | Dominio: nodos, operaciones de árbol, 5 formatos y plantillas con tests. | Pendiente |
+| **F2** | Persistencia local, shell de la app y dashboard en modo invitado. | Pendiente |
+| **F3** | Editor de nodos (Árbol · Tabla · Código), undo/redo, autosave, import/export y E2E. | Pendiente |
+| **F4** | Cuenta GitHub + Supabase + nube: OAuth, RLS, migración invitado → nube y guía de self-hosting. | Pendiente |
+| **F5** | Integración GitHub: repos, archivos, diff, commit y push. | Pendiente |
+| **F6** | Playground de APIs: peticiones, variables, proxy CORS y respuesta → nodo. | Pendiente |
+| **F7** | Constructor de APIs: motor de flujos, CRUD, generador y prueba local/servidor. | Pendiente |
+| **F8** | Publicar APIs y conectar APIs: URL pública, API keys, CORS, rate limit, logs y secretos. | Pendiente |
+| **F9** | Automatizaciones (v1.1), landing completa, páginas públicas, docs, E2E y pulido. | Pendiente |
+
+## Documentación
+
+La documentación pública estará en `/docs` (Astro Starlight, F9) e incluirá: introducción y modos, inicio rápido, editor, formatos y pérdidas, plantillas, GitHub, Playground, APIs, publicar APIs, automatizaciones, self-hosting, seguridad, cómo contribuir y FAQ.
+
+Hasta entonces, la fuente de verdad técnica y operativa del proyecto es [`AGENTS.md`](./AGENTS.md): alcance funcional, modelo de dominio, arquitectura, esquema de base de datos, seguridad, convenciones y roadmap.
+
+## Contribuir
+
+¡Las contribuciones son bienvenidas! El proyecto está en una fase temprana, así que es buen momento para proponer ideas o ayudar a construir.
+
+1. Abre un [issue](https://github.com/daviardev/nodi/issues) para reportar un bug o proponer una mejora (si es un cambio grande, acuérdalo antes en el issue).
+2. Haz un fork y crea una rama corta: `feat/...`, `fix/...`, `docs/...`.
+3. Lee [`AGENTS.md`](./AGENTS.md) antes de tocar código: ahí están el alcance, los patrones y las reglas de seguridad.
+4. Ejecuta las comprobaciones disponibles (`pnpm build` y, cuando existan, `pnpm check`, `pnpm lint`, `pnpm test`) y añade tests si tocas dominio o UI.
+5. Abre un Pull Request pequeño con Conventional Commits (`feat(editor): ...`, `fix(api): ...`, `docs: ...`) y explica qué problema resuelve.
+
+Guías formales de contribución (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`) y plantillas de issues/PR se incorporan en F0. Mientras tanto, aplican el sentido común y el respeto: queremos un espacio abierto y acogedor para todos.
+
+## Seguridad
+
+- Reporta vulnerabilidades de forma **privada** usando los [GitHub Security Advisories](https://github.com/daviardev/nodi/security/advisories/new) del repositorio; no las publiques en un issue abierto.
+- El modelo de seguridad completo está en [`AGENTS.md` §14](./AGENTS.md#14-seguridad-no-negociable): protección SSRF, cifrado de tokens y secretos, RLS obligatorio, API keys hasheadas, rate limiting, límites de tamaño y logs sin cuerpos ni datos sensibles.
+- `SECURITY.md` y la página pública `/seguridad` se añaden en F0/F9.
+
+## Licencia
+
+**MIT.** Nodi es software libre y open source: puedes usarlo, modificarlo, desplegarlo y distribuirlo. El archivo `LICENSE` se añade en la primera tarea de F0 junto con el resto de archivos de comunidad.
+
+---
+
+Hecho con cariño por la comunidad de Nodi. Si te resulta útil, deja una estrella y cuéntanos qué construirías con él.
