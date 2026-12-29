@@ -287,6 +287,35 @@ export function moveItem(root: DataValue, from: Path, to: Path): Result<DataValu
   if (pathEquals(from, to)) return ok(root)
   if (isPathPrefix(from, to) || isPathPrefix(to, from)) return fail('invalid_move', to)
 
+  const fromParent = parentPath(from)
+  const toParent = parentPath(to)
+  const fromKey = from[from.length - 1] as string | number
+  const toKey = to[to.length - 1] as string | number
+
+  // Reordenar claves dentro del mismo objeto: mover `from` a la posición de `to`.
+  if (
+    pathEquals(fromParent, toParent) &&
+    typeof fromKey === 'string' &&
+    typeof toKey === 'string'
+  ) {
+    const destParent = getAtPath(root, toParent)
+    if (destParent.ok && isDataObject(destParent.value) && hasOwnKey(destParent.value, toKey)) {
+      return updateAtParent(root, fromParent, (container) => {
+        if (!isDataObject(container)) return fail('type_mismatch', fromParent)
+        if (!hasOwnKey(container, fromKey)) return fail('path_not_found', from)
+        if (fromKey === toKey) return ok(container)
+        const keys = Object.keys(container)
+        const destinationIndex = keys.indexOf(toKey)
+        const rest = keys.filter((key) => key !== fromKey)
+        const insertIndex = Math.min(destinationIndex, rest.length)
+        rest.splice(insertIndex, 0, fromKey)
+        const copy: DataObject = {}
+        for (const key of rest) copy[key] = container[key] as DataValue
+        return ok(copy)
+      })
+    }
+  }
+
   const source = getAtPath(root, from)
   if (!source.ok) return source
 

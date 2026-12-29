@@ -29,3 +29,4 @@ export {
   utf8ByteLength
 } from './quota'
 export { createBackupFilename, corruptBackupText, downloadTextFile } from './backup'
+export { getLocalAdapter, resetLocalAdapter } from './instance'

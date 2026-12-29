@@ -288,6 +288,26 @@ describe('moveItem', () => {
     expect(middle.ok && (middle.value as DataObject).list).toEqual(['b', 'a', 'c', 'd'])
   })
 
+  it('reordena claves dentro del mismo objeto colocándolas en la posición destino', () => {
+    const root = deepFreeze({ a: 1, b: 2, c: 3, d: 4 })
+    const forward = moveItem(root, ['a'], ['c'])
+    expect(forward.ok).toBe(true)
+    if (forward.ok) {
+      expect(Object.keys(forward.value as DataObject)).toEqual(['b', 'c', 'a', 'd'])
+      expect(forward.value).toEqual({ b: 2, c: 3, a: 1, d: 4 })
+    }
+    const backward = moveItem(root, ['d'], ['b'])
+    expect(backward.ok).toBe(true)
+    if (backward.ok) expect(Object.keys(backward.value as DataObject)).toEqual(['a', 'd', 'b', 'c'])
+    const toEnd = moveItem(root, ['a'], ['d'])
+    expect(toEnd.ok).toBe(true)
+    if (toEnd.ok) expect(Object.keys(toEnd.value as DataObject)).toEqual(['b', 'c', 'd', 'a'])
+    const toStart = moveItem(root, ['d'], ['a'])
+    expect(toStart.ok).toBe(true)
+    if (toStart.ok) expect(Object.keys(toStart.value as DataObject)).toEqual(['d', 'a', 'b', 'c'])
+    expect(root).toEqual({ a: 1, b: 2, c: 3, d: 4 })
+  })
+
   it('mueve un valor entre contenedores y renombra claves', () => {
     const root = { a: { x: 1 }, b: { y: 2 }, list: [1, 2] }
     const betweenObjects = moveItem(root, ['a', 'x'], ['b', 'x'])
@@ -314,7 +334,6 @@ describe('moveItem', () => {
     expectError(moveItem(root, [], ['host']), 'invalid_move')
     expectError(moveItem(root, ['host'], []), 'invalid_move')
     expectError(moveItem(root, ['missing'], ['x']), 'path_not_found')
-    expectError(moveItem(root, ['host'], ['port']), 'path_exists')
     expectError(moveItem(root, ['endpoints', 0], ['endpoints', 9]), 'index_out_of_range')
   })
 })

@@ -5,7 +5,9 @@ import {
   LOCAL_STORAGE_LIMIT_BYTES,
   LocalStorageAdapter,
   StorageError,
+  getLocalAdapter,
   isStorageError,
+  resetLocalAdapter,
   type CorruptBackup,
   type NewNodeInput,
   type NodeSummary,
@@ -49,6 +51,7 @@ export interface WorkspaceState {
   dismissCorruptBackup: () => void
   exportBackup: () => ActionResult<string>
   dismissQuota: () => void
+  reportQuotaExceeded: () => Promise<void>
   openAuthNotice: () => void
   closeAuthNotice: () => void
   clearError: () => void
@@ -251,6 +254,16 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         set({ quota: null })
       },
 
+      async reportQuotaExceeded() {
+        let usage = get().usage
+        try {
+          usage = await getAdapter().getUsage()
+        } catch {
+          /* conserva la última medición conocida */
+        }
+        set({ quota: { usedBytes: usage.usedBytes, limitBytes: usage.limitBytes } })
+      },
+
       openAuthNotice() {
         set({ authNoticeOpen: true })
       },
@@ -266,18 +279,11 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
   })
 }
 
-let defaultAdapter: LocalStorageAdapter | null = null
-
-function getDefaultAdapter(): LocalStorageAdapter {
-  if (!defaultAdapter) defaultAdapter = new LocalStorageAdapter()
-  return defaultAdapter
-}
-
-export const useWorkspaceStore = createWorkspaceStore(getDefaultAdapter)
+export const useWorkspaceStore = createWorkspaceStore(getLocalAdapter)
 
 /** Utilidad para tests: reinicia el store y el adaptador por defecto. */
 export function resetWorkspaceStore(): void {
-  defaultAdapter = null
+  resetLocalAdapter()
   useWorkspaceStore.setState(initialState())
 }
 
