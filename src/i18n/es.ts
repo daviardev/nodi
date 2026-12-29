@@ -131,6 +131,10 @@ export const es = {
   },
   common: {
     skipToContent: 'Saltar al contenido',
+    close: 'Cerrar',
+    cancel: 'Cancelar',
+    confirm: 'Confirmar',
+    loading: 'Cargando…',
     formats: {
       json: 'JSON',
       toml: 'TOML',
