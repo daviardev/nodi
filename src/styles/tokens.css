@@ -11,20 +11,31 @@
   --nodi-brand-tint: rgba(91, 79, 232, 0.08);
   --nodi-brand-glow: rgba(91, 79, 232, 0.35);
   --nodi-brand-glow-hover: rgba(91, 79, 232, 0.45);
+  --nodi-brand-ring-soft: rgba(91, 79, 232, 0.25);
+  --nodi-on-brand: #eeeeee;
 
   /* Neutros */
   --nodi-ink: #0e0e0e;
   --nodi-ink-strong: #09090b;
+  --nodi-dark: #1c1c1e;
+  --nodi-dark-hover: #2c2c2e;
+  --nodi-text-soft: #555555;
   --nodi-text-muted: #666666;
   --nodi-text-subtle: #888888;
   --nodi-text-faint: #aaaaaa;
+  --nodi-text-divider: #dddddd;
   --nodi-border: rgba(0, 0, 0, 0.08);
+  --nodi-border-faint: rgba(0, 0, 0, 0.07);
   --nodi-border-soft: rgba(0, 0, 0, 0.06);
   --nodi-border-strong: rgba(0, 0, 0, 0.15);
+  --nodi-kbd-bg: rgba(0, 0, 0, 0.06);
+  --nodi-kbd-border: rgba(0, 0, 0, 0.09);
   --nodi-bg: #fafafa;
+  --nodi-bg-fade: rgba(250, 250, 250, 0.95);
   --nodi-surface: #ffffff;
   --nodi-code-bg: #0e0e0e;
   --nodi-surface-glass: rgba(255, 255, 255, 0.82);
+  --nodi-surface-glass-strong: rgba(255, 255, 255, 0.8);
   --nodi-surface-glass-soft: rgba(255, 255, 255, 0.75);
 
   /* Semánticos */
@@ -32,6 +43,18 @@
   --nodi-warning: #d97706;
   --nodi-error: #dc2626;
   --nodi-info: #5b4fe8;
+
+  /* Fondos suaves de tiles */
+  --nodi-tint-orange: #fff3e8;
+  --nodi-tint-green: #e8fff5;
+  --nodi-tint-amber: #fff8e8;
+  --nodi-tint-violet: #f3e8ff;
+  --nodi-tint-mint: #f0fff8;
+
+  /* Blobs pastel del home */
+  --nodi-blob-1: radial-gradient(circle, #c8b8f8 0%, #b8c8f8 100%);
+  --nodi-blob-2: radial-gradient(circle, #f8c8d8 0%, #f8d8c0 100%);
+  --nodi-blob-3: radial-gradient(circle, #c0d8f8 0%, #c8f0e8 100%);
 
   /* Tipos de dato */
   --nodi-type-key: #5b4fe8;
@@ -74,12 +97,15 @@
   --nodi-shadow-glow-hover: 0 8px 30px rgba(91, 79, 232, 0.45);
   --nodi-shadow-dark: 0 4px 16px rgba(0, 0, 0, 0.22);
   --nodi-shadow-dark-hover: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --nodi-shadow-badge: 0 2px 12px rgba(0, 0, 0, 0.07);
   --nodi-focus-ring: 0 0 0 3px rgba(91, 79, 232, 0.28);
 
   /* Movimiento */
   --nodi-ease: cubic-bezier(0.22, 0.68, 0, 1.2);
   --nodi-duration-hover: 120ms;
   --nodi-duration-control: 200ms;
+  --nodi-duration-button: 220ms;
   --nodi-duration-panel: 300ms;
   --nodi-duration-enter: 600ms;
+  --nodi-duration-fade: 700ms;
 }

@@ -1,0 +1,414 @@
+/**
+ * Nodi · Hero de la landing
+ * Estilos del hero construidos solo con tokens (AGENTS.md Anexo B).
+ * Los keyframes de marca viven en global.css.
+ */
+
+/* ─── Fondo pastel ────────────────────────────────── */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.55;
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.blob-1 {
+  width: 680px;
+  height: 480px;
+  background: var(--nodi-blob-1);
+  top: -140px;
+  left: -120px;
+  animation-duration: 20s;
+}
+.blob-2 {
+  width: 560px;
+  height: 420px;
+  background: var(--nodi-blob-2);
+  top: -80px;
+  right: -100px;
+  animation-duration: 25s;
+  animation-delay: -8s;
+}
+.blob-3 {
+  width: 400px;
+  height: 300px;
+  background: var(--nodi-blob-3);
+  bottom: -60px;
+  left: 30%;
+  animation-duration: 22s;
+  animation-delay: -4s;
+}
+
+/* ─── Cabecera y textos ───────────────────────────── */
+.lockup {
+  animation: fadeUp var(--nodi-duration-fade) var(--nodi-ease) both;
+}
+
+.headline {
+  font-family: var(--nodi-font-serif);
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.5px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--nodi-ink);
+  margin-bottom: 8px;
+  animation: fadeUp var(--nodi-duration-fade) 0.12s var(--nodi-ease) both;
+}
+.headline em {
+  font-style: italic;
+  color: var(--nodi-brand);
+}
+
+.sub {
+  font-size: 13px;
+  font-weight: 200;
+  color: var(--nodi-text-muted);
+  text-align: center;
+  font-style: italic;
+  line-height: 1.55;
+  max-width: 320px;
+  margin-bottom: 36px;
+  animation: fadeUp var(--nodi-duration-fade) 0.22s var(--nodi-ease) both;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeUp var(--nodi-duration-fade) 0.32s var(--nodi-ease) both;
+}
+
+.hint {
+  margin-top: 22px;
+  font-size: 12px;
+  color: var(--nodi-text-faint);
+  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: fadeUp var(--nodi-duration-fade) 0.42s var(--nodi-ease) both;
+}
+
+/* ─── Botones ─────────────────────────────────────── */
+.btn-main,
+.btn-gh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: var(--nodi-radius-pill);
+  border: 1px solid transparent;
+  font-size: 14.5px;
+  font-weight: 500;
+  font-family: var(--nodi-font-sans);
+  white-space: nowrap;
+  transition:
+    transform var(--nodi-duration-button) var(--nodi-ease),
+    box-shadow var(--nodi-duration-button) var(--nodi-ease),
+    background-color var(--nodi-duration-button) var(--nodi-ease),
+    border-color var(--nodi-duration-button) var(--nodi-ease),
+    color var(--nodi-duration-button) var(--nodi-ease);
+}
+
+.btn-main {
+  padding-left: 26px;
+  padding-right: 26px;
+  background: var(--nodi-brand);
+  color: var(--nodi-on-brand);
+  box-shadow: var(--nodi-shadow-glow);
+}
+
+.btn-main:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: var(--nodi-shadow-glow-hover);
+  background: var(--nodi-brand-hover);
+}
+
+.btn-main:active {
+  transform: scale(0.97);
+}
+
+.btn-gh {
+  background: var(--nodi-dark);
+  color: var(--nodi-surface);
+  border-color: var(--nodi-dark);
+  box-shadow: var(--nodi-shadow-dark);
+}
+
+.btn-gh:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: var(--nodi-dark-hover);
+  border-color: var(--nodi-dark-hover);
+  box-shadow: var(--nodi-shadow-dark-hover);
+}
+
+.btn-gh:active {
+  transform: scale(0.97);
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--nodi-kbd-bg);
+  border: 1px solid var(--nodi-kbd-border);
+  font-size: 11px;
+  font-family: var(--nodi-font-mono);
+  color: var(--nodi-text-subtle);
+}
+
+/* ─── Laterales y canvas ──────────────────────────── */
+.side {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+.side-left {
+  transform-origin: right center;
+}
+.side-right {
+  transform-origin: left center;
+}
+
+.side canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ─── Tarjetas glass de nodo ──────────────────────── */
+.node-card {
+  position: absolute;
+  background: var(--nodi-surface-glass);
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-card);
+  padding: 10px 13px;
+  box-shadow: var(--nodi-shadow-card);
+  backdrop-filter: blur(12px);
+  font-size: 12px;
+  min-width: 130px;
+  pointer-events: none;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+  animation: cardIn var(--nodi-duration-enter) var(--nodi-ease) both;
+}
+.node-card:hover {
+  pointer-events: auto;
+}
+.nc-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 7px;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--nodi-ink);
+}
+.nc-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.nc-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--nodi-text-subtle);
+  margin-bottom: 3px;
+}
+.nc-port {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--nodi-border-strong);
+  flex-shrink: 0;
+}
+.nc-port.lit {
+  background: var(--nodi-brand);
+  border-color: var(--nodi-brand);
+}
+.nc-val {
+  font-family: var(--nodi-font-mono);
+  font-size: 10.5px;
+  color: var(--nodi-brand);
+  background: var(--nodi-brand-tint);
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-left: auto;
+}
+
+/* ─── Chips flotantes ─────────────────────────────── */
+.float-chip {
+  position: absolute;
+  background: var(--nodi-surface-glass-soft);
+  border: 1px solid var(--nodi-border-faint);
+  border-radius: var(--nodi-radius-pill);
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--nodi-text-soft);
+  backdrop-filter: blur(8px);
+  box-shadow: var(--nodi-shadow-soft);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: cardIn var(--nodi-duration-enter) var(--nodi-ease) both;
+}
+.fc-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* ─── Badges de formato ───────────────────────────── */
+.fmt-badge {
+  position: absolute;
+  background: var(--nodi-surface-glass-strong);
+  border: 1px solid var(--nodi-border-faint);
+  border-radius: var(--nodi-radius-control);
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--nodi-font-mono);
+  color: var(--nodi-ink);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--nodi-shadow-badge);
+  pointer-events: none;
+  animation: cardIn var(--nodi-duration-enter) var(--nodi-ease) both;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.fb-color {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* ─── Fundido hacia los laterales ─────────────────── */
+.side-left::after,
+.side-right::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 120px;
+  z-index: 10;
+  pointer-events: none;
+}
+.side-left::after {
+  right: 0;
+  background: linear-gradient(to right, transparent, var(--nodi-bg-fade));
+}
+.side-right::before {
+  left: 0;
+  background: linear-gradient(to left, transparent, var(--nodi-bg-fade));
+}
+
+/* ─── Responsive ──────────────────────────────────── */
+@media (max-width: 1279px) {
+  .blob-1 {
+    width: 560px;
+    height: 400px;
+  }
+
+  .blob-2 {
+    width: 460px;
+    height: 340px;
+  }
+
+  .blob-3 {
+    width: 320px;
+    height: 240px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .side {
+    display: none;
+  }
+
+  .sub {
+    margin-bottom: 24px;
+  }
+
+  .hint {
+    max-width: 340px;
+  }
+}
+
+@media (max-width: 767px) {
+  .headline {
+    font-size: clamp(26px, 9vw, 36px);
+    line-height: 1.18;
+  }
+
+  .sub {
+    font-size: 12px;
+    max-width: 290px;
+  }
+
+  .actions {
+    width: 100%;
+    max-width: 320px;
+    gap: 10px;
+  }
+
+  .btn-main,
+  .btn-gh {
+    width: 100%;
+    height: 44px;
+    font-size: 12px;
+    padding: 0 16px;
+  }
+
+  .hint {
+    margin-top: 18px;
+    font-size: 11px;
+    max-width: 260px;
+  }
+
+  .blob {
+    filter: blur(65px);
+    opacity: 0.5;
+  }
+
+  .blob-1 {
+    width: 400px;
+    height: 280px;
+    top: -100px;
+    left: -130px;
+  }
+
+  .blob-2 {
+    width: 320px;
+    height: 240px;
+    top: -80px;
+    right: -120px;
+  }
+
+  .blob-3 {
+    width: 240px;
+    height: 180px;
+    bottom: -60px;
+    left: 10%;
+  }
+}
