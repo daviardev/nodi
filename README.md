@@ -13,7 +13,7 @@ Crea y edita *nodos* (documentos de datos con forma de árbol) por clave y valor
 
 Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado sin configurar nada y desplegar tu propia instancia.
 
-> **Estado del proyecto:** F0–F3 completadas. Se avanza en modo invitado/local por decisión del usuario (D-21): Playground de APIs y constructor de APIs locales antes de conectar GitHub/Supabase. El repositorio ya tiene la landing open source con demo interactiva, el chrome del sitio (header, footer, avisos), páginas placeholder honestas, tooling de calidad, archivos de comunidad + CI, el dominio puro de nodos, formatos y plantillas, el workspace invitado en `/app` con dashboard, CRUD local de nodos y galería de plantillas (persistencia en `localStorage`, límite 5 MB), y el editor completo de nodos con vistas Árbol · Tabla · Código, undo/redo, autosave, export/import en los 5 formatos y E2E con Playwright. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); las funcionalidades marcadas como planificadas describen el alcance de v1 y se van habilitando fase a fase. El detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
+> **Estado del proyecto:** F0–F3 completadas y F6/F7 en su parte local/invitado completas. Se avanza en modo invitado/local por decisión del usuario (D-21): Playground de APIs y constructor de APIs locales funcionan sin cuenta; siguiente, F9 local (landing completa, páginas públicas, docs y pulido) antes de conectar GitHub/Supabase. El repositorio ya tiene la landing open source con demo interactiva, el chrome del sitio (header, footer, avisos), páginas placeholder honestas, tooling de calidad, archivos de comunidad + CI, el dominio puro de nodos, formatos y plantillas, el workspace invitado en `/app` con dashboard, CRUD local de nodos y galería de plantillas (persistencia en `localStorage`, límite 5 MB), el editor completo de nodos con vistas Árbol · Tabla · Código, undo/redo, autosave, export/import en los 5 formatos, el Playground de APIs local y el constructor de APIs local con flujos visuales, generador CRUD y pruebas sandbox con traza; todo con E2E de Playwright. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); las funcionalidades marcadas como planificadas describen el alcance de v1 y se van habilitando fase a fase. El detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
 
 ## Tabla de contenidos
 
@@ -179,8 +179,8 @@ El proyecto avanza por fases con criterios de terminado verificables. El detalle
 | **F3** | Editor de nodos (Árbol · Tabla · Código), undo/redo, autosave, import/export y E2E. | Completada |
 | **F4** | Cuenta GitHub + Supabase + nube: OAuth, RLS, migración invitado → nube y guía de self-hosting. | Pendiente |
 | **F5** | Integración GitHub: repos, archivos, diff, commit y push. | Pendiente |
-| **F6** | Playground de APIs: peticiones, variables, proxy CORS y respuesta → nodo. | Pendiente |
-| **F7** | Constructor de APIs: motor de flujos, CRUD, generador y prueba local/servidor. | Pendiente |
+| **F6** | Playground de APIs: peticiones, variables, proxy CORS y respuesta → nodo. | Parcial (local completo) |
+| **F7** | Constructor de APIs: motor de flujos, CRUD, generador y prueba local/servidor. | Parcial (local completo) |
 | **F8** | Publicar APIs y conectar APIs: URL pública, API keys, CORS, rate limit, logs y secretos. | Pendiente |
 | **F9** | Automatizaciones (v1.1), landing completa, páginas públicas, docs, E2E y pulido. | Pendiente |
 

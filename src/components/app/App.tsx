@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import { ToastProvider } from '@/components/ui/Toast'
 import { AppShell } from './AppShell'
 import { PlaygroundScreen } from '@/components/playground/PlaygroundScreen'
+import { ApisScreen } from '@/components/apis/ApisScreen'
+import { ApiEditorScreen } from '@/components/apis/ApiEditorScreen'
 import { HomeScreen } from './screens/HomeScreen'
 import { ModulePlaceholderScreen } from './screens/ModulePlaceholderScreen'
 import { NodeEditorScreen } from './screens/NodeEditorScreen'
@@ -21,7 +23,8 @@ export default function App() {
             <Route path="/app/nodos/:id" element={<NodeEditorScreen />} />
             <Route path="/app/plantillas" element={<TemplatesScreen />} />
             <Route path="/app/playground" element={<PlaygroundScreen />} />
-            <Route path="/app/apis" element={<ModulePlaceholderScreen screen="apis" />} />
+            <Route path="/app/apis" element={<ApisScreen />} />
+            <Route path="/app/apis/:id" element={<ApiEditorScreen />} />
             <Route path="/app/github" element={<ModulePlaceholderScreen screen="github" />} />
             <Route path="/app/ajustes" element={<ModulePlaceholderScreen screen="settings" />} />
             <Route path="*" element={<NotFoundScreen />} />

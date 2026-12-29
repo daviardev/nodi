@@ -13,6 +13,24 @@ import type {
   SavedRequest,
   SavedRequestPatch
 } from '@/domain/request/types'
+import { validateFlow } from '@/domain/flows/validate'
+import type { FlowStep } from '@/domain/flows/types'
+import {
+  apiEndpointSchema,
+  normalizedApiPath,
+  storedApiProjectSchema,
+  type StoredApiProject
+} from './api-helpers'
+import type {
+  ApiEndpoint,
+  EndpointLastRun,
+  ResponseConfig,
+  ApiEndpointPatch,
+  ApiProject,
+  ApiProjectPatch,
+  NewApiEndpointInput,
+  NewApiProjectInput
+} from '@/domain/api/types'
 import {
   StorageError,
   type NewNodeInput,
@@ -32,8 +50,7 @@ export interface LocalState {
   nodes: NodeDocument[]
   requests: SavedRequest[]
   environments: Environment[]
-  /** Reservado para F7 (constructor de APIs). */
-  apis: unknown[]
+  apis: StoredApiProject[]
   settings: Record<string, unknown>
 }
 
@@ -57,7 +74,7 @@ const stateSchema: z.ZodType<LocalState> = z.object({
   nodes: z.array(nodeDocumentSchema),
   requests: z.array(savedRequestSchema).default([]),
   environments: z.array(environmentSchema).default([]),
-  apis: z.array(z.unknown()).default([]),
+  apis: z.array(storedApiProjectSchema).default([]),
   settings: z.record(z.string(), z.unknown()).default({})
 })
 
@@ -183,6 +200,32 @@ function definedPatch<T extends object>(patch: T): Partial<T> {
 function withoutSecretVariables(variables: Environment['variables']): Environment['variables'] {
   // Los secretos locales de prueba solo viven en memoria de sesión.
   return variables.filter((variable) => variable.secret !== true)
+}
+
+function defaultResponseStep(): FlowStep {
+  return {
+    id: 'respuesta',
+    name: 'Responder',
+    type: 'response',
+    config: { status: 200, headers: {}, body: null, format: 'json' }
+  }
+}
+
+function defaultResponseConfig(): ResponseConfig {
+  return { status: 200, headers: {}, body: null, format: 'json' }
+}
+
+function projectFromStored(stored: StoredApiProject): ApiProject {
+  return cloneJson({
+    id: stored.id,
+    name: stored.name,
+    slug: stored.slug,
+    description: stored.description,
+    corsOrigins: stored.corsOrigins,
+    rateLimitPerMin: stored.rateLimitPerMin,
+    createdAt: stored.createdAt,
+    updatedAt: stored.updatedAt
+  })
 }
 
 /**
@@ -556,6 +599,265 @@ export class LocalStorageAdapter implements StorageAdapter {
       ...this.state,
       environments: this.state.environments.filter((item) => item.id !== id)
     })
+  }
+
+  async listApis(): Promise<ApiProject[]> {
+    this.ensureLoaded()
+    return this.state.apis
+      .map(projectFromStored)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  }
+
+  async getApi(id: string): Promise<StoredApiProject | null> {
+    this.ensureLoaded()
+    const api = this.state.apis.find((item) => item.id === id)
+    return api ? cloneJson(api) : null
+  }
+
+  private assertUniqueSlug(slug: string, ignoreId?: string): void {
+    if (this.state.apis.some((item) => item.slug === slug && item.id !== ignoreId)) {
+      throw new StorageError('slug_taken', `El slug «${slug}» ya está en uso.`)
+    }
+  }
+
+  async createApi(input: NewApiProjectInput): Promise<StoredApiProject> {
+    this.ensureLoaded()
+    const timestamp = this.now().toISOString()
+    const candidate: StoredApiProject = {
+      id: this.newId(),
+      name: typeof input.name === 'string' ? input.name.trim() : input.name,
+      slug: typeof input.slug === 'string' ? input.slug.trim() : input.slug,
+      description: input.description ?? '',
+      corsOrigins: input.corsOrigins ?? ['*'],
+      rateLimitPerMin: input.rateLimitPerMin ?? 60,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      endpoints: []
+    }
+    const parsed = storedApiProjectSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'La API no es válida.'
+      )
+    }
+    this.assertUniqueSlug(parsed.data.slug)
+    this.commit({ ...this.state, apis: [...this.state.apis, parsed.data] })
+    return cloneJson(parsed.data)
+  }
+
+  async updateApi(id: string, patch: ApiProjectPatch): Promise<StoredApiProject> {
+    this.ensureLoaded()
+    const index = this.state.apis.findIndex((item) => item.id === id)
+    if (index === -1) {
+      throw new StorageError('node_not_found', 'La API no existe.')
+    }
+    const current = this.state.apis[index] as StoredApiProject
+    const cleanPatch = definedPatch(patch)
+    const candidate: StoredApiProject = {
+      ...cloneJson(current),
+      ...cleanPatch,
+      id: current.id,
+      createdAt: current.createdAt,
+      updatedAt: this.now().toISOString(),
+      endpoints: cloneJson(current.endpoints)
+    }
+    if (typeof candidate.name === 'string') candidate.name = candidate.name.trim()
+    if (typeof candidate.slug === 'string') candidate.slug = candidate.slug.trim()
+    const parsed = storedApiProjectSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'La API no es válida.'
+      )
+    }
+    this.assertUniqueSlug(parsed.data.slug, id)
+    const apis = [...this.state.apis]
+    apis[index] = parsed.data
+    this.commit({ ...this.state, apis })
+    return cloneJson(parsed.data)
+  }
+
+  async deleteApi(id: string): Promise<void> {
+    this.ensureLoaded()
+    if (!this.state.apis.some((item) => item.id === id)) {
+      throw new StorageError('node_not_found', 'La API no existe.')
+    }
+    this.commit({
+      ...this.state,
+      apis: this.state.apis.filter((item) => item.id !== id)
+    })
+  }
+
+  private findEndpointLocation(
+    endpointId: string
+  ): { apiIndex: number; endpointIndex: number } | null {
+    for (let apiIndex = 0; apiIndex < this.state.apis.length; apiIndex += 1) {
+      const api = this.state.apis[apiIndex] as StoredApiProject
+      const endpointIndex = api.endpoints.findIndex((item) => item.id === endpointId)
+      if (endpointIndex !== -1) return { apiIndex, endpointIndex }
+    }
+    return null
+  }
+
+  async listEndpoints(apiId: string): Promise<ApiEndpoint[]> {
+    this.ensureLoaded()
+    const api = this.state.apis.find((item) => item.id === apiId)
+    if (!api) throw new StorageError('node_not_found', 'La API no existe.')
+    return cloneJson(api.endpoints)
+  }
+
+  async getEndpoint(endpointId: string): Promise<ApiEndpoint | null> {
+    this.ensureLoaded()
+    const location = this.findEndpointLocation(endpointId)
+    if (!location) return null
+    const api = this.state.apis[location.apiIndex] as StoredApiProject
+    const endpoint = api.endpoints[location.endpointIndex]
+    return endpoint ? cloneJson(endpoint) : null
+  }
+
+  private assertEndpointUnique(api: StoredApiProject, endpoint: ApiEndpoint): void {
+    const duplicated = api.endpoints.some(
+      (item) =>
+        item.id !== endpoint.id &&
+        item.method === endpoint.method &&
+        normalizedApiPath(item.path) === normalizedApiPath(endpoint.path)
+    )
+    if (duplicated) {
+      throw new StorageError(
+        'endpoint_exists',
+        `Ya existe un endpoint ${endpoint.method} ${endpoint.path} en esta API.`
+      )
+    }
+  }
+
+  private validateEndpointSteps(steps: FlowStep[]): void {
+    const validation = validateFlow(steps)
+    if (!validation.ok) {
+      throw new StorageError(
+        'invalid_input',
+        validation.issues[0]?.message ?? 'El flujo del endpoint no es válido.'
+      )
+    }
+  }
+
+  async createEndpoint(apiId: string, input: NewApiEndpointInput): Promise<ApiEndpoint> {
+    this.ensureLoaded()
+    const apiIndex = this.state.apis.findIndex((item) => item.id === apiId)
+    if (apiIndex === -1) {
+      throw new StorageError('node_not_found', 'La API no existe.')
+    }
+    const api = this.state.apis[apiIndex] as StoredApiProject
+    const timestamp = this.now().toISOString()
+    const steps = input.steps && input.steps.length > 0 ? input.steps : [defaultResponseStep()]
+    const candidate: ApiEndpoint = {
+      id: this.newId(),
+      apiId,
+      name: input.name.trim(),
+      method: input.method,
+      path: normalizedApiPath(input.path),
+      input: input.input ?? { fields: [] },
+      steps,
+      response: input.response ?? defaultResponseConfig(),
+      published: input.published ?? false,
+      createdAt: timestamp,
+      updatedAt: timestamp
+    }
+    const parsed = apiEndpointSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'El endpoint no es válido.'
+      )
+    }
+    this.assertEndpointUnique(api, parsed.data)
+    this.validateEndpointSteps(parsed.data.steps)
+    const apis = [...this.state.apis]
+    apis[apiIndex] = {
+      ...api,
+      updatedAt: timestamp,
+      endpoints: [...api.endpoints, parsed.data]
+    }
+    this.commit({ ...this.state, apis })
+    return cloneJson(parsed.data)
+  }
+
+  async updateEndpoint(endpointId: string, patch: ApiEndpointPatch): Promise<ApiEndpoint> {
+    this.ensureLoaded()
+    const location = this.findEndpointLocation(endpointId)
+    if (!location) {
+      throw new StorageError('node_not_found', 'El endpoint no existe.')
+    }
+    const api = this.state.apis[location.apiIndex] as StoredApiProject
+    const current = api.endpoints[location.endpointIndex] as ApiEndpoint
+    const cleanPatch = definedPatch(patch)
+    const timestamp = this.now().toISOString()
+    const candidate: ApiEndpoint = {
+      ...cloneJson(current),
+      ...cleanPatch,
+      id: current.id,
+      apiId: current.apiId,
+      createdAt: current.createdAt,
+      updatedAt: timestamp
+    }
+    if (typeof candidate.name === 'string') candidate.name = candidate.name.trim()
+    if (typeof candidate.path === 'string') candidate.path = normalizedApiPath(candidate.path)
+    const parsed = apiEndpointSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'El endpoint no es válido.'
+      )
+    }
+    this.assertEndpointUnique(api, parsed.data)
+    if (cleanPatch.steps !== undefined) {
+      this.validateEndpointSteps(parsed.data.steps)
+    }
+    const endpoints = [...api.endpoints]
+    endpoints[location.endpointIndex] = parsed.data
+    const apis = [...this.state.apis]
+    apis[location.apiIndex] = { ...api, updatedAt: timestamp, endpoints }
+    this.commit({ ...this.state, apis })
+    return cloneJson(parsed.data)
+  }
+
+  async recordEndpointRun(endpointId: string, run: EndpointLastRun): Promise<void> {
+    this.ensureLoaded()
+    const location = this.findEndpointLocation(endpointId)
+    if (!location) {
+      throw new StorageError('node_not_found', 'El endpoint no existe.')
+    }
+    const api = this.state.apis[location.apiIndex] as StoredApiProject
+    const current = api.endpoints[location.endpointIndex] as ApiEndpoint
+    const candidate: ApiEndpoint = {
+      ...cloneJson(current),
+      lastRun: { ...run }
+    }
+    const parsed = apiEndpointSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError('invalid_input', 'No se pudo registrar la ejecución.')
+    }
+    const endpoints = [...api.endpoints]
+    endpoints[location.endpointIndex] = parsed.data
+    const apis = [...this.state.apis]
+    apis[location.apiIndex] = { ...api, endpoints }
+    this.commit({ ...this.state, apis })
+  }
+
+  async deleteEndpoint(endpointId: string): Promise<void> {
+    this.ensureLoaded()
+    const location = this.findEndpointLocation(endpointId)
+    if (!location) {
+      throw new StorageError('node_not_found', 'El endpoint no existe.')
+    }
+    const api = this.state.apis[location.apiIndex] as StoredApiProject
+    const apis = [...this.state.apis]
+    apis[location.apiIndex] = {
+      ...api,
+      updatedAt: this.now().toISOString(),
+      endpoints: api.endpoints.filter((item) => item.id !== endpointId)
+    }
+    this.commit({ ...this.state, apis })
   }
 
   async getUsage(): Promise<StorageUsage> {

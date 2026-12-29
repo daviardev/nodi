@@ -1,0 +1,623 @@
+import { isPlainObject } from '@/domain/node/value'
+import type { DataValue } from '@/domain/node/types'
+import { FlowRuntimeError, FLOW_ERROR_CODES } from './errors'
+import {
+  compareFieldValue,
+  compareValues,
+  resolveValue,
+  type ExpressionContext
+} from './expressions'
+import { DEFAULT_RUN_LIMITS } from './limits'
+import { stepConfigSchemas } from './schema'
+import {
+  FLOW_RESPONSE_FORMATS,
+  type ConditionConfig,
+  type DataCreateConfig,
+  type DataDeleteConfig,
+  type DataReadConfig,
+  type DataUpdateConfig,
+  type FilterOp,
+  type FlowResponseFormat,
+  type FlowStep,
+  type HttpRequestConfig,
+  type ResponseStepConfig,
+  type RunContext,
+  type RunResult,
+  type StepResult,
+  type TraceEntry,
+  type TransformFilterConfig,
+  type TransformSetConfig,
+  type TransformSortConfig
+} from './types'
+
+type StepOutcome =
+  | { kind: 'ok'; output: unknown }
+  | { kind: 'error'; code: string; message: string }
+  | {
+      kind: 'response'
+      status: number
+      headers: Record<string, string>
+      body: unknown
+      format: FlowResponseFormat
+    }
+
+interface EngineState {
+  context: RunContext
+  steps: Record<string, StepResult>
+  expr: ExpressionContext
+  trace: TraceEntry[]
+  logs: string[]
+  startedAt: number
+  stepCount: number
+  httpCount: number
+}
+
+function utf8Size(text: string): number {
+  return new TextEncoder().encode(text).length
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Error inesperado en el paso.'
+}
+
+function toRuntimeError(error: unknown): FlowRuntimeError {
+  if (error instanceof FlowRuntimeError) return error
+  return new FlowRuntimeError(FLOW_ERROR_CODES.stepError, errorMessage(error))
+}
+
+function issueMessage(error: { issues: Array<{ path: PropertyKey[]; message: string }> }): string {
+  return error.issues
+    .map((issue) => {
+      const where = issue.path.map(String).join('.')
+      return where.length > 0 ? `${where}: ${issue.message}` : issue.message
+    })
+    .join('; ')
+}
+
+function toErrorOutcome(error: unknown): StepOutcome {
+  const runtime = toRuntimeError(error)
+  return { kind: 'error', code: runtime.code, message: runtime.message }
+}
+
+function formatStringValue(value: unknown): string {
+  if (typeof value === 'string') return value
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+  return JSON.stringify(value)
+}
+
+function toStringRecord(value: Record<string, unknown> | undefined): Record<string, string> {
+  const result: Record<string, string> = {}
+  if (!value) return result
+  for (const key of Object.keys(value)) {
+    const raw = value[key]
+    if (raw === null || raw === undefined) continue
+    result[key] = formatStringValue(raw)
+  }
+  return result
+}
+
+function hasHeaderCaseInsensitive(headers: Record<string, string>, name: string): boolean {
+  return Object.keys(headers).some((key) => key.toLowerCase() === name.toLowerCase())
+}
+
+function appendQuery(url: string, query: Record<string, unknown> | undefined): string {
+  if (!query || Object.keys(query).length === 0) return url
+  const relative = url.startsWith('/')
+  let parsed: URL
+  try {
+    parsed = relative ? new URL(url, 'http://nodi.local') : new URL(url)
+  } catch {
+    throw new FlowRuntimeError(
+      FLOW_ERROR_CODES.invalidConfig,
+      'La URL de http.request no es válida.'
+    )
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new FlowRuntimeError(
+      FLOW_ERROR_CODES.invalidConfig,
+      'La URL de http.request debe ser http:// o https://.'
+    )
+  }
+  for (const key of Object.keys(query)) {
+    const raw = query[key]
+    if (raw === null || raw === undefined) continue
+    if (Array.isArray(raw)) {
+      for (const item of raw) {
+        if (item !== null && item !== undefined)
+          parsed.searchParams.append(key, formatStringValue(item))
+      }
+    } else {
+      parsed.searchParams.append(key, formatStringValue(raw))
+    }
+  }
+  return relative ? `${parsed.pathname}${parsed.search}` : parsed.toString()
+}
+
+function headersToRecord(headers: Headers): Record<string, string> {
+  const record: Record<string, string> = {}
+  headers.forEach((value, key) => {
+    record[key.toLowerCase()] = value
+  })
+  return record
+}
+
+function parseHttpBody(contentType: string | null, text: string): unknown {
+  const trimmed = text.trim()
+  if (trimmed.length === 0) return null
+  const type = (contentType ?? '').toLowerCase()
+  if (type.includes('json') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      return JSON.parse(text) as unknown
+    } catch {
+      return text
+    }
+  }
+  return text
+}
+
+async function fetchWithTimeout(
+  fetchImpl: typeof fetch,
+  url: string,
+  init: RequestInit,
+  timeoutMs: number
+): Promise<Response> {
+  const controller = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort()
+      reject(
+        new FlowRuntimeError(
+          FLOW_ERROR_CODES.httpTimeout,
+          `La petición HTTP superó el tiempo máximo de ${timeoutMs} ms.`
+        )
+      )
+    }, timeoutMs)
+  })
+
+  try {
+    return await Promise.race([fetchImpl(url, { ...init, signal: controller.signal }), timeout])
+  } catch (error) {
+    if (error instanceof FlowRuntimeError) throw error
+    if (controller.signal.aborted) {
+      throw new FlowRuntimeError(
+        FLOW_ERROR_CODES.httpTimeout,
+        `La petición HTTP superó el tiempo máximo de ${timeoutMs} ms.`
+      )
+    }
+    throw new FlowRuntimeError(FLOW_ERROR_CODES.httpError, errorMessage(error))
+  } finally {
+    if (timer !== undefined) clearTimeout(timer)
+  }
+}
+
+function fieldValue(item: unknown, field: string | undefined): unknown {
+  if (field === undefined) return item
+  if (typeof item === 'object' && item !== null && !Array.isArray(item)) {
+    const record = item as Record<string, unknown>
+    return Object.prototype.hasOwnProperty.call(record, field) ? record[field] : undefined
+  }
+  return undefined
+}
+
+function compareSortValues(a: unknown, b: unknown): number {
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  if (a === b) return 0
+  if (a === undefined || a === null) return -1
+  if (b === undefined || b === null) return 1
+  const aText = typeof a === 'string' ? a : JSON.stringify(a)
+  const bText = typeof b === 'string' ? b : JSON.stringify(b)
+  if (aText === bText) return 0
+  return aText < bText ? -1 : 1
+}
+
+function previewOutput(value: unknown): unknown {
+  if (value === null || typeof value === 'number' || typeof value === 'boolean') return value
+  if (typeof value === 'string') {
+    return value.length > 120 ? `${value.slice(0, 120)}…` : value
+  }
+  try {
+    const text = JSON.stringify(value)
+    if (text === undefined) return String(value)
+    return text.length > 200 ? `${text.slice(0, 200)}…` : value
+  } catch {
+    return String(value)
+  }
+}
+
+function resolveConfig<T>(state: EngineState, step: FlowStep, warnings: string[]): T {
+  const schema = stepConfigSchemas[step.type]
+  const parsed = schema.safeParse(step.config)
+  if (!parsed.success) {
+    throw new FlowRuntimeError(
+      FLOW_ERROR_CODES.invalidConfig,
+      `Configuración no válida en «${step.name || step.id}»: ${issueMessage(parsed.error)}`
+    )
+  }
+
+  if (step.type === 'condition') {
+    const raw = parsed.data as unknown as ConditionConfig
+    const left = resolveValue(raw.left, state.expr)
+    const right = resolveValue(raw.right, state.expr)
+    warnings.push(...left.warnings, ...right.warnings)
+    return {
+      ...raw,
+      left: left.value,
+      right: right.value
+    } as unknown as T
+  }
+
+  const resolved = resolveValue(parsed.data, state.expr)
+  warnings.push(...resolved.warnings)
+  return resolved.value as T
+}
+
+function requireString(value: unknown, field: string): string {
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new FlowRuntimeError(
+      FLOW_ERROR_CODES.invalidConfig,
+      `El campo «${field}» debe ser texto.`
+    )
+  }
+  return value
+}
+
+async function executeStep(
+  state: EngineState,
+  step: FlowStep,
+  warnings: string[]
+): Promise<StepOutcome> {
+  const { context } = state
+
+  switch (step.type) {
+    case 'http.request': {
+      const limits = context.limits
+      if (state.httpCount >= limits.maxHttpCalls) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.httpLimit,
+          `El flujo superó el límite de ${limits.maxHttpCalls} llamadas HTTP.`
+        )
+      }
+      const config = resolveConfig<HttpRequestConfig>(state, step, warnings)
+      if (typeof config.method !== 'string' || config.method.trim().length === 0) {
+        throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, 'http.request necesita method.')
+      }
+      const url = appendQuery(requireString(config.url, 'url'), config.query)
+      const method = config.method.trim().toUpperCase()
+      const headers = toStringRecord(config.headers)
+      const allowsBody = method !== 'GET' && method !== 'HEAD'
+      let body: string | undefined
+      if (allowsBody && config.body !== undefined && config.body !== null) {
+        if (typeof config.body === 'string') {
+          body = config.body
+        } else if (isPlainObject(config.body) || Array.isArray(config.body)) {
+          body = JSON.stringify(config.body)
+          if (!hasHeaderCaseInsensitive(headers, 'content-type')) {
+            headers['Content-Type'] = 'application/json'
+          }
+        } else {
+          body = String(config.body)
+        }
+      }
+
+      state.httpCount += 1
+      const started = context.now().getTime()
+      const timeoutMs = config.timeoutMs ?? limits.httpTimeoutMs
+      const response = await fetchWithTimeout(
+        context.fetch,
+        url,
+        { method, headers, body },
+        timeoutMs
+      )
+      let text: string
+      try {
+        text = await response.text()
+      } catch {
+        throw new FlowRuntimeError(FLOW_ERROR_CODES.httpError, 'No se pudo leer la respuesta HTTP.')
+      }
+      if (utf8Size(text) > limits.maxResponseBytes) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.responseTooLarge,
+          `La respuesta HTTP supera el máximo de ${limits.maxResponseBytes} bytes.`
+        )
+      }
+      if (config.failOnHttpError && !response.ok) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.httpError,
+          `La petición HTTP respondió ${response.status} ${response.statusText}`.trim()
+        )
+      }
+      const durationMs = Math.max(0, context.now().getTime() - started)
+      return {
+        kind: 'ok',
+        output: {
+          status: response.status,
+          headers: headersToRecord(response.headers),
+          body: parseHttpBody(response.headers.get('content-type'), text),
+          durationMs
+        }
+      }
+    }
+
+    case 'data.read': {
+      const config = resolveConfig<DataReadConfig>(state, step, warnings)
+      const nodeId = requireString(config.nodeId, 'nodeId')
+      return {
+        kind: 'ok',
+        output: await context.data.read({ ...config, nodeId })
+      }
+    }
+
+    case 'data.create': {
+      const config = resolveConfig<DataCreateConfig>(state, step, warnings)
+      const nodeId = requireString(config.nodeId, 'nodeId')
+      if (!isPlainObject(config.record)) {
+        throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, 'data.create necesita record.')
+      }
+      return {
+        kind: 'ok',
+        output: await context.data.create({ ...config, nodeId })
+      }
+    }
+
+    case 'data.update': {
+      const config = resolveConfig<DataUpdateConfig>(state, step, warnings)
+      const nodeId = requireString(config.nodeId, 'nodeId')
+      if (!isPlainObject(config.patch)) {
+        throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, 'data.update necesita patch.')
+      }
+      return {
+        kind: 'ok',
+        output: await context.data.update({ ...config, nodeId })
+      }
+    }
+
+    case 'data.delete': {
+      const config = resolveConfig<DataDeleteConfig>(state, step, warnings)
+      const nodeId = requireString(config.nodeId, 'nodeId')
+      return {
+        kind: 'ok',
+        output: await context.data.delete({ ...config, nodeId })
+      }
+    }
+
+    case 'transform.set': {
+      const config = resolveConfig<TransformSetConfig>(state, step, warnings)
+      if (!isPlainObject(config.map)) {
+        throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, 'transform.set necesita map.')
+      }
+      return { kind: 'ok', output: config.map }
+    }
+
+    case 'transform.filter': {
+      const config = resolveConfig<TransformFilterConfig>(state, step, warnings)
+      if (!Array.isArray(config.array)) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidArray,
+          'transform.filter necesita un arreglo en array.'
+        )
+      }
+      const op = config.op as FilterOp
+      const result = config.array.filter((item) =>
+        compareFieldValue(item, config.field, op, config.value)
+      )
+      return { kind: 'ok', output: result }
+    }
+
+    case 'transform.sort': {
+      const config = resolveConfig<TransformSortConfig>(state, step, warnings)
+      if (!Array.isArray(config.array)) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidArray,
+          'transform.sort necesita un arreglo en array.'
+        )
+      }
+      if (typeof config.field !== 'string' || config.field.length === 0) {
+        throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, 'transform.sort necesita field.')
+      }
+      const dir = config.dir === 'desc' ? -1 : 1
+      const sorted = [...config.array].sort(
+        (a, b) => compareSortValues(fieldValue(a, config.field), fieldValue(b, config.field)) * dir
+      )
+      return { kind: 'ok', output: sorted }
+    }
+
+    case 'condition': {
+      const config = resolveConfig<ConditionConfig>(state, step, warnings)
+      const op = config.op as FilterOp
+      const passes = compareValues(config.left, op, config.right)
+      const branch = passes ? config.then : (config.else ?? [])
+      const result = await executeList(state, branch)
+      if (result.kind === 'error' || result.kind === 'response') return result
+      return { kind: 'ok', output: result.output }
+    }
+
+    case 'response': {
+      const config = resolveConfig<ResponseStepConfig>(state, step, warnings)
+      if (
+        typeof config.status !== 'number' ||
+        !Number.isInteger(config.status) ||
+        config.status < 100 ||
+        config.status > 599
+      ) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidConfig,
+          'response necesita un status entre 100 y 599.'
+        )
+      }
+      if (
+        typeof config.format !== 'string' ||
+        !(FLOW_RESPONSE_FORMATS as readonly string[]).includes(config.format)
+      ) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidConfig,
+          'response necesita un format válido.'
+        )
+      }
+      const headers = isPlainObject(config.headers) ? toStringRecord(config.headers) : {}
+      return {
+        kind: 'response',
+        status: config.status,
+        headers,
+        body: config.body === undefined ? null : config.body,
+        format: config.format as FlowResponseFormat
+      }
+    }
+
+    default: {
+      const unreachable: never = step.type
+      throw new FlowRuntimeError(
+        FLOW_ERROR_CODES.stepError,
+        `Tipo de paso desconocido: ${String(unreachable)}`
+      )
+    }
+  }
+}
+
+async function executeList(state: EngineState, list: FlowStep[]): Promise<StepOutcome> {
+  const limits = state.context.limits
+  let last: StepOutcome = { kind: 'ok', output: null }
+
+  for (const step of list) {
+    if (state.context.now().getTime() - state.startedAt > limits.totalTimeoutMs) {
+      return {
+        kind: 'error',
+        code: FLOW_ERROR_CODES.timeout,
+        message: `El flujo superó el tiempo máximo de ${limits.totalTimeoutMs} ms.`
+      }
+    }
+    if (state.stepCount >= limits.maxSteps) {
+      return {
+        kind: 'error',
+        code: FLOW_ERROR_CODES.stepsLimit,
+        message: `El flujo superó el límite de ${limits.maxSteps} pasos.`
+      }
+    }
+
+    state.stepCount += 1
+    const started = state.context.now().getTime()
+    const warnings: string[] = []
+    let outcome: StepOutcome
+    try {
+      outcome = await executeStep(state, step, warnings)
+    } catch (error) {
+      outcome = toErrorOutcome(error)
+    }
+    const durationMs = Math.max(0, state.context.now().getTime() - started)
+
+    if (state.context.now().getTime() - state.startedAt > limits.totalTimeoutMs) {
+      outcome = {
+        kind: 'error',
+        code: FLOW_ERROR_CODES.timeout,
+        message: `El flujo superó el tiempo máximo de ${limits.totalTimeoutMs} ms.`
+      }
+    }
+
+    const base = { stepId: step.id, name: step.name, type: step.type, durationMs }
+
+    if (outcome.kind === 'response') {
+      state.steps[step.id] = { ok: true, output: outcome.body, durationMs }
+      state.trace.push({
+        ...base,
+        ok: true,
+        outputPreview: previewOutput(outcome.body),
+        ...(warnings.length > 0 ? { warnings } : {})
+      })
+      return outcome
+    }
+
+    if (outcome.kind === 'ok') {
+      state.steps[step.id] = { ok: true, output: outcome.output, durationMs }
+      state.trace.push({
+        ...base,
+        ok: true,
+        outputPreview: previewOutput(outcome.output),
+        ...(warnings.length > 0 ? { warnings } : {})
+      })
+      last = outcome
+      continue
+    }
+
+    state.steps[step.id] = {
+      ok: false,
+      error: { code: outcome.code, message: outcome.message },
+      durationMs
+    }
+    state.trace.push({
+      ...base,
+      ok: false,
+      error: `${outcome.code}: ${outcome.message}`,
+      ...(warnings.length > 0 ? { warnings } : {})
+    })
+    state.logs.push(`${step.name || step.id}: ${outcome.code} — ${outcome.message}`)
+
+    if (step.continueOnError) continue
+    return outcome
+  }
+
+  return last
+}
+
+/**
+ * Ejecuta un flujo con el contexto inyectado (motor isomorfo y determinista:
+ * sin `Date`, `crypto`, `fetch` global ni `process.env`).
+ */
+export async function runFlow(
+  stepsDefinition: FlowStep[],
+  context: RunContext
+): Promise<RunResult> {
+  const steps: Record<string, StepResult> = {}
+  context.steps = steps
+  context.limits = context.limits ?? DEFAULT_RUN_LIMITS
+
+  const state: EngineState = {
+    context,
+    steps,
+    expr: { request: context.request, steps, secrets: context.secrets },
+    trace: [],
+    logs: [],
+    startedAt: context.now().getTime(),
+    stepCount: 0,
+    httpCount: 0
+  }
+
+  const outcome = await executeList(state, stepsDefinition)
+
+  if (outcome.kind === 'response') {
+    return {
+      status: outcome.status,
+      headers: outcome.headers,
+      body: outcome.body,
+      format: outcome.format,
+      trace: state.trace,
+      logs: state.logs
+    }
+  }
+
+  if (outcome.kind === 'error') {
+    const status =
+      outcome.code === FLOW_ERROR_CODES.timeout || outcome.code === FLOW_ERROR_CODES.httpTimeout
+        ? 504
+        : 500
+    state.logs.push(`Flujo detenido: ${outcome.code} — ${outcome.message}`)
+    return {
+      status,
+      headers: {},
+      body: { error: { code: outcome.code, message: outcome.message } },
+      format: 'json',
+      trace: state.trace,
+      logs: state.logs
+    }
+  }
+
+  state.logs.push('El flujo terminó sin paso response; se devuelve la última salida.')
+  return {
+    status: 200,
+    headers: {},
+    body: { ok: true, data: outcome.output as DataValue | null },
+    format: 'json',
+    trace: state.trace,
+    logs: state.logs
+  }
+}

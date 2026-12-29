@@ -2,9 +2,9 @@
 
 Nodi se construye por fases con criterios de terminado verificables. La fuente completa (tareas, checkboxes, decisiones y bitácora) es [`AGENTS.md` §16](./AGENTS.md#16-hoja-de-ruta-por-fases); este archivo es el resumen público.
 
-## Estado actual: F6 local completado · siguiente F7 (constructor de APIs local)
+## Estado actual: F6 y F7 locales completados · siguiente F9 local
 
-Por decisión del usuario (D-21) se posponen F4 (cuenta GitHub + Supabase), F5 (integración GitHub) y el proxy/servidor de F8; se completan primero las partes locales/invitado. Hecho: fundaciones, dominio, workspace invitado, editor de nodos y Playground de APIs en modo invitado (peticiones y entornos guardados, variables, envío directo con cancelación, árbol/resaltado y convertir respuesta en nodo). Pendiente en F6: `POST /api/proxy` y persistencia en Supabase.
+Por decisión del usuario (D-21) se posponen F4 (cuenta GitHub + Supabase), F5 (integración GitHub) y el proxy/servidor de F8; se completan primero las partes locales/invitado. Hecho: fundaciones, dominio, workspace invitado, editor de nodos, Playground de APIs en modo invitado y constructor de APIs local (motor de flujos isomorfo, CRUD sobre nodos en sandbox, generador de 5 endpoints, flujos visuales con pasos, condición if/else y prueba con traza). Pendiente en F6/F7: proxy, persistencia en Supabase, runtime servidor y publicación.
 ## Fases
 
 | Fase | Objetivo | Estado |
@@ -16,7 +16,7 @@ Por decisión del usuario (D-21) se posponen F4 (cuenta GitHub + Supabase), F5 (
 | **F4** | Cuenta con GitHub + Supabase: OAuth, RLS, migración invitado → nube y guía de self-hosting. | Pendiente |
 | **F5** | Integración GitHub: repos, ramas, archivos, diff, commit y push con manejo de conflictos. | Pendiente |
 | **F6** | Playground de APIs: peticiones REST, variables, proxy CORS y respuesta → nodo. | Parcial (local completo) |
-| **F7** | Constructor de APIs: motor de flujos isomorfo, CRUD sobre nodos, generador y prueba local/servidor. | Pendiente |
+| **F7** | Constructor de APIs: motor de flujos isomorfo, CRUD sobre nodos, generador y prueba local/servidor. | Parcial (local completo) |
 | **F8** | Publicar APIs: URL pública, API keys, CORS, rate limit, logs, secretos cifrados y protección SSRF. | Pendiente |
 | **F9** | Automatizaciones (v1.1), landing completa, páginas públicas, docs con Starlight, E2E y pulido de la v1. | Pendiente |
 

@@ -31,6 +31,8 @@ export type StorageKind = 'local' | 'cloud'
 export type StorageErrorCode =
   | 'quota_exceeded'
   | 'node_not_found'
+  | 'slug_taken'
+  | 'endpoint_exists'
   | 'conflict'
   | 'invalid_input'
   | 'unsupported_version'

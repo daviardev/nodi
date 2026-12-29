@@ -50,6 +50,8 @@ function getBreadcrumb(pathname: string): { section: string; crumb: string } {
   if (pathname.startsWith('/app/playground')) {
     return { section: breadcrumb.playground, crumb: breadcrumb.playground }
   }
+  if (pathname.startsWith('/app/apis/'))
+    return { section: breadcrumb.apis, crumb: breadcrumb.api ?? breadcrumb.apis }
   if (pathname.startsWith('/app/apis')) return { section: breadcrumb.apis, crumb: breadcrumb.apis }
   if (pathname.startsWith('/app/github')) {
     return { section: breadcrumb.github, crumb: breadcrumb.github }
