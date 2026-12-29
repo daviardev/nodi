@@ -14,7 +14,6 @@ body {
 
 #contenido {
   min-height: 100vh;
-  padding-top: 62px;
 }
 
 .skip-link {
@@ -111,19 +110,20 @@ body {
 /* Zona plegable: siempre píldora, se expande al pasar el cursor o enfocar */
 .pn-expand {
   display: flex;
-  max-width: 0;
+  width: 0;
+  max-width: 100%;
   overflow: clip;
   padding-block: 5px;
   margin-block: -5px;
   opacity: 0;
   pointer-events: none;
   transition:
-    max-width 640ms var(--pn-smooth),
-    opacity 440ms var(--pn-smooth);
+    width 720ms var(--pn-smooth),
+    opacity 460ms var(--pn-smooth);
 }
 
 .pn-island.is-expanded .pn-expand {
-  max-width: 720px;
+  width: var(--pn-expand-w, 640px);
   opacity: 1;
   pointer-events: auto;
 }
@@ -1114,6 +1114,7 @@ body {
   }
 
   .pn-expand {
+    width: auto;
     max-width: none;
     margin-left: auto;
     margin-block: 0;
@@ -1147,6 +1148,7 @@ body {
 /* Pantallas sin hover (táctiles): las opciones quedan visibles */
 @media (hover: none) {
   .pn-expand {
+    width: auto;
     max-width: none;
     margin-block: 0;
     padding-block: 0;
@@ -1176,10 +1178,6 @@ body {
 }
 
 @media (max-width: 520px) {
-  #contenido {
-    padding-top: 56px;
-  }
-
   .pn-shell {
     padding: 10px 12px 0;
   }

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 
@@ -133,6 +134,7 @@ export default function PillNavbar({
   const shellRef = useRef<HTMLDivElement>(null)
   const pillRef = useRef<HTMLDivElement>(null)
   const navRef = useRef<HTMLElement>(null)
+  const innerRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const dotRefs = useRef<Record<string, HTMLSpanElement | null>>({})
   const leaveTimer = useRef<number | null>(null)
@@ -147,6 +149,7 @@ export default function PillNavbar({
   const [menuOpen, setMenuOpen] = useState(false)
   const [points, setPoints] = useState<Record<string, Point>>({})
   const [size, setSize] = useState({ width: 0, height: 0 })
+  const [expandWidth, setExpandWidth] = useState(0)
 
   const expanded = hovered || focusedWithin || menuOpen
   const highlightId = hoveredId ?? focusedId ?? activeId
@@ -251,6 +254,11 @@ export default function PillNavbar({
   const measure = useCallback(() => {
     const nav = navRef.current
     if (!nav) return
+    const inner = innerRef.current
+    if (inner) {
+      const nextWidth = Math.ceil(inner.getBoundingClientRect().width)
+      setExpandWidth((prev) => (Math.abs(prev - nextWidth) > 0.5 ? nextWidth : prev))
+    }
     const rect = nav.getBoundingClientRect()
     const nextPoints: Record<string, Point> = {}
     for (const link of links) {
@@ -275,11 +283,13 @@ export default function PillNavbar({
     const raf = window.requestAnimationFrame(run)
     const pill = pillRef.current
     const nav = navRef.current
+    const inner = innerRef.current
     let observer: ResizeObserver | undefined
-    if ((pill || nav) && typeof ResizeObserver !== 'undefined') {
+    if ((pill || nav || inner) && typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(run)
       if (pill) observer.observe(pill)
       if (nav) observer.observe(nav)
+      if (inner) observer.observe(inner)
     }
     window.addEventListener('resize', run)
     document.fonts?.ready.then(run).catch(() => undefined)
@@ -381,8 +391,11 @@ export default function PillNavbar({
             <span className="pn-brand-name">{brandName}</span>
           </a>
 
-          <div className="pn-expand">
-            <div className="pn-expand-inner">
+          <div
+            className="pn-expand"
+            style={{ '--pn-expand-w': `${expandWidth || 640}px` } as CSSProperties}
+          >
+            <div className="pn-expand-inner" ref={innerRef}>
               <nav
                 ref={navRef}
                 className="pn-nav"
