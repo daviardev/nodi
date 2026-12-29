@@ -14,6 +14,7 @@ body {
 
 #contenido {
   min-height: 100vh;
+  padding-top: 62px;
 }
 
 .skip-link {
@@ -40,6 +41,7 @@ body {
 
 /* ─── Navbar píldora · isla dinámica de nodos ─────── */
 .site-nav-dock {
+  --pn-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   position: fixed;
   top: 0;
   right: 0;
@@ -50,13 +52,12 @@ body {
 }
 
 .pn-shell {
-  --pn-ease: cubic-bezier(0.32, 0.72, 0, 1);
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
-  padding: 10px 16px 0;
+  padding: 12px 16px 0;
   pointer-events: none;
 }
 
@@ -68,23 +69,23 @@ body {
   width: fit-content;
   max-width: 100%;
   min-height: 46px;
-  padding: 4px 6px 4px 9px;
+  padding: 5px 6px 5px 10px;
   border: 1px solid rgba(255, 255, 255, 0.13);
   border-radius: var(--nodi-radius-pill);
   background: rgba(14, 14, 19, 0.88);
   box-shadow:
-    0 12px 36px rgba(14, 14, 22, 0.28),
-    0 2px 8px rgba(0, 0, 0, 0.16),
+    0 10px 30px rgba(14, 14, 22, 0.26),
+    0 2px 7px rgba(0, 0, 0, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
   color: #f4f4fa;
   pointer-events: auto;
   backdrop-filter: blur(22px) saturate(1.4);
   -webkit-backdrop-filter: blur(22px) saturate(1.4);
   transition:
-    min-height 460ms var(--pn-ease),
-    padding 460ms var(--pn-ease),
-    background-color 340ms var(--pn-ease),
-    box-shadow 340ms var(--pn-ease);
+    min-height 460ms var(--pn-smooth),
+    padding 460ms var(--pn-smooth),
+    background-color 460ms var(--pn-smooth),
+    box-shadow 460ms var(--pn-smooth);
 }
 
 .pn-island::before {
@@ -92,7 +93,7 @@ body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(120px 48px at 18% 0%, rgba(143, 135, 255, 0.2), transparent 72%);
+  background: radial-gradient(140px 64px at 18% 0%, rgba(143, 135, 255, 0.2), transparent 72%);
   pointer-events: none;
 }
 
@@ -104,25 +105,25 @@ body {
 .pn-row {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 /* Zona plegable: siempre píldora, se expande al pasar el cursor o enfocar */
 .pn-expand {
   display: flex;
-  width: 0;
+  max-width: 0;
   overflow: clip;
-  padding-block: 3px;
-  margin-block: -3px;
+  padding-block: 5px;
+  margin-block: -5px;
   opacity: 0;
   pointer-events: none;
   transition:
-    width 760ms var(--pn-ease),
-    opacity 420ms var(--pn-ease);
+    max-width 640ms var(--pn-smooth),
+    opacity 440ms var(--pn-smooth);
 }
 
 .pn-island.is-expanded .pn-expand {
-  width: var(--pn-expand-w, 620px);
+  max-width: 720px;
   opacity: 1;
   pointer-events: auto;
 }
@@ -130,7 +131,7 @@ body {
 .pn-expand-inner {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 1px;
   width: max-content;
 }
 
@@ -140,16 +141,16 @@ body {
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
-  height: 30px;
-  max-width: 100px;
-  padding: 0 9px 0 6px;
+  height: 34px;
+  max-width: 104px;
+  padding: 0 9px 0 7px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--nodi-radius-pill);
   background: rgba(255, 255, 255, 0.05);
   color: #d5d6e6;
   font-family: var(--nodi-font-sans);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.01em;
   line-height: 1;
@@ -157,9 +158,9 @@ body {
   cursor: default;
   user-select: none;
   transition:
-    max-width 520ms var(--pn-ease),
-    padding 520ms var(--pn-ease),
-    opacity 320ms var(--pn-ease);
+    max-width 480ms var(--pn-smooth),
+    padding 480ms var(--pn-smooth),
+    opacity 340ms var(--pn-smooth);
 }
 
 .pn-handle-nodes {
@@ -190,8 +191,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 33px;
-  padding: 7px 6px 1px 3px;
+  padding: 8px 6px 2px 4px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
@@ -199,26 +199,26 @@ body {
   flex-shrink: 0;
   color: rgba(196, 198, 225, 0.55);
   font-family: var(--nodi-font-mono);
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.04em;
 }
 
 .pn-detail-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   flex-shrink: 0;
   border-radius: 50%;
   background: #9c94ff;
   box-shadow:
     0 0 0 3px rgba(156, 148, 255, 0.16),
-    0 0 12px rgba(156, 148, 255, 0.65);
+    0 0 10px rgba(156, 148, 255, 0.65);
 }
 
 .pn-detail-copy {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 2px 8px;
+  gap: 2px 7px;
   min-width: 0;
 }
 
@@ -235,16 +235,16 @@ body {
   font-family: var(--nodi-font-sans);
   font-size: 12px;
   font-weight: 400;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .pn-island.is-compact {
   min-height: 42px;
-  padding: 3px 6px 3px 8px;
+  padding: 4px 5px 4px 9px;
   background: rgba(14, 14, 19, 0.94);
   box-shadow:
-    0 10px 30px rgba(14, 14, 22, 0.34),
-    0 2px 8px rgba(0, 0, 0, 0.2),
+    0 8px 24px rgba(14, 14, 22, 0.32),
+    0 2px 7px rgba(0, 0, 0, 0.18),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
@@ -254,11 +254,11 @@ body {
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-  padding: 3px 6px 3px 1px;
+  padding: 3px 6px 3px 2px;
   border-radius: var(--nodi-radius-pill);
   color: #f4f4fa;
   text-decoration: none;
-  transition: color 240ms var(--pn-ease);
+  transition: color 240ms var(--pn-smooth);
 }
 
 .pn-brand:hover {
@@ -266,15 +266,15 @@ body {
 }
 
 .pn-mark {
-  width: 24px;
-  height: 24px;
+  width: 25px;
+  height: 25px;
   overflow: visible;
-  filter: drop-shadow(0 0 9px rgba(143, 135, 255, 0.28));
+  filter: drop-shadow(0 0 8px rgba(143, 135, 255, 0.28));
 }
 
 .pn-brand-name {
   font-family: var(--nodi-font-sans);
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -285,8 +285,8 @@ body {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0;
-  margin: 0 1px;
+  gap: 1px;
+  margin: 0 2px;
 }
 
 .pn-wires {
@@ -300,10 +300,10 @@ body {
 .pn-wire {
   fill: none;
   stroke: rgba(196, 200, 255, 0.22);
-  stroke-width: 1.15;
+  stroke-width: 1.1;
   stroke-linecap: round;
   stroke-dasharray: 2 7;
-  animation: pn-wire-flow 4.2s linear infinite;
+  animation: pn-wire-flow 4s linear infinite;
 }
 
 .pn-wire--active {
@@ -344,8 +344,8 @@ body {
   text-decoration: none;
   white-space: nowrap;
   transition:
-    color 260ms var(--pn-ease),
-    opacity 260ms var(--pn-ease);
+    color 300ms var(--pn-smooth),
+    opacity 300ms var(--pn-smooth);
 }
 
 .pn-nav:hover .pn-link:not(:hover):not(.is-highlighted) {
@@ -391,10 +391,10 @@ body {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.06);
   transition:
-    transform 300ms var(--pn-ease),
-    border-color 300ms var(--pn-ease),
-    background-color 300ms var(--pn-ease),
-    box-shadow 300ms var(--pn-ease);
+    transform 360ms var(--pn-smooth),
+    border-color 360ms var(--pn-smooth),
+    background-color 360ms var(--pn-smooth),
+    box-shadow 360ms var(--pn-smooth);
 }
 
 .pn-link:hover .pn-dot,
@@ -412,7 +412,7 @@ body {
 }
 
 .pn-link-ext {
-  font-size: 11.5px;
+  font-size: 10.5px;
   color: rgba(196, 200, 220, 0.65);
 }
 
@@ -420,14 +420,14 @@ body {
   width: 1px;
   height: 18px;
   flex-shrink: 0;
-  margin: 0 2px;
+  margin: 0 3px;
   background: rgba(255, 255, 255, 0.13);
 }
 
 .pn-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
@@ -435,21 +435,21 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
+  height: 34px;
   padding: 0 11px;
   border: 1px solid transparent;
   border-radius: var(--nodi-radius-pill);
   color: #d5d6e6;
   font-family: var(--nodi-font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1;
   text-decoration: none;
   white-space: nowrap;
   transition:
-    color 240ms var(--pn-ease),
-    background-color 240ms var(--pn-ease),
-    border-color 240ms var(--pn-ease);
+    color 300ms var(--pn-smooth),
+    background-color 300ms var(--pn-smooth),
+    border-color 300ms var(--pn-smooth);
 }
 
 .pn-login:hover {
@@ -463,16 +463,16 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 32px;
+  height: 34px;
   padding: 0 13px;
   border-radius: var(--nodi-radius-pill);
   background: linear-gradient(135deg, #6d61f6 0%, #5b4fe8 55%, #4d41d6 100%);
   box-shadow:
-    0 5px 18px rgba(91, 79, 232, 0.45),
+    0 4px 15px rgba(91, 79, 232, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
   color: #fff;
   font-family: var(--nodi-font-sans);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1;
   text-decoration: none;
@@ -497,7 +497,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3.5px;
   flex-shrink: 0;
   width: 34px;
   height: 34px;
@@ -509,8 +509,8 @@ body {
   color: #f4f4fa;
   cursor: pointer;
   transition:
-    background-color 240ms var(--pn-ease),
-    border-color 240ms var(--pn-ease);
+    background-color 180ms var(--nodi-ease),
+    border-color 180ms var(--nodi-ease);
 }
 
 .pn-menu-button:hover {
@@ -525,8 +525,8 @@ body {
 
 .pn-bar {
   display: block;
-  width: 15px;
-  height: 1.6px;
+  width: 14px;
+  height: 1.5px;
   border-radius: 2px;
   background: currentColor;
 }
@@ -1106,16 +1106,15 @@ body {
   .pn-island {
     width: 100%;
     max-width: 720px;
-    padding: 4px 6px 4px 8px;
+    padding: 5px 6px 5px 10px;
   }
 
   .pn-row {
     width: 100%;
   }
 
-  .pn-island .pn-expand,
-  .pn-island.is-expanded .pn-expand {
-    width: auto;
+  .pn-expand {
+    max-width: none;
     margin-left: auto;
     margin-block: 0;
     padding-block: 0;
@@ -1147,9 +1146,8 @@ body {
 
 /* Pantallas sin hover (táctiles): las opciones quedan visibles */
 @media (hover: none) {
-  .pn-island .pn-expand,
-  .pn-island.is-expanded .pn-expand {
-    width: auto;
+  .pn-expand {
+    max-width: none;
     margin-block: 0;
     padding-block: 0;
     opacity: 1;
@@ -1178,32 +1176,41 @@ body {
 }
 
 @media (max-width: 520px) {
+  #contenido {
+    padding-top: 56px;
+  }
+
   .pn-shell {
-    padding: 8px 10px 0;
+    padding: 10px 12px 0;
   }
 
   .pn-island {
     min-height: 44px;
-    padding: 4px 6px 4px 8px;
+    padding: 5px 6px 5px 10px;
   }
 
   .pn-mark {
-    width: 22px;
-    height: 22px;
+    width: 23px;
+    height: 23px;
   }
 
   .pn-brand-name {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .pn-cta {
-    height: 30px;
-    padding: 0 10px;
-    font-size: 11.5px;
+    height: 32px;
+    padding: 0 11px;
+    font-size: 12px;
   }
 
   .pn-cta-dot {
     display: none;
+  }
+
+  .pn-menu-button {
+    width: 32px;
+    height: 32px;
   }
 }
 

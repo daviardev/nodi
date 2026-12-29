@@ -26,12 +26,13 @@ test('navbar píldora: plegada por defecto, se expande al pasar el cursor y desc
   await expect(page.locator('.pn-detail')).toHaveCount(0)
   await expect(page.locator('.pn-wire')).toHaveCount(0)
   const collapsedWidth = (await pill.boundingBox())?.width ?? 0
-  expect(collapsedWidth).toBeLessThan(260)
+  expect(collapsedWidth).toBeLessThan(220)
+  expect((await pill.boundingBox())?.height ?? 99).toBeLessThan(52)
 
   // Hover: la píldora se expande mostrando las opciones
   await page.locator('.pn-brand').hover()
   await expect(pill).toHaveClass(/is-expanded/)
-  await expect.poll(async () => (await pill.boundingBox())?.width ?? 0).toBeGreaterThan(600)
+  await expect.poll(async () => (await pill.boundingBox())?.width ?? 0).toBeGreaterThan(560)
   await expect(page.locator('.pn-wire').first()).toBeAttached()
   await expect(page.locator('.pn-cta')).toHaveAttribute('href', '/app?nuevo=1')
 
@@ -52,7 +53,7 @@ test('navbar píldora: plegada por defecto, se expande al pasar el cursor y desc
 
   // Al salir se pliega de nuevo
   await page.mouse.move(12, 480)
-  await expect.poll(async () => (await pill.boundingBox())?.width ?? 999).toBeLessThan(260)
+  await expect.poll(async () => (await pill.boundingBox())?.width ?? 999).toBeLessThan(220)
   await expect(pill).not.toHaveClass(/is-expanded/)
   await expect(page.locator('.pn-detail')).toHaveCount(0)
   await expect(page.locator('.pn-handle')).toBeVisible()
