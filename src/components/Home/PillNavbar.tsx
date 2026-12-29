@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 
 export interface PillNavLink {
@@ -36,7 +36,7 @@ interface WireSegment {
   d: string
 }
 
-const EASE = [0.22, 0.68, 0, 1.2] as const
+const EASE = [0.32, 0.72, 0, 1] as const
 
 function samePoints(a: Record<string, Point>, b: Record<string, Point>): boolean {
   const keysA = Object.keys(a)
@@ -131,8 +131,8 @@ export default function PillNavbar({
 }: PillNavbarProps) {
   const reduce = Boolean(useReducedMotion())
   const shellRef = useRef<HTMLDivElement>(null)
-  const pillRef = useRef<HTMLDivElement>(null)
   const navRef = useRef<HTMLElement>(null)
+  const expandInnerRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const dotRefs = useRef<Record<string, HTMLSpanElement | null>>({})
   const leaveTimer = useRef<number | null>(null)
@@ -147,6 +147,7 @@ export default function PillNavbar({
   const [menuOpen, setMenuOpen] = useState(false)
   const [points, setPoints] = useState<Record<string, Point>>({})
   const [size, setSize] = useState({ width: 0, height: 0 })
+  const [expandWidth, setExpandWidth] = useState(0)
 
   const expanded = hovered || focusedWithin || menuOpen
   const highlightId = hoveredId ?? focusedId ?? activeId
@@ -262,8 +263,17 @@ export default function PillNavbar({
         y: dotRect.top - rect.top + dotRect.height / 2
       }
     }
-    setSize({ width: rect.width, height: rect.height })
+    setSize((prev) =>
+      Math.abs(prev.width - rect.width) < 0.5 && Math.abs(prev.height - rect.height) < 0.5
+        ? prev
+        : { width: rect.width, height: rect.height }
+    )
     setPoints((prev) => (samePoints(prev, nextPoints) ? prev : nextPoints))
+    const inner = expandInnerRef.current
+    if (inner) {
+      const nextWidth = Math.ceil(inner.scrollWidth)
+      setExpandWidth((prev) => (prev === nextWidth ? prev : nextWidth))
+    }
   }, [links])
 
   useEffect(() => {
@@ -273,13 +283,13 @@ export default function PillNavbar({
     }
     run()
     const raf = window.requestAnimationFrame(run)
-    const pill = pillRef.current
     const nav = navRef.current
+    const inner = expandInnerRef.current
     let observer: ResizeObserver | undefined
-    if ((pill || nav) && typeof ResizeObserver !== 'undefined') {
+    if ((nav || inner) && typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(run)
-      if (pill) observer.observe(pill)
       if (nav) observer.observe(nav)
+      if (inner) observer.observe(inner)
     }
     window.addEventListener('resize', run)
     document.fonts?.ready.then(run).catch(() => undefined)
@@ -289,7 +299,7 @@ export default function PillNavbar({
       observer?.disconnect()
       window.removeEventListener('resize', run)
     }
-  }, [measure, compact, menuOpen, expanded])
+  }, [measure])
 
   const openHover = () => {
     if (leaveTimer.current) {
@@ -305,7 +315,7 @@ export default function PillNavbar({
       leaveTimer.current = null
       setHovered(false)
       setHoveredId(null)
-    }, 160)
+    }, 240)
   }
 
   const orderedPoints = useMemo(
@@ -342,19 +352,19 @@ export default function PillNavbar({
 
   const spring = reduce
     ? { duration: 0 }
-    : { type: 'spring' as const, stiffness: 430, damping: 34, mass: 0.8 }
+    : { type: 'spring' as const, stiffness: 240, damping: 32, mass: 1 }
 
   return (
     <div className="pn-shell" ref={shellRef}>
       <motion.div
-        ref={pillRef}
         className={`pn-island${compact ? ' is-compact' : ''}${menuOpen ? ' is-menu-open' : ''}${
           expanded ? ' is-expanded' : ''
         }`}
-        initial={reduce ? false : { y: -28, opacity: 0, scale: 0.96 }}
+        style={{ '--pn-expand-w': `${expandWidth}px` } as CSSProperties}
+        initial={reduce ? false : { y: -20, opacity: 0, scale: 0.97 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={
-          reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 24, mass: 0.8 }
+          reduce ? { duration: 0 } : { type: 'spring', stiffness: 170, damping: 22, mass: 0.9 }
         }
         onPointerEnter={(event) => {
           if (event.pointerType !== 'touch') openHover()
@@ -382,7 +392,7 @@ export default function PillNavbar({
           </a>
 
           <div className="pn-expand">
-            <div className="pn-expand-inner">
+            <div className="pn-expand-inner" ref={expandInnerRef}>
               <nav
                 ref={navRef}
                 className="pn-nav"
@@ -416,7 +426,7 @@ export default function PillNavbar({
                             reduce ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }
                           }
                           animate={{ pathLength: 1, opacity: 1 }}
-                          transition={{ duration: reduce ? 0 : 0.34, ease: EASE }}
+                          transition={{ duration: reduce ? 0 : 0.5, ease: EASE }}
                         />
                       )
                     })}
@@ -440,7 +450,7 @@ export default function PillNavbar({
                         transition={
                           reduce
                             ? { duration: 0 }
-                            : { duration: 1.9, repeat: Infinity, ease: 'easeInOut' }
+                            : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
                         }
                       />
                     ) : null}
@@ -548,25 +558,31 @@ export default function PillNavbar({
           </button>
         </div>
 
-        <AnimatePresence initial={false} mode="wait">
+        <AnimatePresence initial={false}>
           {showDetail && detailLink ? (
             <motion.div
-              key={detailLink.id}
+              key="pn-detail"
               className="pn-detail"
               initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
+              transition={{ duration: reduce ? 0 : 0.42, ease: EASE }}
             >
               <div className="pn-detail-inner">
                 <span className="pn-detail-index" aria-hidden="true">
                   {String(detailIndex + 1).padStart(2, '0')}
                 </span>
                 <span className="pn-detail-dot" aria-hidden="true" />
-                <span className="pn-detail-copy">
+                <motion.span
+                  key={detailLink.id}
+                  className="pn-detail-copy"
+                  initial={reduce ? false : { opacity: 0, y: 5 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduce ? 0 : 0.32, ease: EASE }}
+                >
                   <strong className="pn-detail-title">{detailLink.label}</strong>
                   <span className="pn-detail-desc">{detailLink.description}</span>
-                </span>
+                </motion.span>
               </div>
             </motion.div>
           ) : null}
@@ -582,7 +598,7 @@ export default function PillNavbar({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.97 }}
             transition={
-              reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30, mass: 0.8 }
+              reduce ? { duration: 0 } : { type: 'spring', stiffness: 220, damping: 30, mass: 0.9 }
             }
           >
             <nav className="pn-mobile-nav" aria-label={mobileNavLabel}>
@@ -596,7 +612,11 @@ export default function PillNavbar({
                   onClick={() => setMenuOpen(false)}
                   initial={reduce ? false : { opacity: 0, x: -8 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: reduce ? 0 : 0.035 * index, duration: reduce ? 0 : 0.2 }}
+                  transition={{
+                    delay: reduce ? 0 : 0.045 * index,
+                    duration: reduce ? 0 : 0.3,
+                    ease: EASE
+                  }}
                 >
                   <span className="pn-mobile-index" aria-hidden="true">
                     {String(index + 1).padStart(2, '0')}
