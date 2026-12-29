@@ -10,6 +10,12 @@ export const es = {
       description:
         'Workspace visual de Nodi: crea, edita y exporta nodos de datos. Modo invitado sin cuenta.'
     },
+    errors: {
+      title: 'Algo se rompió en esta pantalla',
+      text: 'Puedes recargar el workspace o volver al inicio. Tus datos locales siguen guardados en este navegador.',
+      reload: 'Recargar workspace',
+      home: 'Volver al inicio'
+    },
     shell: {
       navLabel: 'Navegación del workspace',
       openMenu: 'Abrir menú',
@@ -62,7 +68,12 @@ export const es = {
         apis: 'Abrir constructor de APIs',
         github: 'Abrir GitHub',
         settings: 'Abrir ajustes',
-        create: 'Crear nuevo nodo'
+        create: 'Crear nuevo nodo',
+        newRequest: 'Nueva petición en Playground',
+        newApi: 'Nueva API',
+        generateCrud: 'Generar CRUD desde nodo',
+        saveNode: 'Guardar nodo actual',
+        exportNode: 'Exportar nodo actual'
       }
     },
     notFound: {
@@ -934,7 +945,7 @@ export const es = {
     hero: {
       lockupLabel: 'Nodi',
       ossPill: 'Open source · MIT',
-      ossPillLabel: 'Ver Nodi en GitHub: open source con licencia MIT',
+      ossPillLabel: 'Open source · MIT — Ver Nodi en GitHub',
       headline: {
         line1: 'Edita estructuras',
         accent: 'sin escribir',
@@ -991,6 +1002,210 @@ export const es = {
       close: 'Entendido',
       closeLabel: 'Cerrar aviso'
     },
+    landing: {
+      demo: {
+        eyebrow: 'Demo en vivo',
+        title: 'Tu estructura, en cinco formatos.',
+        accent: 'sin escribir código.',
+        text: 'Elige una muestra y cambia de formato: Nodi usa los mismos codecs reales del editor y te avisa cuando un formato pierde datos.',
+        sampleLabel: 'Muestra',
+        formatLabel: 'Formato',
+        outputLabel: 'Salida',
+        warningsLabel: 'Avisos',
+        errorLabel: 'No se pudo exportar',
+        openEditor: 'Abrir el editor',
+        copy: 'Copiar',
+        copied: 'Copiado ✓',
+        copyError: 'No se pudo copiar',
+        samples: {
+          api_config: 'Configuración de API',
+          usuarios: 'Lista de usuarios',
+          producto: 'Producto XML',
+          settings: 'Settings TOML'
+        }
+      },
+      features: {
+        eyebrow: 'Producto',
+        title: 'Todo lo que necesitas para ordenar datos y APIs',
+        accent: 'en un solo sitio.',
+        text: 'Editor visual, formatos, Playground y constructor de APIs. Sin cuenta para empezar; con tu nube y GitHub cuando quieras.',
+        cards: {
+          editor: {
+            tag: 'Editor',
+            title: 'Árbol, tabla y código sincronizados',
+            text: 'Edita por clave y valor, cambia de vista sin perder nada y usa undo/redo con autosave.',
+            link: 'Abrir editor'
+          },
+          formats: {
+            tag: '5 formatos',
+            title: 'JSON, TOML, XML, CSV y TS',
+            text: 'Exporta e importa con avisos de pérdida claros. El árbol canónico nunca se rompe.',
+            link: 'Probar formatos'
+          },
+          playground: {
+            tag: 'Playground',
+            title: 'Prueba APIs externas y locales',
+            text: 'Peticiones con variables, headers, auth y body; convierte la respuesta en un nodo o llama a tu API local.',
+            link: 'Abrir Playground'
+          },
+          apis: {
+            tag: 'APIs',
+            title: 'Construye endpoints con flujos visuales',
+            text: 'CRUD sobre tus nodos, condiciones if/else, HTTP y respuestas. Prueba con traza paso a paso.',
+            link: 'Abrir APIs'
+          },
+          github: {
+            tag: 'GitHub',
+            title: 'Archivos del repo como nodos',
+            text: 'Abre un archivo, edita en Nodi, revisa el diff y haz commit a tu rama.',
+            link: 'Ver en GitHub'
+          },
+          local: {
+            tag: 'Invitado primero',
+            title: 'Todo funciona sin cuenta',
+            text: 'Tus nodos y APIs se guardan en este navegador (límite 5 MB). Conecta cuando quieras sincronizar.',
+            link: 'Crear un nodo'
+          }
+        }
+      },
+      how: {
+        eyebrow: 'Cómo funciona',
+        title: 'Crea. Conecta.',
+        accent: 'Publica o sincroniza.',
+        steps: [
+          {
+            number: '01',
+            title: 'Crea',
+            text: 'Empieza en blanco o con una plantilla y edita tu nodo por clave y valor, o en código.',
+            cta: 'Crear un nodo',
+            href: '/app?nuevo=1'
+          },
+          {
+            number: '02',
+            title: 'Conecta',
+            text: 'Prueba APIs en el Playground, genera un CRUD y ejecútalo en local con traza paso a paso.',
+            cta: 'Probar el Playground',
+            href: '/app/playground'
+          },
+          {
+            number: '03',
+            title: 'Publica o sincroniza',
+            text: 'Conecta GitHub y Supabase para guardar en la nube, commitear archivos y publicar URLs.',
+            cta: 'Leer la guía de deploy',
+            href: '/docs/self-hosting/'
+          }
+        ]
+      },
+      templates: {
+        eyebrow: 'Plantillas',
+        title: 'Empieza con una estructura lista',
+        accent: 'y edítala después.',
+        text: 'Seis plantillas integradas para configuraciones, listas, comercio y tipos.',
+        all: 'Ver todas las plantillas',
+        use: 'Usar plantilla',
+        formatLabel: 'Formato'
+      },
+      apis: {
+        eyebrow: 'APIs',
+        title: 'De un nodo a una API con flujos visuales.',
+        accent: 'Probable en local.',
+        text: 'Genera un CRUD de 5 endpoints, encadena pasos, condiciones y respuestas, y ejecútalo en sandbox. En el Playground puedes llamar a tu API local con todas sus operaciones.',
+        endpointsTitle: 'Endpoints CRUD',
+        flowTitle: 'Flujo de un endpoint',
+        urlLabel: 'URL prevista',
+        urlNote: 'Se publica al conectar GitHub y Supabase; en invitado puedes probarla en local.',
+        flowSteps: {
+          read: 'leer Pedidos',
+          check: '¿existe?',
+          ok: '200 pedido',
+          no: '404 no encontrado'
+        },
+        tryTitle: 'Prueba y convierte',
+        tryText:
+          'Ejecuta en sandbox, revisa la traza paso a paso y convierte la respuesta en un nodo editable.',
+        ctaEditor: 'Abrir constructor de APIs',
+        ctaPlayground: 'Probar en Playground',
+        ctaLearn: 'Leer sobre APIs'
+      },
+      github: {
+        eyebrow: 'GitHub',
+        title: 'Tus archivos y tus nodos, en el mismo flujo.',
+        accent: 'cuando conectas GitHub.',
+        text: 'Abre archivos de tu repo como nodos, edita, revisa el diff y haz commit sin salir de Nodi.',
+        fileLabel: 'Archivo en GitHub',
+        nodeLabel: 'Nodo en Nodi',
+        diffLabel: 'Vista de cambios',
+        commitLabel: 'Mensaje de commit',
+        commitText: 'Update config/api.json from Nodi',
+        note: 'La integración con GitHub necesita una cuenta conectada. En modo invitado puedes probar el editor, el Playground y las APIs en local.',
+        cta: 'Conectar GitHub',
+        ctaRoadmap: 'Ver hoja de ruta'
+      },
+      openSource: {
+        eyebrow: 'Open source',
+        title: 'Hecho para ser tuyo.',
+        accent: 'Sin planes que recorten funciones.',
+        text: 'Código abierto bajo licencia MIT, datos en tu Supabase y deploy en tu Vercel.',
+        items: {
+          license: {
+            title: '100% open source',
+            text: 'Licencia MIT, código en GitHub y roadmap público. Puedes contribuir o hacer fork.'
+          },
+          data: {
+            title: 'Tus datos, en tu sitio',
+            text: 'En invitado viven en tu navegador; en conectado, en tu Supabase y tu GitHub.'
+          },
+          deploy: {
+            title: 'Deploy en tu Vercel',
+            text: 'Self-hosting documentado con Vercel + Supabase. El modo invitado funciona sin configurar nada.'
+          }
+        },
+        ctaGithub: 'Ver en GitHub',
+        ctaDocs: 'Leer docs',
+        ctaDeploy: 'Guía de deploy',
+        ctaLicense: 'Ver licencia'
+      },
+      modes: {
+        eyebrow: 'Invitado vs Conectado',
+        title: 'Empieza sin cuenta.',
+        accent: 'Conecta cuando lo necesites.',
+        guest: {
+          badge: 'Sin cuenta',
+          title: 'Invitado',
+          text: 'Todo lo necesario para editar y probar en tu navegador.',
+          features: [
+            'Nodos dentro de 5 MB en localStorage',
+            'Editor visual, 5 formatos y plantillas',
+            'Playground local y APIs propias con CRUD',
+            'Probar endpoints en sandbox con traza'
+          ],
+          cta: 'Crear nodo sin cuenta',
+          note: 'No requiere Supabase ni claves'
+        },
+        connected: {
+          badge: 'Con GitHub + Supabase',
+          title: 'Conectado',
+          text: 'La nube, GitHub y la publicación de APIs se suman a lo anterior.',
+          features: [
+            'Nodos sincronizados en Supabase con RLS',
+            'Repos de GitHub: abrir, diff, commit y push',
+            'Proxy CORS para el Playground',
+            'Publicar APIs con URL, API keys y logs'
+          ],
+          cta: 'Conectar GitHub',
+          note: 'El hosted se activa al configurar Supabase'
+        }
+      },
+      final: {
+        eyebrow: 'Empieza hoy',
+        title: 'Un nodo. Una API.',
+        accent: 'Cuando quieras.',
+        text: 'Abre el editor en modo invitado y comprueba lo rápido que se ordena una estructura.',
+        ctaPrimary: 'Crear nuevo nodo',
+        ctaSecondary: 'Ver plantillas',
+        note: 'Sin cuenta · sin tarjeta · open source'
+      }
+    },
     footer: {
       tagline: 'Edita estructuras sin escribir código. Y cuando quieras, escribe el código.',
       columns: {
@@ -1042,57 +1257,295 @@ export const es = {
       templates: 'Ver plantillas',
       docs: 'Leer docs'
     },
-    product: {
-      title: 'Producto',
-      description: 'Cómo funciona Nodi: editor visual, formatos, GitHub y APIs (en construcción).',
-      detail:
-        'Aquí contaremos cómo funciona Nodi: editor visual, formatos, GitHub, Playground y APIs. Por ahora, la demo interactiva del inicio ya te deja editar un nodo y probar una API simulada.'
-    },
     templates: {
       title: 'Plantillas',
-      description: 'Galería de plantillas de Nodi (en construcción).',
-      detail:
-        'La galería de plantillas (config API, lista de usuarios, producto XML, settings TOML, tipos TS y pedidos) llegará en las próximas fases. Mientras tanto, puedes crear un nodo en modo invitado.'
-    },
-    apis: {
-      title: 'APIs',
-      description: 'Constructor visual de APIs de Nodi (en construcción).',
-      detail:
-        'El constructor de APIs con flujos visuales, generador CRUD y pruebas locales y en servidor llegará en las próximas fases. La demo del inicio ya simula una petición GET.'
-    },
-    docs: {
-      title: 'Documentación',
-      description: 'Documentación pública de Nodi (en construcción).',
-      detail:
-        'La documentación pública (inicio rápido, formatos, APIs, self-hosting y seguridad) se publicará con Starlight más adelante. Mientras tanto, el README del repositorio ya explica cómo empezar.'
+      description:
+        'Plantillas de Nodi listas para editar: configuración API, lista de usuarios CSV, producto XML, settings TOML, tipos TS y pedidos.',
+      eyebrow: 'Plantillas',
+      heading: 'Empieza con una estructura lista',
+      accent: 'y edítala después.',
+      lead: 'Seis plantillas integradas para configuraciones, listas, comercio y tipos. Se abren en modo invitado en tu navegador, sin cuenta.',
+      use: 'Usar plantilla',
+      blank: 'Crear nodo en blanco',
+      note: 'Al usar una plantilla se crea un nodo en tu navegador. Puedes editarlo, exportarlo en 5 formatos o convertirlo en API.'
     },
     openSource: {
       title: 'Open source',
-      description: 'Información open source de Nodi (en construcción).',
-      detail:
-        'La página open source con arquitectura, self-hosting y licencia MIT llegará en la fase de pulido. El código ya es abierto en GitHub y puedes seguirlo desde allí.'
+      description:
+        'Nodi es open source bajo licencia MIT: arquitectura, cómo contribuir y guía de self-hosting con Vercel + Supabase.',
+      eyebrow: 'Open source · MIT',
+      heading: 'Hecho para ser tuyo.',
+      accent: 'Sin planes que recorten funciones.',
+      lead: 'Nodi es código abierto bajo licencia MIT. Puedes clonarlo, contribuir, desplegar tu propia instancia o usar el hosted oficial cuando quieras.',
+      licenseTitle: 'Licencia MIT',
+      licenseText:
+        'Puedes usar, copiar, modificar, fusionar, publicar, distribuir, sublicenciar y vender copias del software, siempre conservando el aviso de copyright y la licencia. El software se entrega «tal cual», sin garantías.',
+      licenseCta: 'Ver LICENSE en GitHub',
+      archTitle: 'Arquitectura en tres bloques',
+      architecture: [
+        {
+          title: 'Dominio puro',
+          text: 'Nodos, operaciones de árbol, 5 formatos, plantillas y motor de flujos sin React, Astro ni Supabase. Todo se prueba con Vitest.'
+        },
+        {
+          title: 'Adaptadores en los bordes',
+          text: 'Persistencia, GitHub, HTTP y Supabase se inyectan. El invitado usa localStorage; el conectado usará Supabase con RLS.'
+        },
+        {
+          title: 'Motor isomorfo',
+          text: 'Los flujos corren igual en el navegador (sandbox local) y en servidor, con fetch, reloj e IDs inyectados.'
+        }
+      ],
+      contributeTitle: 'Cómo contribuir',
+      contributeText:
+        'Los PRs pequeños con tests son bienvenidos: abre un issue, explica el caso y envía un cambio enfocado. Sigue la guía de contribución y el código de conducta del repositorio.',
+      contributeCta: 'Leer CONTRIBUTING',
+      issuesCta: 'Abrir un issue',
+      discussionsCta: 'Participar en Discussions',
+      selfHostingTitle: 'Self-hosting en Vercel + Supabase',
+      selfHostingText:
+        'El modo invitado funciona recién clonado sin configurar nada. Para activar la nube y GitHub, crea un proyecto Supabase, aplica las migraciones, configura el OAuth de GitHub y despliega en Vercel.',
+      selfHostingSteps: [
+        'Clona el repositorio e instala con pnpm.',
+        'Crea un proyecto en Supabase y aplica las migraciones SQL.',
+        'Configura el OAuth de GitHub con callback https://<tu-dominio>/auth/callback.',
+        'Copia .env.example a .env y rellena las variables.',
+        'Despliega en Vercel con el adaptador incluido.'
+      ],
+      selfHostingCta: 'Leer guía de self-hosting',
+      repoCta: 'Ver repositorio en GitHub',
+      deployCta: 'Deploy en Vercel'
     },
     changelog: {
       title: 'Changelog',
-      description: 'Cambios de Nodi (en construcción).',
-      detail: 'El changelog con las releases de Nodi llegará en la fase de pulido.'
+      description:
+        'Cambios y avances de Nodi, fase a fase, con enlaces a GitHub Releases y roadmap.',
+      eyebrow: 'Changelog',
+      heading: 'Lo que ya funciona.',
+      accent: 'Y lo que viene después.',
+      lead: 'Nodi se construye por fases verificables. Aquí tienes un resumen de los hitos publicados y del roadmap abierto.',
+      releases: [
+        {
+          version: 'F7 local',
+          date: '29 dic 2026',
+          title: 'Constructor de APIs y Playground contra APIs locales',
+          items: [
+            'Motor de flujos isomorfo sin eval: data.*, transform.*, http.request, condition y response, con límites, traza y errores tipados.',
+            'Constructor de APIs en /app/apis: lista, editor de endpoints con pestañas Entrada · Flujo · Respuesta · Probar, pasos visuales con drag & drop, condición if/else y chips de variables.',
+            'Generador CRUD de 5 endpoints desde un nodo con arreglo de registros y persistencia local en nodi:v1.',
+            'Playground capaz de ejecutar las APIs locales desde /api/d/<slug>/... con todas sus operaciones, validación de entrada, errores 400/404/405 y pestaña Traza en sandbox.'
+          ]
+        },
+        {
+          version: 'F6 local',
+          date: '29 dic 2026',
+          title: 'Playground de APIs en modo invitado',
+          items: [
+            'Peticiones REST con método, URL, params, headers, body y auth; variables {{var}} con entornos locales y variables de sesión en memoria.',
+            'Envío directo con cancelación, respuesta con estado, tiempo, tamaño, cabeceras, resaltado JSON y vista Árbol/Texto.',
+            'Convertir respuesta en nodo, peticiones guardadas con búsqueda/duplicar/eliminar, historial de 20 y atajos ⌘/Ctrl+Enter y ⌘/Ctrl+S.',
+            'Aviso honesto de red/CORS con CTA de conectar GitHub (proxy conectado pendiente).'
+          ]
+        },
+        {
+          version: 'F3–F0',
+          date: '28–29 dic 2026',
+          title: 'Editor, workspace invitado, dominio y landing open source',
+          items: [
+            'Editor de nodos con vistas Árbol · Tabla · Código sincronizadas, undo/redo, autosave y export/import en JSON, TOML, XML, CSV y TS.',
+            'Workspace invitado con dashboard, plantillas, CRUD local, límite de 5 MB y recuperación de estado corrupto.',
+            'Dominio puro con codecs reales, parser TS sin eval, 6 plantillas y generador CRUD.',
+            'Landing open source con demo interactiva, comunidad, licencia MIT y CI.'
+          ]
+        }
+      ],
+      releasesCta: 'Ver CHANGELOG y Releases en GitHub',
+      roadmapTitle: 'Roadmap',
+      roadmap: [
+        {
+          phase: 'F0–F3',
+          label: 'Fundaciones, dominio, workspace y editor de nodos',
+          status: 'Completada',
+          tone: 'done'
+        },
+        {
+          phase: 'F6–F7',
+          label: 'Playground y constructor de APIs en modo invitado',
+          status: 'Local completo',
+          tone: 'done'
+        },
+        {
+          phase: 'F4, F5 y F8',
+          label: 'Cuenta GitHub + Supabase, integración GitHub y publicar APIs',
+          status: 'Aparcado (D-21)',
+          tone: 'pending'
+        },
+        {
+          phase: 'F9',
+          label: 'Landing completa, páginas públicas, docs y pulido de v1',
+          status: 'En curso',
+          tone: 'active'
+        }
+      ],
+      roadmapNote:
+        'Por decisión del proyecto (D-21), el modo invitado/local se completó primero. La nube, GitHub y la publicación de APIs se activarán cuando se configuren Supabase y las credenciales OAuth.'
     },
     privacy: {
       title: 'Privacidad',
-      description: 'Política de privacidad de Nodi (en construcción).',
-      detail:
-        'La política de privacidad de la instancia hosted llegará antes de publicar la v1. En modo invitado, tus nodos viven solo en este navegador.'
+      description:
+        'Política de privacidad de Nodi: qué datos se guardan en modo invitado y conectado, cookies, logs y derechos.',
+      eyebrow: 'Privacidad',
+      heading: 'Tus datos, claros.',
+      accent: 'Sin telemetría por defecto.',
+      lead: 'Nodi no incluye analítica ni cookies de terceros. En modo invitado todo vive en tu navegador; en conectado, en tu Supabase y tu GitHub.',
+      updated: 'Última actualización: 29 de diciembre de 2026',
+      sections: [
+        {
+          title: 'Modo invitado',
+          paragraphs: [
+            'Si usas Nodi sin conectar una cuenta, tus nodos, peticiones guardadas, entornos y APIs/endpoints viven solo en localStorage de este navegador (clave nodi:v1, con un límite de 5 MB). Nada se envía a un servidor de Nodi.'
+          ],
+          items: [
+            'Las variables de sesión del Playground y el historial de ejecuciones viven solo en memoria y se pierden al recargar o cerrar.',
+            'Los entornos locales no guardan variables marcadas como secretas.',
+            'Puedes exportar un backup JSON o borrar los datos locales desde Ajustes o limpiando el almacenamiento del navegador.'
+          ]
+        },
+        {
+          title: 'Modo conectado (GitHub + Supabase)',
+          paragraphs: [
+            'Si conectas tu cuenta, la sesión se gestiona con Supabase Auth mediante GitHub. Guardamos tu login de GitHub y avatar en tu perfil, y tus nodos, peticiones, entornos y APIs en tu proyecto Supabase con Row Level Security (RLS).'
+          ],
+          items: [
+            'El token de GitHub se guarda cifrado en el servidor (AES-256-GCM) y nunca se expone al cliente ni se muestra en logs.',
+            'Solo se accede a los repositorios y archivos que tú eliges abrir o vincular.',
+            'Las llamadas a la API de GitHub se hacen desde el servidor con tu token guardado.'
+          ]
+        },
+        {
+          title: 'Cookies y sesión',
+          paragraphs: [
+            'No usamos cookies de publicidad ni analítica de terceros. En modo conectado solo se usan las cookies necesarias para mantener la sesión de Supabase Auth.'
+          ]
+        },
+        {
+          title: 'Logs de APIs y retención',
+          paragraphs: [
+            'Las ejecuciones de endpoints publicados registran metadatos: método, ruta, estado, duración, error y referencia de API key (nunca el cuerpo de la petición ni cabeceras sensibles). Se conservan durante 14 días y se purgan automáticamente.'
+          ]
+        },
+        {
+          title: 'Secretos y API keys',
+          paragraphs: [
+            'Las API keys se muestran una sola vez y se guardan hasheadas con SHA-256. Los secretos de API se cifran con AES-256-GCM y solo se resuelven en el servidor durante la ejecución de un flujo.'
+          ]
+        },
+        {
+          title: 'Tus derechos y contacto',
+          paragraphs: [
+            'Puedes exportar tus datos locales en cualquier momento, eliminar nodos o APIs, desconectar GitHub y borrar tu cuenta/proyecto Supabase. Para consultas de privacidad, abre un issue en el repositorio de GitHub.'
+          ]
+        }
+      ]
     },
     terms: {
       title: 'Términos',
-      description: 'Términos de uso de Nodi (en construcción).',
-      detail: 'Los términos de uso de la instancia hosted llegarán antes de publicar la v1.'
+      description:
+        'Términos de uso de la instancia hosted de Nodi: uso aceptable, límites, garantías y licencia open source.',
+      eyebrow: 'Términos de uso',
+      heading: 'Reglas claras para usar Nodi.',
+      accent: 'El código sigue siendo MIT.',
+      lead: 'Estos términos cubren el uso de la instancia hosted de Nodi. Si despliegas tu propia instancia, eres responsable de su operación.',
+      updated: 'Última actualización: 29 de diciembre de 2026',
+      sections: [
+        {
+          title: 'Uso aceptable',
+          paragraphs: [
+            'Puedes usar Nodi para tus datos, pruebas y APIs propias. No está permitido usar la instancia para contenido ilegal, abusar de los límites técnicos, intentar acceder a datos de otros usuarios o atacar endpoints de terceros.'
+          ]
+        },
+        {
+          title: 'Límites del servicio',
+          paragraphs: [
+            'Para mantener la instancia estable y segura aplican límites técnicos: 5 MB en almacenamiento local, 1 MB por nodo en la nube, 256 KB por petición a APIs, 1 MB por respuesta o llamada HTTP, 50 pasos y 10 llamadas HTTP por flujo, y 10 segundos de ejecución total.'
+          ],
+          items: [
+            'Las APIs públicas tienen un límite por defecto de 60 peticiones por minuto por API key o IP.',
+            'Los logs de ejecución se conservan 14 días y no almacenan cuerpos ni cabeceras sensibles.',
+            'El proxy del Playground y la publicación de endpoints requieren una cuenta conectada.'
+          ]
+        },
+        {
+          title: 'Contenido y responsabilidad',
+          paragraphs: [
+            'Tú conservas la titularidad de los datos, archivos y APIs que crees. Eres responsable de no publicar endpoints con datos sensibles sin las protecciones adecuadas (API keys, validación y CORS).'
+          ]
+        },
+        {
+          title: 'Sin garantía',
+          paragraphs: [
+            'Nodi es software open source bajo licencia MIT y se ofrece «tal cual», sin garantías de disponibilidad ni adecuación a un fin concreto. En la medida permitida por la ley, no nos hacemos responsables de pérdidas de datos en la instancia hosted; mantén backups y usa tu propia infraestructura si necesitas garantías.'
+          ]
+        },
+        {
+          title: 'Cambios y contacto',
+          paragraphs: [
+            'Estos términos pueden actualizarse al publicar nuevas versiones. Los cambios relevantes se registran en el CHANGELOG y en el repositorio de GitHub. Para dudas, abre un issue o discussion en el proyecto.'
+          ]
+        }
+      ]
     },
     security: {
       title: 'Seguridad',
-      description: 'Seguridad y reporte de vulnerabilidades de Nodi (en construcción).',
-      detail:
-        'El modelo de seguridad y la guía para reportar vulnerabilidades se publicarán en la fase de pulido. El código es abierto bajo licencia MIT.'
+      description:
+        'Modelo de seguridad de Nodi: RLS, cifrado de secretos, protección SSRF, límites y cómo reportar vulnerabilidades.',
+      eyebrow: 'Seguridad',
+      heading: 'Diseñado con la seguridad en serio.',
+      accent: 'Sin ejecución dinámica.',
+      lead: 'Estas son las garantías y límites que aplicamos en Nodi. Si encuentras una vulnerabilidad, repórtala de forma privada.',
+      reportTitle: 'Reportar una vulnerabilidad',
+      reportText:
+        'No abras un issue público con detalles explotables. Usa las alertas privadas de seguridad de GitHub o consulta SECURITY.md para el proceso de reporte y el alcance.',
+      reportCta: 'Ver SECURITY.md',
+      advisoryCta: 'Reportar en GitHub (Security)',
+      sections: [
+        {
+          title: 'Aislamiento de datos con RLS',
+          paragraphs: [
+            'En modo conectado, todas las tablas de Supabase tienen Row Level Security activado y políticas por propietario (auth.uid() = user_id). Un usuario no puede leer ni modificar filas de otro. Las tablas sensibles (tokens, secretos, API keys) solo se acceden desde rutas de servidor con service_role tras validar sesión y propiedad.'
+          ]
+        },
+        {
+          title: 'Cifrado y credenciales',
+          paragraphs: [
+            'Los tokens de GitHub y los secretos de API se cifran en el servidor con AES-256-GCM y un nonce aleatorio por valor (formato v1.iv.tag.ciphertext). Las API keys se guardan hasheadas con SHA-256 y se muestran una sola vez. Ninguna clave de servicio llega al bundle del cliente.'
+          ]
+        },
+        {
+          title: 'Protección SSRF en llamadas salientes',
+          paragraphs: [
+            'Todo fetch del servidor (paso http.request, proxy y pruebas) pasará por safeFetch: solo http/https, resolución DNS con bloqueo de loopback, rangos privados, link-local, multicast y metadata cloud; revalidación en cada redirección (máximo 5), timeout y tamaño máximo. No se reenvían cabeceras prohibidas como Host, Connection o cookies del usuario.'
+          ]
+        },
+        {
+          title: 'Validación de entrada y límites',
+          paragraphs: [
+            'Cada límite de la aplicación (storage, importaciones, APIs, flujos y respuestas) se valida con Zod y tamaños máximos. Los endpoints públicos aplican validación de entrada, state de published, rate limit (60 req/min por defecto) y respuestas de error uniformes sin filtrar detalles internos.'
+          ]
+        },
+        {
+          title: 'Sin eval ni HTML de usuario',
+          paragraphs: [
+            'El motor de flujos, las expresiones {{...}}, los codecs y la demo no usan eval ni new Function: las rutas se resuelven con búsqueda segura de propiedades propias. La interfaz React escapa el contenido por defecto y no se inyecta HTML del usuario.'
+          ]
+        },
+        {
+          title: 'Modo invitado',
+          paragraphs: [
+            'En modo invitado todo vive en localStorage y no hay backend ni credenciales. El límite de 5 MB protege la cuota del navegador y el estado corrupto se recupera con un backup descargable sin sobrescribir datos.'
+          ]
+        }
+      ]
     }
   },
   appPlaceholder: {

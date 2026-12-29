@@ -13,7 +13,7 @@ Crea y edita *nodos* (documentos de datos con forma de árbol) por clave y valor
 
 Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado sin configurar nada y desplegar tu propia instancia.
 
-> **Estado del proyecto:** F0–F3 completadas y F6/F7 en su parte local/invitado completas. Se avanza en modo invitado/local por decisión del usuario (D-21): Playground de APIs y constructor de APIs locales funcionan sin cuenta; siguiente, F9 local (landing completa, páginas públicas, docs y pulido) antes de conectar GitHub/Supabase. El repositorio ya tiene la landing open source con demo interactiva, el chrome del sitio (header, footer, avisos), páginas placeholder honestas, tooling de calidad, archivos de comunidad + CI, el dominio puro de nodos, formatos y plantillas, el workspace invitado en `/app` con dashboard, CRUD local de nodos y galería de plantillas (persistencia en `localStorage`, límite 5 MB), el editor completo de nodos con vistas Árbol · Tabla · Código, undo/redo, autosave, export/import en los 5 formatos, el Playground de APIs local (que también ejecuta en sandbox las APIs creadas con sus operaciones desde `/api/d/<slug>/...` y muestra su traza) y el constructor de APIs local con flujos visuales, generador CRUD y pruebas sandbox con traza; todo con E2E de Playwright. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); las funcionalidades marcadas como planificadas describen el alcance de v1 y se van habilitando fase a fase. El detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
+> **Estado del proyecto:** F0–F3 completadas, F6 y F7 completas en su parte local/invitado y F9 local completada. Por decisión del proyecto (D-21) se completó primero la experiencia local/invitado antes de conectar GitHub, Supabase y el servidor. El repositorio incluye la landing completa con demo en vivo, páginas públicas y legales, documentación en `/docs` (Astro Starlight), workspace invitado en `/app` (dashboard, CRUD de nodos, 6 plantillas, editor Árbol · Tabla · Código con undo/redo/autosave e import/export en 5 formatos), Playground de APIs local (con variables, respuesta → nodo y ejecución en sandbox de tus APIs locales desde `/api/d/<slug>/...`) y constructor de APIs local con flujos visuales, generador CRUD, prueba con traza y accesibilidad axe AA; todo con E2E de Playwright. Quedan pendientes de las fases con backend (F4/F5/F8 y automatizaciones v1.1), aparcadas por D-21. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); el detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
 
 ## Tabla de contenidos
 
@@ -23,6 +23,7 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 - [Empezar en local](#empezar-en-local)
 - [Variables de entorno](#variables-de-entorno)
 - [Self-hosting](#self-hosting)
+- [Rendimiento](#rendimiento)
 - [Arquitectura](#arquitectura)
 - [Hoja de ruta](#hoja-de-ruta)
 - [Documentación](#documentación)
@@ -40,8 +41,8 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 | **Modo invitado** | Todo se guarda en `localStorage` (límite 5 MB) con medidor de uso, recuperación de estado corrupto y backup descargable. Sin cuenta. | F2 |
 | **Cuenta + nube** | Login solo con GitHub vía Supabase Auth, nodos en Supabase con RLS y migración de tus nodos locales a la nube. | F4 |
 | **GitHub** | Explorar repos, ramas y archivos; abrir un archivo como nodo, vincularlo, editar, ver el diff, commit y push a la rama elegida. | F5 |
-| **Playground** | Peticiones REST con método, URL, params, headers, body, auth y variables `{{var}}`; respuesta con estado, tiempo y tamaño; guardar peticiones; proxy para CORS; **respuesta → nodo**. | F6 |
-| **Constructor de APIs** | Diseña APIs con endpoints `GET/POST/PUT/PATCH/DELETE`, CRUD sobre nodos, llamadas HTTP a APIs externas o de Nodi, transformaciones, condición `if/else` y respuesta. Generador de CRUD desde un nodo y pruebas en local o servidor con traza paso a paso. | F7 |
+| **Playground** | Peticiones REST con método, URL, params, headers, body, auth y variables `{{var}}`; respuesta con estado, tiempo y tamaño; guardar peticiones; proxy para CORS; **respuesta → nodo**; pestaña **APIs** para ejecutar tus APIs locales desde `/api/d/<slug>/...` con traza en sandbox. | F6/F7 |
+| **Constructor de APIs** | Diseña APIs con endpoints `GET/POST/PUT/PATCH/DELETE`, CRUD sobre nodos, llamadas HTTP a APIs externas o de Nodi, transformaciones, condición `if/else` y respuesta. Generador de CRUD desde un nodo y pruebas en local o servidor con traza paso a paso. En invitado: `/app/apis` con editor de flujos, prueba local y **Probar en Playground**. | F7 |
 | **Publicar APIs** | URL pública `/api/d/<apiSlug>/<ruta>`, API keys, CORS, rate limit (60 req/min por defecto), logs de 14 días sin cuerpos, secretos cifrados y protección SSRF. | F8 |
 | **Conectar APIs** | Un paso `http.request` puede llamar a una API externa con secreto o a otro endpoint publicado de Nodi. | F7/F8 |
 | **Automatizaciones** | Tareas por cron: empujar un nodo a GitHub, traer un archivo, ejecutar una petición o un endpoint. | v1.1 |
@@ -77,8 +78,8 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 | Drag & drop | `@dnd-kit/core` + `@dnd-kit/sortable` | En uso (F3) |
 | Auth + base de datos | Supabase (Postgres + Auth GitHub + RLS) con `@supabase/ssr` | Planificado (F4) |
 | Hosting | Vercel con `@astrojs/vercel` | Planificado (F4) |
-| Docs públicas | Astro Starlight en `/docs` | Planificado (F9) |
-| Tests | Vitest + Testing Library + Playwright | Vitest, Testing Library y Playwright en uso (F3) |
+| Docs públicas | Astro Starlight 0.37 en `/docs` (logo y accent de marca, búsqueda Pagefind) | En uso (F9) |
+| Tests | Vitest + Testing Library + Playwright + `@axe-core/playwright` | En uso (F0–F9) |
 | Lint y formato | ESLint 10 + `eslint-plugin-astro` + `typescript-eslint`; Prettier + `prettier-plugin-astro` | En uso (F0) |
 
 **Requisitos:** Node 22 LTS y pnpm 9+ (para desarrollo). Para los E2E: `pnpm exec playwright install chromium`. Para el modo conectado/self-hosting: cuenta de [Supabase](https://supabase.com) y una OAuth App de GitHub.
@@ -105,10 +106,10 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm lint` / `pnpm format` | ESLint / Prettier (formatea el código) | Sí |
 | `pnpm format:check` | Comprueba el formato sin modificar archivos | Sí |
 | `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Sí |
-| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`) | Sí (F3) |
+| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 14 pruebas de editor, Playground, APIs locales, públicas/docs y accesibilidad | Sí (F9 local) |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
-> F0–F3 están cerradas: tooling, tests unitarios/de componentes/E2E, CI, dominio, codecs, persistencia local, workspace invitado y editor de nodos ya funcionan. Supabase se añade en F4; esta tabla se actualiza cuando cada script entra en `package.json`.
+> F0–F3, F6 local, F7 local y F9 local están completas: tooling, tests unitarios/de componentes/E2E, CI, dominio, codecs, persistencia local, workspace invitado, editor de nodos, Playground, constructor de APIs, landing, páginas públicas y docs ya funcionan. Los scripts de Supabase se añadirán en F4.
 
 ## Variables de entorno
 
@@ -127,11 +128,11 @@ Copia `.env.example` a `.env` y completa solo lo que necesites. **Todas las vari
 
 - Nunca prefijes con `PUBLIC_` nada secreto: Astro lo expone al cliente.
 - `.env`, `.env.local`, `.env.*.local` y `.env.production` están ignorados; `.env.example` sí se versiona.
-- Las guías completas para obtener cada valor (Supabase, OAuth App de GitHub, clave de cifrado) se publicarán en `/docs/self-hosting`; `.env.example` ya incluye valores de ejemplo y cómo generar la clave de cifrado.
+- La guía completa para obtener cada valor (Supabase, OAuth App de GitHub, clave de cifrado) está en [`/docs/self-hosting/`](https://github.com/daviardev/nodi/blob/main/src/content/docs/docs/self-hosting.md) y `.env.example` incluye valores de ejemplo y cómo generar la clave de cifrado.
 
 ## Self-hosting
 
-Nodi está pensado para ser tuyo. La guía paso a paso vivirá en `/docs/self-hosting` (F4/F9); el resumen del despliegue previsto es:
+Nodi está pensado para ser tuyo. La guía paso a paso está en `/docs/self-hosting/` (y en [`src/content/docs/docs/self-hosting.md`](./src/content/docs/docs/self-hosting.md)); el resumen del despliegue es:
 
 1. **Fork** del repositorio e impórtalo en [Vercel](https://vercel.com).
 2. Crea un proyecto en **Supabase** y aplica las migraciones de `supabase/migrations/`.
@@ -140,6 +141,18 @@ Nodi está pensado para ser tuyo. La guía paso a paso vivirá en `/docs/self-ho
 5. Despliega. La landing se sirve estática y `/app` funciona como SPA; el runtime público de APIs vive en `/api/d/*`.
 
 Mientras no configures Supabase, la instancia funciona solo en modo invitado. No hay funciones de pago ni telemetría obligatoria.
+
+## Rendimiento
+
+Medido sobre `pnpm build` (31 páginas, build 100 % estático). Tamaños sin comprimir de los assets principales:
+
+| Zona | JS inicial | CSS | Notas |
+|---|---|---|---|
+| Landing `/` | ~20 kB (`page` 2,2 kB + hero 14,9 kB + demo 1,7 kB + preload 1,1 kB) | ~31 kB (`landing.css` + `hero.css` + `site.css`) | Los codecs reales de la demo en vivo (~135 kB) se cargan con `import()` **solo al interactuar**; el hero no usa React ni CodeMirror. |
+| App `/app` | ~421 kB en el chunk principal (`App.*.js`) | ~40 kB de CSS de la app | Incluye React 19, router, Zustand, iconos y codecs; CodeMirror 6, lenguajes y vistas pesadas se cargan en chunks separados bajo demanda; la isla se monta con `client:only`. |
+| Docs `/docs` | JS propio de Starlight + Pagefind | CSS de Starlight + tokens | Búsqueda estática generada en build; no bloquea la landing. |
+
+Reglas de mantenimiento: la landing no importa React ni el bundle de la app; los codecs de la demo se mantienen en carga diferida; `prefers-reduced-motion` desactiva animaciones y blobs; las rutas `/app` se sirven con HTML estático + isla React (sin SSR mientras no se active F4).
 
 ## Arquitectura
 
@@ -182,13 +195,13 @@ El proyecto avanza por fases con criterios de terminado verificables. El detalle
 | **F6** | Playground de APIs: peticiones, variables, proxy CORS y respuesta → nodo. | Parcial (local completo) |
 | **F7** | Constructor de APIs: motor de flujos, CRUD, generador y prueba local/servidor. | Parcial (local completo) |
 | **F8** | Publicar APIs y conectar APIs: URL pública, API keys, CORS, rate limit, logs y secretos. | Pendiente |
-| **F9** | Automatizaciones (v1.1), landing completa, páginas públicas, docs, E2E y pulido. | Pendiente |
+| **F9** | Automatizaciones (v1.1), landing completa, páginas públicas, docs, E2E y pulido. | Parcial (local completo; automatizaciones v1.1 pendientes) |
 
 ## Documentación
 
-La documentación pública estará en `/docs` (Astro Starlight, F9) e incluirá: introducción y modos, inicio rápido, editor, formatos y pérdidas, plantillas, GitHub, Playground, APIs, publicar APIs, automatizaciones, self-hosting, seguridad, cómo contribuir y FAQ.
+La documentación pública está en **`/docs`** (Astro Starlight, F9): introducción y modos, inicio rápido, plantillas, formatos y pérdidas, editor, Playground (incluidas las APIs locales), constructor de APIs, publicar APIs, automatizaciones v1.1, GitHub, self-hosting con Vercel + Supabase, seguridad, contribuir y FAQ.
 
-Hasta entonces, la fuente de verdad técnica y operativa del proyecto es [`AGENTS.md`](./AGENTS.md): alcance funcional, modelo de dominio, arquitectura, esquema de base de datos, seguridad, convenciones y roadmap.
+La fuente de verdad técnica y operativa del proyecto sigue siendo [`AGENTS.md`](./AGENTS.md): alcance funcional, modelo de dominio, arquitectura, esquema de base de datos, seguridad, convenciones y roadmap.
 
 ## Contribuir
 
@@ -206,7 +219,7 @@ Lee también [`CONTRIBUTING.md`](./CONTRIBUTING.md) y [`CODE_OF_CONDUCT.md`](./C
 
 - Reporta vulnerabilidades de forma **privada** usando los [GitHub Security Advisories](https://github.com/daviardev/nodi/security/advisories/new) del repositorio; no las publiques en un issue abierto.
 - El modelo de seguridad completo está en [`AGENTS.md` §14](./AGENTS.md#14-seguridad-no-negociable): protección SSRF, cifrado de tokens y secretos, RLS obligatorio, API keys hasheadas, rate limiting, límites de tamaño y logs sin cuerpos ni datos sensibles.
-- El detalle del reporte privado y el alcance están en [`SECURITY.md`](./SECURITY.md); la página pública `/seguridad` se completará en F9.
+- El detalle del reporte privado y el alcance están en [`SECURITY.md`](./SECURITY.md) y en la página pública [`/seguridad`](./src/pages/seguridad.astro).
 
 ## Licencia
 

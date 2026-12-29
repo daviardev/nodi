@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { Braces, Copy, Plus, Trash2, WandSparkles } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -41,6 +41,7 @@ function errorMessage(code: string): string {
 
 export function ApisScreen() {
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { toast } = useToast()
   const status = useApisStore((state) => state.status)
   const loadError = useApisStore((state) => state.loadError)
@@ -77,6 +78,16 @@ export function ApisScreen() {
   useEffect(() => {
     void init()
   }, [init])
+
+  useEffect(() => {
+    if (searchParams.get('nuevo') === '1') {
+      setNewOpen(true)
+      setSearchParams({}, { replace: true })
+    } else if (searchParams.get('crud') === '1') {
+      setCrudOpen(true)
+      setSearchParams({}, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   useEffect(() => {
     if (!newOpen) return

@@ -1,11 +1,69 @@
 ---
-import Placeholder from '@/components/Home/Placeholder.astro'
 import PageLayout from '@/layouts/PageLayout.astro'
+import PublicHero from '@/components/Home/PublicHero.astro'
 import { es } from '@/i18n/es'
 
 const page = es.pages.changelog
+const { site } = es
 ---
 
 <PageLayout title={page.title} description={page.description}>
-  <Placeholder title={page.title} text={page.detail} />
+  <PublicHero eyebrow={page.eyebrow} title={page.heading} accent={page.accent} lead={page.lead} />
+
+  <section class="pub-section" aria-label={page.title}>
+    <div class="lp-wrap">
+      <div class="pub-releases">
+        {page.releases.map((release) => (
+          <article class="pub-release">
+            <header class="pub-release-head">
+              <span class="pub-release-version">{release.version}</span>
+              <span class="pub-release-date">{release.date}</span>
+            </header>
+            <h2>{release.title}</h2>
+            <ul class="pub-list">
+              {release.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+      <div class="pub-actions">
+        <a
+          class="lp-btn lp-btn--dark"
+          href={`${site.repoUrl}/releases`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {page.releasesCta} <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          class="lp-link"
+          href={`${site.repoUrl}/blob/main/CHANGELOG.md`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          CHANGELOG.md <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pub-section--soft" id="roadmap" aria-labelledby="pub-roadmap-title">
+    <div class="lp-wrap">
+      <h2 class="pub-section-title" id="pub-roadmap-title">
+        {page.roadmapTitle}
+      </h2>
+      <div class="pub-roadmap">
+        {page.roadmap.map((item) => (
+          <div class="pub-roadmap-item">
+            <span class="pub-roadmap-phase">{item.phase}</span>
+            <span class="pub-roadmap-label">{item.label}</span>
+            <span class={`pub-status pub-status--${item.tone}`}>{item.status}</span>
+          </div>
+        ))}
+      </div>
+      <p class="pub-note">{page.roadmapNote}</p>
+    </div>
+  </section>
 </PageLayout>

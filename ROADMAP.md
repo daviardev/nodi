@@ -2,9 +2,9 @@
 
 Nodi se construye por fases con criterios de terminado verificables. La fuente completa (tareas, checkboxes, decisiones y bitácora) es [`AGENTS.md` §16](./AGENTS.md#16-hoja-de-ruta-por-fases); este archivo es el resumen público.
 
-## Estado actual: F6 y F7 locales completados · siguiente F9 local
+## Estado actual: F9 local completada · pendientes F4, F5, F8 y automatizaciones v1.1 (D-21)
 
-Por decisión del usuario (D-21) se posponen F4 (cuenta GitHub + Supabase), F5 (integración GitHub) y el proxy/servidor de F8; se completan primero las partes locales/invitado. Hecho: fundaciones, dominio, workspace invitado, editor de nodos, Playground de APIs en modo invitado y constructor de APIs local (motor de flujos isomorfo, CRUD sobre nodos en sandbox, generador de 5 endpoints, flujos visuales con pasos, condición if/else y prueba con traza). Pendiente en F6/F7: proxy, persistencia en Supabase, runtime servidor y publicación.
+Por decisión del proyecto (D-21) se posponen F4 (cuenta GitHub + Supabase), F5 (integración GitHub), el proxy/servidor de F6/F7/F8 y las automatizaciones v1.1; se completó primero la experiencia local/invitado. Hecho: fundaciones, dominio, workspace invitado, editor de nodos, Playground de APIs local, constructor de APIs local con flujos visuales y CRUD, Playground ejecutando APIs locales, landing completa con demo en vivo, páginas públicas/legales, docs Starlight en `/docs`, pulido y accesibilidad axe AA, E2E locales (14 tests) y cierre open source local. Pendiente: proxy, persistencia en Supabase, runtime servidor, publicación, integración GitHub y automatizaciones, además de la etiqueta `v1.0.0` cuando el usuario lo apruebe.
 ## Fases
 
 | Fase | Objetivo | Estado |
@@ -18,7 +18,7 @@ Por decisión del usuario (D-21) se posponen F4 (cuenta GitHub + Supabase), F5 (
 | **F6** | Playground de APIs: peticiones REST, variables, proxy CORS y respuesta → nodo. | Parcial (local completo) |
 | **F7** | Constructor de APIs: motor de flujos isomorfo, CRUD sobre nodos, generador y prueba local/servidor. | Parcial (local completo) |
 | **F8** | Publicar APIs: URL pública, API keys, CORS, rate limit, logs, secretos cifrados y protección SSRF. | Pendiente |
-| **F9** | Automatizaciones (v1.1), landing completa, páginas públicas, docs con Starlight, E2E y pulido de la v1. | Pendiente |
+| **F9** | Automatizaciones (v1.1), landing completa, páginas públicas, docs con Starlight, E2E y pulido de la v1. | Parcial (local completo; automatizaciones v1.1 pendientes) |
 
 ## v1.1 y más allá
 

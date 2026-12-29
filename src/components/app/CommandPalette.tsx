@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Search } from 'lucide-react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { es } from '@/i18n/es'
+import { usePlaygroundStore } from '@/stores/playground'
 
 interface CommandPaletteProps {
   open: boolean
@@ -11,17 +12,26 @@ interface CommandPaletteProps {
 interface PaletteAction {
   id: string
   label: string
-  path: string
+  path?: string
+  run?: () => void
 }
 
 const { palette } = es.app
 
-const actions: PaletteAction[] = [
+const baseActions: PaletteAction[] = [
   { id: 'create', label: palette.actions.create, path: '/app?nuevo=1' },
   { id: 'home', label: palette.actions.home, path: '/app' },
   { id: 'nodes', label: palette.actions.nodes, path: '/app/nodos' },
   { id: 'templates', label: palette.actions.templates, path: '/app/plantillas' },
+  {
+    id: 'new-request',
+    label: palette.actions.newRequest,
+    path: '/app/playground',
+    run: () => usePlaygroundStore.getState().newRequest()
+  },
   { id: 'playground', label: palette.actions.playground, path: '/app/playground' },
+  { id: 'new-api', label: palette.actions.newApi, path: '/app/apis?nuevo=1' },
+  { id: 'generate-crud', label: palette.actions.generateCrud, path: '/app/apis?crud=1' },
   { id: 'apis', label: palette.actions.apis, path: '/app/apis' },
   { id: 'github', label: palette.actions.github, path: '/app/github' },
   { id: 'settings', label: palette.actions.settings, path: '/app/ajustes' }
@@ -36,15 +46,33 @@ function normalize(text: string): string {
 
 export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const navigate = useNavigate()
+  const location = useLocation()
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+
+  const actions = useMemo(() => {
+    const list = [...baseActions]
+    if (location.pathname.startsWith('/app/nodos/')) {
+      list.splice(1, 0, {
+        id: 'save-node',
+        label: palette.actions.saveNode,
+        run: () => window.dispatchEvent(new CustomEvent('nodi:save-node'))
+      })
+      list.splice(2, 0, {
+        id: 'export-node',
+        label: palette.actions.exportNode,
+        run: () => window.dispatchEvent(new CustomEvent('nodi:export-node'))
+      })
+    }
+    return list
+  }, [location.pathname])
 
   const results = useMemo(() => {
     const needle = normalize(query.trim())
     if (needle.length === 0) return actions
     return actions.filter((action) => normalize(action.label).includes(needle))
-  }, [query])
+  }, [actions, query])
 
   useEffect(() => {
     if (!open) return
@@ -56,7 +84,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   useEffect(() => {
     if (!open) return
-    const onKeyDown = (event: KeyboardEvent) => {
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault()
         onClose()
@@ -70,11 +98,12 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
   const runAction = (action: PaletteAction | undefined) => {
     if (!action) return
-    navigate(action.path)
+    action.run?.()
+    if (action.path) navigate(action.path)
     onClose()
   }
 
-  const onInputKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+  const onInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       if (results.length > 0) setActiveIndex((index) => (index + 1) % results.length)

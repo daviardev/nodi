@@ -33,7 +33,6 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
       class="node-card"
       id="nc1"
       data-demo-node="api-config"
-      aria-label={`${demo.openLabel} api_config`}
       style="left:18%;top:22%;animation-delay:.5s;animation:cardIn .6s .5s var(--nodi-ease) both, floatY 6s 1.2s ease-in-out infinite"
     >
       <span class="nc-head">
@@ -64,13 +63,12 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
       class="node-card"
       id="nc2"
       data-demo-node="endpoints"
-      aria-label={`${demo.openLabel} endpoints`}
       style="left:42%;top:58%;animation-delay:.7s;animation:cardIn .6s .7s var(--nodi-ease) both, floatYr 7s 1.5s ease-in-out infinite"
     >
       <span class="nc-head">
         <span
           class="nc-dot"
-          style="background:var(--nodi-tint-orange);color:var(--nodi-type-number)"
+          style="background:var(--nodi-tint-orange);color:var(--nodi-type-number-ink)"
         >
           [ ]
         </span>
@@ -92,13 +90,12 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
       type="button"
       class="node-card"
       data-demo-node="base-url"
-      aria-label={`${demo.openLabel} base_url`}
       style="left:8%;top:62%;animation-delay:.9s;animation:cardIn .6s .9s var(--nodi-ease) both, floatY 8s 2s ease-in-out infinite"
     >
       <span class="nc-head">
         <span
           class="nc-dot"
-          style="background:var(--nodi-tint-green);color:var(--nodi-type-string)"
+          style="background:var(--nodi-tint-green);color:var(--nodi-success-ink)"
         >
           Aa
         </span>
@@ -138,7 +135,6 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
       type="button"
       class="float-chip"
       data-demo-node="api-config"
-      aria-label={`${demo.openLabel} api_config`}
       style="left:28%;top:44%;animation-delay:.6s;animation:cardIn .6s .6s var(--nodi-ease) both"
     >
       <span class="fc-dot" style="background:var(--nodi-format-toml)"></span>
@@ -290,13 +286,12 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
       class="node-card"
       data-demo-node="api-config"
       data-demo-format="json"
-      aria-label={`${demo.openLabel} ${demo.jsonOutputTitle}`}
       style="right:18%;top:20%;min-width:160px;animation-delay:.6s;animation:cardIn .6s .6s var(--nodi-ease) both, floatY 7s 1.8s ease-in-out infinite"
     >
       <span class="nc-head">
         <span
           class="nc-dot"
-          style="background:var(--nodi-tint-mint);color:var(--nodi-type-string);font-size:9px"
+          style="background:var(--nodi-tint-mint);color:var(--nodi-success-ink);font-size:9px"
         >
           OUT
         </span>
@@ -304,12 +299,12 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
       </span>
       <span style="display:block;font-family:var(--nodi-font-mono);font-size:10px;color:var(--nodi-text-muted);line-height:1.7">
         <br />
-        &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"host"</span>:{' '}
-        <span style="color:var(--nodi-type-string)">"api.dev"</span>,<br />
-        &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"port"</span>:{' '}
-        <span style="color:var(--nodi-type-number)">8443</span>,<br />
-        &nbsp;&nbsp;<span style="color:var(--nodi-type-key)">"ssl"</span>:{' '}
-        <span style="color:var(--nodi-type-boolean)">true</span>
+        &nbsp;&nbsp;<span style="color:var(--nodi-brand)">"host"</span>:{' '}
+        <span style="color:var(--nodi-success-ink)">"api.dev"</span>,<br />
+        &nbsp;&nbsp;<span style="color:var(--nodi-brand)">"port"</span>:{' '}
+        <span style="color:var(--nodi-type-number-ink)">8443</span>,<br />
+        &nbsp;&nbsp;<span style="color:var(--nodi-brand)">"ssl"</span>:{' '}
+        <span style="color:var(--nodi-type-boolean-ink)">true</span>
         <br />
       </span>
     </button>
@@ -318,11 +313,13 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
       type="button"
       class="node-card"
       data-demo-node="timeout"
-      aria-label={`${demo.openLabel} timeout`}
       style="right:44%;top:56%;animation-delay:.8s;animation:cardIn .6s .8s var(--nodi-ease) both, floatYr 8s 2.2s ease-in-out infinite"
     >
       <span class="nc-head">
-        <span class="nc-dot" style="background:var(--nodi-tint-amber);color:var(--nodi-warning)">
+        <span
+          class="nc-dot"
+          style="background:var(--nodi-tint-amber);color:var(--nodi-warning-ink)"
+        >
           12
         </span>
         timeout
@@ -343,13 +340,12 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
       type="button"
       class="node-card"
       data-demo-node="retry"
-      aria-label={`${demo.openLabel} retry`}
       style="right:6%;top:64%;animation-delay:1s;animation:cardIn .6s 1s var(--nodi-ease) both, floatY 9s 1s ease-in-out infinite"
     >
       <span class="nc-head">
         <span
           class="nc-dot"
-          style="background:var(--nodi-tint-violet);color:var(--nodi-type-boolean)"
+          style="background:var(--nodi-tint-violet);color:var(--nodi-type-boolean-ink)"
         >
           ✓
         </span>
@@ -389,7 +385,6 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
       type="button"
       class="float-chip"
       data-demo-node="api-config"
-      aria-label={`${demo.openLabel} ${demo.fieldsTitle}`}
       style="right:26%;top:43%;animation-delay:.75s;animation:cardIn .6s .75s var(--nodi-ease) both"
     >
       <span class="fc-dot" style="background:var(--nodi-brand)"></span>

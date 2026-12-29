@@ -1,11 +1,56 @@
 ---
-import Placeholder from '@/components/Home/Placeholder.astro'
 import PageLayout from '@/layouts/PageLayout.astro'
+import PublicHero from '@/components/Home/PublicHero.astro'
 import { es } from '@/i18n/es'
 
 const page = es.pages.security
+const { site } = es
+const securityUrl = `${site.repoUrl}/blob/main/SECURITY.md`
+const advisoryUrl = `${site.repoUrl}/security/advisories/new`
 ---
 
 <PageLayout title={page.title} description={page.description}>
-  <Placeholder title={page.title} text={page.detail} />
+  <PublicHero eyebrow={page.eyebrow} title={page.heading} accent={page.accent} lead={page.lead} />
+
+  <section class="pub-section" aria-label={page.title}>
+    <div class="lp-wrap">
+      <div class="pub-report-card">
+        <h2>{page.reportTitle}</h2>
+        <p>{page.reportText}</p>
+        <div class="pub-actions">
+          <a
+            class="lp-btn lp-btn--dark"
+            href={advisoryUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {page.advisoryCta} <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            class="lp-btn lp-btn--ghost"
+            href={securityUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {page.reportCta}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pub-section" aria-label={page.title}>
+    <div class="lp-wrap">
+      <div class="pub-legal-sections pub-prose">
+        {page.sections.map((section) => (
+          <section class="pub-legal-section">
+            <h2>{section.title}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
 </PageLayout>

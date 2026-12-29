@@ -2618,3 +2618,44 @@ a.app-breadcrumb-link:hover {
     height: 380px;
   }
 }
+
+.app-error-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  background: var(--nodi-bg);
+}
+
+.app-error-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 440px;
+  text-align: center;
+}
+
+.app-error-card h1 {
+  margin: 0;
+  font-family: var(--nodi-font-serif);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--nodi-ink);
+}
+
+.app-error-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--nodi-text-muted);
+}
+
+.app-error-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}

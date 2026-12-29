@@ -1,11 +1,17 @@
 ---
-import Placeholder from '@/components/Home/Placeholder.astro'
-import PageLayout from '@/layouts/PageLayout.astro'
-import { es } from '@/i18n/es'
-
-const page = es.pages.product
+import Layout from '@/layouts/Layout.astro'
 ---
 
-<PageLayout title={page.title} description={page.description}>
-  <Placeholder title={page.title} text={page.detail} />
-</PageLayout>
+<Layout
+  title="Producto"
+  description="Producto de Nodi: editor visual, formatos, Playground y constructor de APIs."
+>
+  <meta slot="head" http-equiv="refresh" content="0; url=/#producto" />
+  <script is:inline>
+    location.replace('/#producto')
+  </script>
+  <main id="contenido" class="redirect-fallback">
+    <p>Te llevamos a la sección de producto.</p>
+    <a href="/#producto">Ir a Producto</a>
+  </main>
+</Layout>

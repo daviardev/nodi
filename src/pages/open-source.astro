@@ -1,11 +1,118 @@
 ---
-import Placeholder from '@/components/Home/Placeholder.astro'
 import PageLayout from '@/layouts/PageLayout.astro'
+import PublicHero from '@/components/Home/PublicHero.astro'
 import { es } from '@/i18n/es'
 
 const page = es.pages.openSource
+const { site } = es
+const licenseUrl = `${site.repoUrl}/blob/main/LICENSE`
+const contributingUrl = `${site.repoUrl}/blob/main/CONTRIBUTING.md`
 ---
 
 <PageLayout title={page.title} description={page.description}>
-  <Placeholder title={page.title} text={page.detail} />
+  <PublicHero eyebrow={page.eyebrow} title={page.heading} accent={page.accent} lead={page.lead}>
+    <div class="pub-actions">
+      <a class="lp-btn lp-btn--dark" href={site.repoUrl} target="_blank" rel="noopener noreferrer">
+        {page.repoCta} <span aria-hidden="true">↗</span>
+      </a>
+      <a class="lp-btn lp-btn--ghost" href="/docs/self-hosting/">
+        {page.deployCta}
+      </a>
+    </div>
+  </PublicHero>
+
+  <section class="pub-section" id="licencia" aria-labelledby="pub-license-title">
+    <div class="lp-wrap">
+      <div class="pub-license">
+        <h2 id="pub-license-title">{page.licenseTitle}</h2>
+        <p>{page.licenseText}</p>
+        <div class="pub-actions">
+          <a class="lp-link" href={licenseUrl} target="_blank" rel="noopener noreferrer">
+            {page.licenseCta} <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pub-section" aria-labelledby="pub-arch-title">
+    <div class="lp-wrap">
+      <h2 class="pub-section-title" id="pub-arch-title">
+        {page.archTitle}
+      </h2>
+      <div class="pub-grid-3">
+        {page.architecture.map((block, index) => (
+          <article class="pub-card">
+            <span class="pub-card-num" aria-hidden="true">
+              0{index + 1}
+            </span>
+            <h3>{block.title}</h3>
+            <p>{block.text}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pub-section--soft" aria-labelledby="pub-contribute-title">
+    <div class="lp-wrap">
+      <h2 class="pub-section-title" id="pub-contribute-title">
+        {page.contributeTitle}
+      </h2>
+      <p class="pub-lead">{page.contributeText}</p>
+      <div class="pub-actions">
+        <a
+          class="lp-btn lp-btn--primary"
+          href={contributingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {page.contributeCta}
+        </a>
+        <a
+          class="lp-btn lp-btn--ghost"
+          href={site.issuesUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {page.issuesCta}
+        </a>
+        <a
+          class="lp-btn lp-btn--ghost"
+          href={site.discussionsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {page.discussionsCta}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pub-section" aria-labelledby="pub-selfhost-title">
+    <div class="lp-wrap">
+      <h2 class="pub-section-title" id="pub-selfhost-title">
+        {page.selfHostingTitle}
+      </h2>
+      <p class="pub-lead">{page.selfHostingText}</p>
+      <ol class="pub-steps-list">
+        {page.selfHostingSteps.map((step) => (
+          <li>{step}</li>
+        ))}
+      </ol>
+      <div class="pub-actions">
+        <a class="lp-btn lp-btn--primary" href="/docs/self-hosting/">
+          {page.selfHostingCta}
+        </a>
+        <a
+          class="lp-btn lp-btn--ghost"
+          href={site.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {page.repoCta} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
 </PageLayout>

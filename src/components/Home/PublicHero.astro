@@ -1,0 +1,36 @@
+---
+import '@/styles/landing.css'
+import '@/styles/public.css'
+
+interface Props {
+  eyebrow: string
+  title: string
+  accent?: string
+  lead: string
+  updated?: string
+}
+
+const { eyebrow, title, accent, lead, updated } = Astro.props
+---
+
+<section class="pub-hero">
+  <div class="lp-blob lp-blob--one" aria-hidden="true"></div>
+  <div class="lp-blob lp-blob--two" aria-hidden="true"></div>
+  <div class="lp-wrap">
+    <header class="pub-hero-head">
+      <span class="lp-eyebrow">{eyebrow}</span>
+      <h1>
+        {title}
+        {accent ? (
+          <>
+            {' '}
+            <em>{accent}</em>
+          </>
+        ) : null}
+      </h1>
+      <p>{lead}</p>
+      {updated ? <span class="pub-updated">{updated}</span> : null}
+      <slot />
+    </header>
+  </div>
+</section>

@@ -1,11 +1,17 @@
 ---
-import Placeholder from '@/components/Home/Placeholder.astro'
-import PageLayout from '@/layouts/PageLayout.astro'
-import { es } from '@/i18n/es'
-
-const page = es.pages.apis
+import Layout from '@/layouts/Layout.astro'
 ---
 
-<PageLayout title={page.title} description={page.description}>
-  <Placeholder title={page.title} text={page.detail} />
-</PageLayout>
+<Layout
+  title="APIs"
+  description="APIs de Nodi: constructor visual, CRUD sobre nodos y Playground local."
+>
+  <meta slot="head" http-equiv="refresh" content="0; url=/#apis" />
+  <script is:inline>
+    location.replace('/#apis')
+  </script>
+  <main id="contenido" class="redirect-fallback">
+    <p>Te llevamos a la sección de APIs.</p>
+    <a href="/#apis">Ir a APIs</a>
+  </main>
+</Layout>

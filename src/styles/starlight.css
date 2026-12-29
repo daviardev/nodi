@@ -1,0 +1,105 @@
+/* Nodi · Estilos de Starlight (/docs): hereda tokens y tipografías del sitio. */
+@import './tokens.css';
+
+@font-face {
+  font-family: 'Gilroy';
+  src: url('/fonts/Gilroy-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Gilroy';
+  src: url('/fonts/Gilroy-Medium.woff') format('woff');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Gilroy';
+  src: url('/fonts/Gilroy-Bold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/InstrumentSerif-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/InstrumentSerif-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --sl-color-accent-low: var(--nodi-brand-soft);
+  --sl-color-accent: var(--nodi-brand);
+  --sl-color-accent-high: #322a8a;
+  --sl-color-text-accent: var(--nodi-brand);
+  --sl-font: var(--nodi-font-sans);
+  --sl-font-mono: var(--nodi-font-mono);
+  --sl-color-text: var(--nodi-ink);
+  --sl-color-text-accent: var(--nodi-brand);
+  --sl-color-hairline: var(--nodi-border);
+  --sl-color-hairline-light: var(--nodi-border-soft);
+}
+
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #1c1844;
+  --sl-color-accent: #9a91ff;
+  --sl-color-accent-high: #dedbff;
+  --sl-color-text-accent: #b7b0ff;
+}
+
+.site-title {
+  font-family: var(--nodi-font-sans);
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.sl-markdown-content h1,
+.sl-markdown-content h2,
+.sl-markdown-content h3 {
+  color: var(--sl-color-white);
+}
+
+.sl-markdown-content h1 {
+  font-family: var(--nodi-font-serif);
+  font-weight: 400;
+  letter-spacing: -0.4px;
+}
+
+.sl-markdown-content a {
+  text-underline-offset: 3px;
+}
+
+.site-title img {
+  width: auto;
+  height: 32px;
+}
+
+.site-title {
+  gap: 8px;
+}
+
+.sidebar a[aria-current='page'] span {
+  color: var(--nodi-on-brand);
+}

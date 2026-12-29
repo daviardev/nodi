@@ -1,0 +1,70 @@
+---
+title: Constructor de APIs
+description: Cómo diseñar APIs con endpoints y flujos visuales, usar el generador CRUD y probar en local.
+---
+
+El constructor de APIs vive en [`/app/apis`](/app/apis). En modo invitado las APIs y sus endpoints se guardan en `nodi:v1` y se prueban en local (sandbox).
+
+## Crear una API
+
+1. Pulsa **Nueva API** e indica nombre, slug (`a-z`, `0-9` y guiones, 3–40 caracteres) y descripción opcional.
+2. El slug debe ser único y se usa en la URL prevista `/api/d/<slug>`.
+3. Desde la lista puedes abrir, duplicar o eliminar APIs, y ver sus endpoints y la última ejecución.
+
+## Generar CRUD desde un nodo
+
+Si tienes un nodo con un arreglo de objetos (idealmente con `id`), pulsa **Generar CRUD desde nodo** y elige el nodo. Nodi crea:
+
+| Método | Ruta | Flujo | Respuesta |
+|---|---|---|---|
+| GET | `/recurso` | `data.read` | 200 con el arreglo |
+| GET | `/recurso/:id` | `data.read` filtrado + `condition` | 200 con el registro o 404 |
+| POST | `/recurso` | `data.create` (asigna `id`) | 201 con el registro |
+| PUT | `/recurso/:id` | `data.update` + `condition` | 200 actualizado o 404 |
+| DELETE | `/recurso/:id` | `data.delete` + `condition` | 204 con `{ deleted, id }` o 404 |
+
+Los endpoints generados son editables después.
+
+## Editor de endpoint
+
+Cada endpoint tiene cuatro pestañas:
+
+- **Entrada:** campos declarativos `{ name, in: path|query|header|body, type, required, default? }`. Se validan antes de ejecutar el flujo y generan la petición de ejemplo.
+- **Flujo:** pila vertical de pasos con selector agrupado, tarjetas expandibles, drag & drop y botones de subir/bajar, chips de variables usadas y `condition` con ramas `then`/`else` indentadas.
+- **Respuesta:** configuración fallback (estado, formato y headers) por si el flujo no termina en un paso `response`.
+- **Probar:** ejecuta el endpoint en local con una petición de ejemplo editable y muestra estado, cuerpo serializado, cabeceras, traza paso a paso y logs.
+
+Guarda los cambios del endpoint con **Guardar endpoint** (`⌘S` / `Ctrl+S`). El flujo debe tener al menos un paso `response` y referencias válidas a pasos existentes.
+
+## Pasos disponibles
+
+| Paso | Configuración principal | Salida |
+|---|---|---|
+| `data.read` | `nodeId`, `path?`, `filter?`, `sort?`, `limit?`, `offset?` | Valor o arreglo filtrado/ordenado |
+| `data.create` | `nodeId`, `path?`, `record`, `idField?` | Registro creado (asigna `id` si falta) |
+| `data.update` | `nodeId`, `path?`, `id`, `patch`, `idField?` | Registro actualizado o error `not_found` |
+| `data.delete` | `nodeId`, `path?`, `id`, `idField?` | `{ deleted: true, id }` o `not_found` |
+| `transform.set` | `map` | Objeto construido con valores/expresiones |
+| `transform.filter` | `array`, `field?`, `op`, `value?` | Arreglo filtrado |
+| `transform.sort` | `array`, `field`, `dir` | Arreglo ordenado |
+| `condition` | `left`, `op`, `right?`, `then`, `else?` | Salida de la rama ejecutada |
+| `http.request` | `method`, `url`, `headers?`, `query?`, `body?`, `timeoutMs?`, `failOnHttpError?` | `{ status, headers, body, durationMs }` |
+| `response` | `status`, `format`, `headers?`, `body` | Termina el flujo y construye la respuesta |
+
+Operadores de filtro/condición: `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contains`, `exists`, `empty`.
+
+## Expresiones
+
+- `{{request.params.id}}`, `{{request.query.estado}}`, `{{request.headers.x-token}}`, `{{request.body.cliente}}`
+- `{{steps.<id>.output}}`, `{{steps.<id>.ok}}`, `{{steps.<id>.error.code}}`
+- `{{secrets.NOMBRE}}` (solo servidor en APIs publicadas)
+
+Si una cadena es exactamente una expresión, devuelve el valor tipado (número, objeto, booleano…). Si está mezclada con texto, interpola a string. Un path inexistente resuelve `null` y añade un aviso en la traza. Las expresiones se resuelven con búsqueda segura de propiedades propias: **sin `eval` ni `new Function`**.
+
+## Límites y semántica
+
+- Flujo: máximo 50 pasos y 10 llamadas HTTP; timeout por petición HTTP 10 s y total 10 s; respuesta máxima 1 MB.
+- `continueOnError`: si está activo, el flujo sigue y el error queda disponible en `steps.<id>.ok`/`error` para una condición o respuesta.
+- Si un paso falla sin `continueOnError`, el flujo se detiene y responde 500 con `{ error: { code, message } }` (504 para timeouts).
+- Si el flujo termina sin `response`, se devuelve 200 con `{ ok: true, data: <última salida> }` y un aviso en logs.
+- Las pruebas y las llamadas locales del Playground usan un **sandbox** en memoria: los nodos locales no se modifican.

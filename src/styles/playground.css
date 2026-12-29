@@ -111,23 +111,23 @@
 }
 
 .pg-method-badge[data-method='GET'] {
-  color: var(--nodi-method-get);
+  color: var(--nodi-method-get-ink);
 }
 
 .pg-method-badge[data-method='POST'] {
-  color: var(--nodi-method-post);
+  color: var(--nodi-method-post-ink);
 }
 
 .pg-method-badge[data-method='PUT'] {
-  color: var(--nodi-method-put);
+  color: var(--nodi-method-put-ink);
 }
 
 .pg-method-badge[data-method='PATCH'] {
-  color: var(--nodi-method-patch);
+  color: var(--nodi-method-patch-ink);
 }
 
 .pg-method-badge[data-method='DELETE'] {
-  color: var(--nodi-method-delete);
+  color: var(--nodi-method-delete-ink);
 }
 
 .pg-saved-info,
@@ -292,23 +292,23 @@
 }
 
 .pg-method-select[data-method='GET'] {
-  color: var(--nodi-method-get);
+  color: var(--nodi-method-get-ink);
 }
 
 .pg-method-select[data-method='POST'] {
-  color: var(--nodi-method-post);
+  color: var(--nodi-method-post-ink);
 }
 
 .pg-method-select[data-method='PUT'] {
-  color: var(--nodi-method-put);
+  color: var(--nodi-method-put-ink);
 }
 
 .pg-method-select[data-method='PATCH'] {
-  color: var(--nodi-method-patch);
+  color: var(--nodi-method-patch-ink);
 }
 
 .pg-method-select[data-method='DELETE'] {
-  color: var(--nodi-method-delete);
+  color: var(--nodi-method-delete-ink);
 }
 
 .pg-url-input {

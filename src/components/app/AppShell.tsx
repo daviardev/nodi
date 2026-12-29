@@ -262,7 +262,7 @@ export function AppShell({ children }: AppShellProps) {
               type="button"
               className="app-search-trigger"
               onClick={() => setPaletteOpen(true)}
-              aria-label={shell.searchButton}
+              aria-label={`${shell.searchButton} ${shell.searchShortcutHint}`}
             >
               <Search size={15} aria-hidden="true" />
               <span className="app-search-trigger-text">{shell.searchButton}</span>

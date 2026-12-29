@@ -783,3 +783,22 @@ html.app-fallback .app-fallback-root {
 html.app-fallback .public-404 {
   display: none;
 }
+
+.redirect-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60vh;
+  padding: 48px 24px;
+  font-family: var(--nodi-font-sans);
+  font-size: 14px;
+  color: var(--nodi-text-muted);
+  text-align: center;
+}
+
+.redirect-fallback a {
+  color: var(--nodi-brand);
+  font-weight: 600;
+}

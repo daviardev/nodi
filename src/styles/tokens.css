@@ -21,8 +21,8 @@
   --nodi-dark-hover: #2c2c2e;
   --nodi-text-soft: #555555;
   --nodi-text-muted: #666666;
-  --nodi-text-subtle: #888888;
-  --nodi-text-faint: #aaaaaa;
+  --nodi-text-subtle: #6b6b6b;
+  --nodi-text-faint: #6e6e6e;
   --nodi-text-divider: #dddddd;
   --nodi-border: rgba(0, 0, 0, 0.08);
   --nodi-border-faint: rgba(0, 0, 0, 0.07);
@@ -46,6 +46,17 @@
   --nodi-error: #dc2626;
   --nodi-error-soft: rgba(220, 38, 38, 0.08);
   --nodi-info: #5b4fe8;
+  /* Variantes de texto accesibles (AA) para fondos claros y tintes */
+  --nodi-success-ink: #147a52;
+  --nodi-warning-ink: #8a4b04;
+  --nodi-error-ink: #b91c1c;
+  --nodi-type-number-ink: #9a4a0f;
+  --nodi-type-boolean-ink: #6d28d9;
+  --nodi-method-get-ink: var(--nodi-success-ink);
+  --nodi-method-post-ink: var(--nodi-brand);
+  --nodi-method-put-ink: var(--nodi-type-number-ink);
+  --nodi-method-patch-ink: var(--nodi-warning-ink);
+  --nodi-method-delete-ink: var(--nodi-error-ink);
 
   /* Fondos suaves de tiles */
   --nodi-tint-orange: #fff3e8;

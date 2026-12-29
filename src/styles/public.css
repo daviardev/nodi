@@ -1,0 +1,477 @@
+/**
+ * Nodi · Páginas públicas (F9)
+ * Heredan el tono del hero y la landing: blobs pastel, tarjetas blancas,
+ * serif con acento morado, radios de 12px y easing de marca.
+ */
+
+.pub-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 64px 0 44px;
+  border-bottom: 1px solid var(--nodi-border-soft);
+}
+
+.pub-hero-head {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 720px;
+}
+
+.pub-hero-head h1 {
+  margin: 0;
+  font-family: var(--nodi-font-serif);
+  font-size: clamp(32px, 4.6vw, 50px);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  color: var(--nodi-ink);
+}
+
+.pub-hero-head h1 em {
+  color: var(--nodi-brand);
+  font-style: italic;
+}
+
+.pub-hero-head p {
+  margin: 0;
+  max-width: 620px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--nodi-text-muted);
+}
+
+.pub-updated {
+  font-size: 12px;
+  color: var(--nodi-text-faint);
+}
+
+.pub-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.pub-section {
+  position: relative;
+  padding: 44px 0;
+}
+
+.pub-section + .pub-section {
+  padding-top: 0;
+}
+
+.pub-section--soft {
+  padding: 44px 0;
+  border-top: 1px solid var(--nodi-border-soft);
+  border-bottom: 1px solid var(--nodi-border-soft);
+  background: var(--nodi-surface);
+}
+
+.pub-section-title {
+  margin: 0 0 18px;
+  font-family: var(--nodi-font-serif);
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--nodi-ink);
+}
+
+.pub-section-title em {
+  color: var(--nodi-brand);
+  font-style: italic;
+}
+
+.pub-lead {
+  margin: 0 0 18px;
+  max-width: 700px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--nodi-text-muted);
+}
+
+.pub-grid-2,
+.pub-grid-3 {
+  display: grid;
+  gap: 14px;
+}
+
+.pub-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pub-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-card);
+  background: var(--nodi-surface);
+  box-shadow: var(--nodi-shadow-soft);
+}
+
+.pub-card h2,
+.pub-card h3 {
+  margin: 0;
+  font-family: var(--nodi-font-sans);
+  font-weight: 700;
+  color: var(--nodi-ink);
+}
+
+.pub-card h2 {
+  font-size: 16px;
+}
+
+.pub-card h3 {
+  font-size: 14.5px;
+}
+
+.pub-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--nodi-text-muted);
+}
+
+.pub-card--brand {
+  border-color: var(--nodi-brand-ring-soft);
+  background: linear-gradient(180deg, var(--nodi-surface), var(--nodi-brand-soft));
+}
+
+.pub-card-num {
+  font-family: var(--nodi-font-serif);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--nodi-brand);
+}
+
+/* ─── Plantillas ──────────────────────────────────── */
+.pub-templates-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pub-templates-grid .lp-template-card {
+  padding: 18px;
+}
+
+.pub-template-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--nodi-text-subtle);
+}
+
+.pub-category {
+  padding: 2px 8px;
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-bg);
+  border: 1px solid var(--nodi-border-soft);
+}
+
+.pub-note {
+  margin: 18px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--nodi-text-subtle);
+}
+
+/* ─── Open source ─────────────────────────────────── */
+.pub-license {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border: 1px solid var(--nodi-brand-ring-soft);
+  border-radius: var(--nodi-radius-card);
+  background: var(--nodi-surface-glass);
+  box-shadow: var(--nodi-shadow-card);
+  backdrop-filter: blur(10px);
+}
+
+.pub-license h2 {
+  margin: 0;
+  font-family: var(--nodi-font-serif);
+  font-size: 28px;
+  font-weight: 400;
+  color: var(--nodi-ink);
+}
+
+.pub-license p {
+  margin: 0;
+  max-width: 720px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--nodi-text-muted);
+}
+
+.pub-steps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: pub-step;
+}
+
+.pub-steps-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--nodi-text-soft);
+  counter-increment: pub-step;
+}
+
+.pub-steps-list li::before {
+  content: counter(pub-step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--nodi-brand-soft);
+  color: var(--nodi-brand);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pub-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--nodi-text-soft);
+}
+
+.pub-list li::before {
+  content: '';
+  position: absolute;
+  top: 0.65em;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--nodi-brand);
+}
+
+/* ─── Changelog y roadmap ─────────────────────────── */
+.pub-releases {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pub-release {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-card);
+  background: var(--nodi-surface);
+  box-shadow: var(--nodi-shadow-soft);
+}
+
+.pub-release-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pub-release-version {
+  padding: 3px 9px;
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-brand-soft);
+  color: var(--nodi-brand);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pub-release-date {
+  font-size: 12px;
+  color: var(--nodi-text-subtle);
+}
+
+.pub-release h2 {
+  margin: 0;
+  font-family: var(--nodi-font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--nodi-ink);
+}
+
+.pub-roadmap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pub-roadmap-item {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-card);
+  background: var(--nodi-surface);
+}
+
+.pub-roadmap-phase {
+  font-family: var(--nodi-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nodi-brand);
+}
+
+.pub-roadmap-label {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--nodi-text-soft);
+}
+
+.pub-status {
+  padding: 3px 9px;
+  border-radius: var(--nodi-radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pub-status--done {
+  background: var(--nodi-tint-green);
+  color: var(--nodi-success);
+}
+
+.pub-status--active {
+  background: var(--nodi-brand-soft);
+  color: var(--nodi-brand);
+}
+
+.pub-status--pending {
+  background: var(--nodi-bg);
+  color: var(--nodi-text-subtle);
+  border: 1px solid var(--nodi-border);
+}
+
+/* ─── Legales y seguridad ─────────────────────────── */
+.pub-prose {
+  max-width: 820px;
+}
+
+.pub-legal-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.pub-legal-section h2 {
+  margin: 0 0 8px;
+  font-family: var(--nodi-font-serif);
+  font-size: 25px;
+  font-weight: 400;
+  color: var(--nodi-ink);
+}
+
+.pub-legal-section p {
+  margin: 0 0 9px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--nodi-text-soft);
+}
+
+.pub-legal-section p:last-child {
+  margin-bottom: 0;
+}
+
+.pub-legal-section .pub-list {
+  margin-top: 4px;
+}
+
+.pub-report-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--nodi-brand-ring-soft);
+  border-radius: var(--nodi-radius-card);
+  background: var(--nodi-brand-soft);
+}
+
+.pub-report-card h2 {
+  margin: 0;
+  font-family: var(--nodi-font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--nodi-ink);
+}
+
+.pub-report-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--nodi-text-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-hero .lp-blob {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .pub-grid-3,
+  .pub-templates-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .pub-hero {
+    padding: 44px 0 32px;
+  }
+
+  .pub-section,
+  .pub-section--soft {
+    padding: 32px 0;
+  }
+
+  .pub-grid-2,
+  .pub-grid-3,
+  .pub-templates-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pub-roadmap-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    align-items: start;
+  }
+}

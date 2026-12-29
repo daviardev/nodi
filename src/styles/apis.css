@@ -516,27 +516,27 @@
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--nodi-surface);
-  background: var(--nodi-method-get);
+  background: var(--nodi-method-get-ink);
 }
 
 .ap-method--get {
-  background: var(--nodi-method-get);
+  background: var(--nodi-method-get-ink);
 }
 
 .ap-method--post {
-  background: var(--nodi-method-post);
+  background: var(--nodi-method-post-ink);
 }
 
 .ap-method--put {
-  background: var(--nodi-method-put);
+  background: var(--nodi-method-put-ink);
 }
 
 .ap-method--patch {
-  background: var(--nodi-method-patch);
+  background: var(--nodi-method-patch-ink);
 }
 
 .ap-method--delete {
-  background: var(--nodi-method-delete);
+  background: var(--nodi-method-delete-ink);
 }
 
 .ap-editor-main {

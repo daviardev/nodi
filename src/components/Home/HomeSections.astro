@@ -1,0 +1,695 @@
+---
+import { BUILT_IN_TEMPLATES, cloneTemplateData, getTemplateById } from '@/domain/node/templates'
+import { serializeFormat } from '@/domain/formats'
+import { es } from '@/i18n/es'
+import '@/styles/landing.css'
+
+const { landing, hero } = es.home
+const { common, site } = es
+
+const liveSampleIds = ['api_config', 'usuarios', 'producto', 'settings'] as const
+const liveSamples = Object.fromEntries(
+  liveSampleIds.flatMap((id) => {
+    const template = getTemplateById(id)
+    if (!template) return []
+    return [
+      [
+        id,
+        {
+          name: landing.demo.samples[id],
+          data: cloneTemplateData(template),
+          format: template.format,
+          extension: template.format
+        }
+      ]
+    ]
+  })
+)
+const liveSamplesJson = JSON.stringify(liveSamples).replace(/</g, '\\u003c')
+
+const initialDemo = serializeFormat('json', cloneTemplateData(getTemplateById('api_config')!))
+const initialDemoText = initialDemo.ok ? initialDemo.text : ''
+
+const templatePreviews = BUILT_IN_TEMPLATES.map((template) => {
+  const result = serializeFormat(template.format, template.data)
+  const text = result.ok ? result.text : ''
+  const lines = text.split('\n')
+  const preview = `${lines.slice(0, 7).join('\n')}${lines.length > 7 ? '\n…' : ''}`
+  return {
+    id: template.id,
+    name: template.name,
+    description: template.description,
+    format: template.format,
+    preview
+  }
+})
+---
+
+<div class="lp-root">
+  <!-- ─── Demo en vivo ─────────────────────────────── -->
+  <section class="lp-section lp-demo" id="demo" aria-labelledby="lp-demo-title">
+    <div class="lp-blob lp-blob--one" aria-hidden="true"></div>
+    <div class="lp-wrap">
+      <header class="lp-head">
+        <span class="lp-eyebrow">{landing.demo.eyebrow}</span>
+        <h2 id="lp-demo-title">
+          {landing.demo.title} <em>{landing.demo.accent}</em>
+        </h2>
+        <p>{landing.demo.text}</p>
+      </header>
+
+      <div
+        class="lp-demo-card"
+        data-live-demo
+        data-error-label={landing.demo.errorLabel}
+        data-warnings-label={landing.demo.warningsLabel}
+        data-copied={landing.demo.copied}
+        data-copy-label={landing.demo.copy}
+        data-copy-error={landing.demo.copyError}
+      >
+        <div class="lp-demo-controls">
+          <label class="lp-field">
+            <span>{landing.demo.sampleLabel}</span>
+            <select class="lp-select" data-demo-sample>
+              {liveSampleIds.map((id) => (
+                <option value={id}>{landing.demo.samples[id]}</option>
+              ))}
+            </select>
+          </label>
+          <div class="lp-field">
+            <span>{landing.demo.formatLabel}</span>
+            <div class="lp-format-row" role="group" aria-label={landing.demo.formatLabel}>
+              {(['json', 'toml', 'xml', 'csv', 'ts'] as const).map((format) => (
+                <button
+                  type="button"
+                  class="lp-format-btn"
+                  data-demo-format={format}
+                  aria-pressed={format === 'json' ? 'true' : 'false'}
+                >
+                  <span class={`lp-format-dot lp-format-dot--${format}`} aria-hidden="true" />
+                  {common.formats[format]}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="lp-demo-screen">
+          <div class="lp-demo-bar">
+            <span class="lp-demo-bar-title">{landing.demo.outputLabel}</span>
+            <code data-demo-file>api_config.json</code>
+            <button type="button" class="lp-copy-btn" data-demo-copy>
+              {landing.demo.copy}
+            </button>
+          </div>
+          <pre class="lp-code" tabindex="0"><code data-demo-output>{initialDemoText}</code></pre>
+          <p class="lp-demo-note" data-demo-warnings hidden />
+        </div>
+
+        <div class="lp-demo-foot">
+          <a class="lp-link" href="/app?nuevo=1">
+            {landing.demo.openEditor} <span aria-hidden="true">→</span>
+          </a>
+          <span class="lp-demo-foot-note">{hero.ctaPrimaryNote}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Bento de funcionalidades ─────────────────── -->
+  <section class="lp-section lp-features" id="producto" aria-labelledby="lp-features-title">
+    <div class="lp-wrap">
+      <header class="lp-head">
+        <span class="lp-eyebrow">{landing.features.eyebrow}</span>
+        <h2 id="lp-features-title">
+          {landing.features.title} <em>{landing.features.accent}</em>
+        </h2>
+        <p>{landing.features.text}</p>
+      </header>
+
+      <div class="lp-bento">
+        <article class="lp-card lp-bento-editor">
+          <div class="lp-card-top">
+            <span class="lp-tag">{landing.features.cards.editor.tag}</span>
+            <span class="lp-card-glyph" aria-hidden="true">
+              {'{ }'}
+            </span>
+          </div>
+          <h3>{landing.features.cards.editor.title}</h3>
+          <p>{landing.features.cards.editor.text}</p>
+          <div class="lp-mock lp-mock--tree" aria-hidden="true">
+            <div class="lp-mock-tabs">
+              <span class="is-active">Árbol</span>
+              <span>Tabla</span>
+              <span>Código</span>
+            </div>
+            <div class="lp-tree-row">
+              <span class="lp-key">host</span>
+              <span class="lp-val lp-val--string">"api.dev"</span>
+            </div>
+            <div class="lp-tree-row">
+              <span class="lp-key">port</span>
+              <span class="lp-val lp-val--number">8443</span>
+            </div>
+            <div class="lp-tree-row">
+              <span class="lp-key">ssl</span>
+              <span class="lp-val lp-val--boolean">true</span>
+            </div>
+            <div class="lp-tree-row lp-tree-row--nested">
+              <span class="lp-key">endpoints</span>
+              <span class="lp-val lp-val--array">[2]</span>
+            </div>
+          </div>
+          <a class="lp-card-link" href="/app">
+            {landing.features.cards.editor.link} <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="lp-card lp-bento-formats">
+          <div class="lp-card-top">
+            <span class="lp-tag">{landing.features.cards.formats.tag}</span>
+            <span class="lp-card-glyph" aria-hidden="true">
+              {'</>'}
+            </span>
+          </div>
+          <h3>{landing.features.cards.formats.title}</h3>
+          <p>{landing.features.cards.formats.text}</p>
+          <div class="lp-format-badges" aria-hidden="true">
+            {(['json', 'toml', 'xml', 'csv', 'ts'] as const).map((format) => (
+              <span class={`lp-format-badge lp-format-badge--${format}`}>
+                {common.formats[format]}
+              </span>
+            ))}
+          </div>
+          <a class="lp-card-link" href="#demo">
+            {landing.features.cards.formats.link} <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="lp-card lp-bento-playground">
+          <div class="lp-card-top">
+            <span class="lp-tag">{landing.features.cards.playground.tag}</span>
+            <span class="lp-card-glyph" aria-hidden="true">
+              →
+            </span>
+          </div>
+          <h3>{landing.features.cards.playground.title}</h3>
+          <p>{landing.features.cards.playground.text}</p>
+          <div class="lp-mock lp-mock--request" aria-hidden="true">
+            <span class="lp-method lp-method--get">GET</span>
+            <code>/api/d/pedidos-api/pedidos</code>
+            <span class="lp-status-pill">200</span>
+          </div>
+          <a class="lp-card-link" href="/app/playground">
+            {landing.features.cards.playground.link} <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="lp-card lp-bento-apis">
+          <div class="lp-card-top">
+            <span class="lp-tag">{landing.features.cards.apis.tag}</span>
+            <span class="lp-card-glyph" aria-hidden="true">
+              {'⤳'}
+            </span>
+          </div>
+          <h3>{landing.features.cards.apis.title}</h3>
+          <p>{landing.features.cards.apis.text}</p>
+          <div class="lp-mini-endpoints" aria-hidden="true">
+            <span>
+              <b class="lp-method lp-method--get">GET</b> /pedidos
+            </span>
+            <span>
+              <b class="lp-method lp-method--post">POST</b> /pedidos
+            </span>
+            <span>
+              <b class="lp-method lp-method--put">PUT</b> /pedidos/:id
+            </span>
+            <span>
+              <b class="lp-method lp-method--delete">DELETE</b> /pedidos/:id
+            </span>
+          </div>
+          <a class="lp-card-link" href="/app/apis">
+            {landing.features.cards.apis.link} <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="lp-card lp-bento-github">
+          <div class="lp-card-top">
+            <span class="lp-tag">{landing.features.cards.github.tag}</span>
+            <span class="lp-card-glyph" aria-hidden="true">
+              ↗
+            </span>
+          </div>
+          <h3>{landing.features.cards.github.title}</h3>
+          <p>{landing.features.cards.github.text}</p>
+          <div class="lp-mock lp-mock--diff" aria-hidden="true">
+            <span class="lp-diff-del">- "port": 8080</span>
+            <span class="lp-diff-add">+ "port": 8443</span>
+          </div>
+          <a class="lp-card-link" href="#github">
+            {landing.features.cards.github.link} <span aria-hidden="true">→</span>
+          </a>
+        </article>
+
+        <article class="lp-card lp-bento-local">
+          <div class="lp-card-top">
+            <span class="lp-tag">{landing.features.cards.local.tag}</span>
+            <span class="lp-card-glyph" aria-hidden="true">
+              ✓
+            </span>
+          </div>
+          <h3>{landing.features.cards.local.title}</h3>
+          <p>{landing.features.cards.local.text}</p>
+          <a class="lp-card-link" href="/app?nuevo=1">
+            {landing.features.cards.local.link} <span aria-hidden="true">→</span>
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Cómo funciona ────────────────────────────── -->
+  <section class="lp-section lp-how" id="como-funciona" aria-labelledby="lp-how-title">
+    <div class="lp-wrap">
+      <header class="lp-head">
+        <span class="lp-eyebrow">{landing.how.eyebrow}</span>
+        <h2 id="lp-how-title">
+          {landing.how.title} <em>{landing.how.accent}</em>
+        </h2>
+      </header>
+      <ol class="lp-steps">
+        {landing.how.steps.map((step) => (
+          <li class="lp-step">
+            <span class="lp-step-number" aria-hidden="true">
+              {step.number}
+            </span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+            <a class="lp-link" href={step.href}>
+              {step.cta} <span aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ─── Plantillas ───────────────────────────────── -->
+  <section class="lp-section lp-templates" id="plantillas" aria-labelledby="lp-templates-title">
+    <div class="lp-wrap">
+      <header class="lp-head lp-head--row">
+        <div>
+          <span class="lp-eyebrow">{landing.templates.eyebrow}</span>
+          <h2 id="lp-templates-title">
+            {landing.templates.title} <em>{landing.templates.accent}</em>
+          </h2>
+          <p>{landing.templates.text}</p>
+        </div>
+        <a class="lp-btn lp-btn--ghost" href="/plantillas">
+          {landing.templates.all} <span aria-hidden="true">→</span>
+        </a>
+      </header>
+      <div class="lp-template-grid">
+        {templatePreviews.slice(0, 4).map((template) => (
+          <article class="lp-template-card">
+            <header class="lp-template-head">
+              <div>
+                <h3>{template.name}</h3>
+                <p>{template.description}</p>
+              </div>
+              <span class={`lp-format-badge lp-format-badge--${template.format}`}>
+                {common.formats[template.format]}
+              </span>
+            </header>
+            <pre class="lp-template-code"><code>{template.preview}</code></pre>
+            <a class="lp-link" href={`/app?plantilla=${template.id}`}>
+              {landing.templates.use} <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── APIs ─────────────────────────────────────── -->
+  <section class="lp-section lp-apis" id="apis" aria-labelledby="lp-apis-title">
+    <div class="lp-blob lp-blob--two" aria-hidden="true"></div>
+    <div class="lp-wrap lp-split">
+      <div class="lp-split-copy">
+        <span class="lp-eyebrow">{landing.apis.eyebrow}</span>
+        <h2 id="lp-apis-title">
+          {landing.apis.title} <em>{landing.apis.accent}</em>
+        </h2>
+        <p>{landing.apis.text}</p>
+        <div class="lp-url-pill">
+          <span>{landing.apis.urlLabel}</span>
+          <code>/api/d/pedidos-api/pedidos</code>
+        </div>
+        <p class="lp-small">{landing.apis.urlNote}</p>
+        <div class="lp-actions">
+          <a class="lp-btn lp-btn--primary" href="/app/apis">
+            {landing.apis.ctaEditor}
+          </a>
+          <a class="lp-btn lp-btn--dark" href="/app/playground">
+            {landing.apis.ctaPlayground}
+          </a>
+          <a class="lp-link" href="/docs/apis/">
+            {landing.apis.ctaLearn} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="lp-api-visual" aria-hidden="true">
+        <div class="lp-api-panel">
+          <h3>{landing.apis.endpointsTitle}</h3>
+          <ul>
+            <li>
+              <span class="lp-method lp-method--get">GET</span>
+              <code>/pedidos</code>
+            </li>
+            <li>
+              <span class="lp-method lp-method--get">GET</span>
+              <code>/pedidos/:id</code>
+            </li>
+            <li>
+              <span class="lp-method lp-method--post">POST</span>
+              <code>/pedidos</code>
+            </li>
+            <li>
+              <span class="lp-method lp-method--put">PUT</span>
+              <code>/pedidos/:id</code>
+            </li>
+            <li>
+              <span class="lp-method lp-method--delete">DELETE</span>
+              <code>/pedidos/:id</code>
+            </li>
+          </ul>
+        </div>
+        <div class="lp-api-panel lp-api-panel--flow">
+          <h3>{landing.apis.flowTitle}</h3>
+          <div class="lp-flow">
+            <span class="lp-flow-step">
+              <b>data.read</b>
+              {landing.apis.flowSteps.read}
+            </span>
+            <span class="lp-flow-step lp-flow-step--condition">
+              <b>condition</b>
+              {landing.apis.flowSteps.check}
+            </span>
+            <span class="lp-flow-branch">
+              <span class="lp-flow-step lp-flow-step--ok">✓ {landing.apis.flowSteps.ok}</span>
+              <span class="lp-flow-step lp-flow-step--err">✗ {landing.apis.flowSteps.no}</span>
+            </span>
+          </div>
+          <div class="lp-trace">
+            <span class="is-ok">
+              ✓ data.read <em>2 ms</em>
+            </span>
+            <span class="is-ok">
+              ✓ condition <em>1 ms</em>
+            </span>
+            <span class="is-ok">
+              ✓ response <em>0 ms</em>
+            </span>
+          </div>
+        </div>
+        <div class="lp-api-note">
+          <strong>{landing.apis.tryTitle}</strong>
+          <p>{landing.apis.tryText}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── GitHub ───────────────────────────────────── -->
+  <section class="lp-section lp-github" id="github" aria-labelledby="lp-github-title">
+    <div class="lp-wrap lp-split lp-split--reverse">
+      <div class="lp-split-copy">
+        <span class="lp-eyebrow">{landing.github.eyebrow}</span>
+        <h2 id="lp-github-title">
+          {landing.github.title} <em>{landing.github.accent}</em>
+        </h2>
+        <p>{landing.github.text}</p>
+        <div class="lp-link-pair" aria-hidden="true">
+          <span class="lp-link-pill">
+            {landing.github.fileLabel}
+            <code>config/api.json</code>
+          </span>
+          <span class="lp-link-arrow">↔</span>
+          <span class="lp-link-pill">
+            {landing.github.nodeLabel}
+            <code>api_config</code>
+          </span>
+        </div>
+        <p class="lp-small lp-note">{landing.github.note}</p>
+        <div class="lp-actions">
+          <a class="lp-btn lp-btn--dark" href="/auth/github?next=/app" data-auth-cta>
+            {landing.github.cta}
+          </a>
+          <a class="lp-link" href="/changelog#roadmap">
+            {landing.github.ctaRoadmap} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="lp-diff-card" aria-hidden="true">
+        <div class="lp-diff-head">
+          <span class="lp-diff-dot" />
+          <code>config/api.json</code>
+          <span class="lp-diff-branch">main</span>
+        </div>
+        <div class="lp-diff-body">
+          <span class="lp-diff-context"> "host": "api.dev",</span>
+          <span class="lp-diff-del">- "port": 8080,</span>
+          <span class="lp-diff-add">+ "port": 8443,</span>
+          <span class="lp-diff-context"> "ssl": true</span>
+        </div>
+        <div class="lp-commit-box">
+          <span>{landing.github.commitLabel}</span>
+          <code>{landing.github.commitText}</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Open source / self-hosting ───────────────── -->
+  <section class="lp-section lp-oss" id="open-source" aria-labelledby="lp-oss-title">
+    <div class="lp-wrap">
+      <header class="lp-head lp-head--center">
+        <span class="lp-eyebrow">{landing.openSource.eyebrow}</span>
+        <h2 id="lp-oss-title">
+          {landing.openSource.title} <em>{landing.openSource.accent}</em>
+        </h2>
+        <p>{landing.openSource.text}</p>
+      </header>
+      <div class="lp-oss-grid">
+        <article class="lp-card lp-oss-card">
+          <span class="lp-oss-icon" aria-hidden="true">
+            MIT
+          </span>
+          <h3>{landing.openSource.items.license.title}</h3>
+          <p>{landing.openSource.items.license.text}</p>
+        </article>
+        <article class="lp-card lp-oss-card">
+          <span class="lp-oss-icon" aria-hidden="true">
+            {'{}'}
+          </span>
+          <h3>{landing.openSource.items.data.title}</h3>
+          <p>{landing.openSource.items.data.text}</p>
+        </article>
+        <article class="lp-card lp-oss-card">
+          <span class="lp-oss-icon" aria-hidden="true">
+            ▲
+          </span>
+          <h3>{landing.openSource.items.deploy.title}</h3>
+          <p>{landing.openSource.items.deploy.text}</p>
+        </article>
+      </div>
+      <div class="lp-oss-actions">
+        <a
+          class="lp-btn lp-btn--dark"
+          href={site.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {landing.openSource.ctaGithub} <span aria-hidden="true">↗</span>
+        </a>
+        <a class="lp-btn lp-btn--ghost" href="/docs/">
+          {landing.openSource.ctaDocs}
+        </a>
+        <a class="lp-btn lp-btn--ghost" href="/docs/self-hosting/">
+          {landing.openSource.ctaDeploy}
+        </a>
+        <a class="lp-link" href="/open-source#licencia">
+          {landing.openSource.ctaLicense}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Invitado vs Conectado ────────────────────── -->
+  <section class="lp-section lp-modes" id="modos" aria-labelledby="lp-modes-title">
+    <div class="lp-wrap">
+      <header class="lp-head lp-head--center">
+        <span class="lp-eyebrow">{landing.modes.eyebrow}</span>
+        <h2 id="lp-modes-title">
+          {landing.modes.title} <em>{landing.modes.accent}</em>
+        </h2>
+      </header>
+      <div class="lp-mode-grid">
+        <article class="lp-mode-card">
+          <header>
+            <span class="lp-tag">{landing.modes.guest.badge}</span>
+            <h3>{landing.modes.guest.title}</h3>
+            <p>{landing.modes.guest.text}</p>
+          </header>
+          <ul class="lp-check-list">
+            {landing.modes.guest.features.map((feature) => (
+              <li>
+                <span class="lp-check" aria-hidden="true">
+                  ✓
+                </span>
+                {feature}
+              </li>
+            ))}
+          </ul>
+          <div class="lp-mode-foot">
+            <a class="lp-btn lp-btn--primary" href="/app?nuevo=1">
+              {landing.modes.guest.cta}
+            </a>
+            <span class="lp-small">{landing.modes.guest.note}</span>
+          </div>
+        </article>
+        <article class="lp-mode-card lp-mode-card--connected">
+          <header>
+            <span class="lp-tag lp-tag--brand">{landing.modes.connected.badge}</span>
+            <h3>{landing.modes.connected.title}</h3>
+            <p>{landing.modes.connected.text}</p>
+          </header>
+          <ul class="lp-check-list">
+            {landing.modes.connected.features.map((feature) => (
+              <li>
+                <span class="lp-check" aria-hidden="true">
+                  ✓
+                </span>
+                {feature}
+              </li>
+            ))}
+          </ul>
+          <div class="lp-mode-foot">
+            <a class="lp-btn lp-btn--dark" href="/auth/github?next=/app" data-auth-cta>
+              {landing.modes.connected.cta}
+            </a>
+            <span class="lp-small">{landing.modes.connected.note}</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── CTA final ────────────────────────────────── -->
+  <section class="lp-section lp-final" aria-labelledby="lp-final-title">
+    <div class="lp-blob lp-blob--three" aria-hidden="true"></div>
+    <div class="lp-wrap">
+      <div class="lp-final-card">
+        <span class="lp-eyebrow">{landing.final.eyebrow}</span>
+        <h2 id="lp-final-title">
+          {landing.final.title} <em>{landing.final.accent}</em>
+        </h2>
+        <p>{landing.final.text}</p>
+        <div class="lp-final-actions">
+          <a class="lp-btn lp-btn--primary" href="/app?nuevo=1">
+            {landing.final.ctaPrimary}
+          </a>
+          <a class="lp-btn lp-btn--ghost" href="/plantillas">
+            {landing.final.ctaSecondary}
+          </a>
+        </div>
+        <span class="lp-small">{landing.final.note}</span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script is:inline type="application/json" id="live-demo-data" set:html={liveSamplesJson}></script>
+
+<script>
+  interface DemoSample {
+    name: string
+    data: unknown
+    format: string
+    extension: string
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-live-demo]')
+  const dataEl = document.getElementById('live-demo-data')
+  if (root && dataEl) {
+    const samples = JSON.parse(dataEl.textContent ?? '{}') as Record<string, DemoSample>
+    const select = root.querySelector<HTMLSelectElement>('[data-demo-sample]')
+    const formatButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-demo-format]'))
+    const output = root.querySelector<HTMLElement>('[data-demo-output]')
+    const file = root.querySelector<HTMLElement>('[data-demo-file]')
+    const note = root.querySelector<HTMLElement>('[data-demo-warnings]')
+    const copyBtn = root.querySelector<HTMLButtonElement>('[data-demo-copy]')
+    let sampleId = select?.value ?? 'api_config'
+    let format = 'json'
+    let copyTimer: ReturnType<typeof setTimeout> | undefined
+
+    const render = async () => {
+      const sample = samples[sampleId]
+      if (!sample || !output || !note) return
+      const { serializeFormat } = await import('../../domain/formats')
+      const result = serializeFormat(
+        format as 'json' | 'toml' | 'xml' | 'csv' | 'ts',
+        sample.data as Parameters<typeof serializeFormat>[1]
+      )
+      if (result.ok) {
+        output.textContent = result.text
+        if (result.warnings.length > 0) {
+          note.hidden = false
+          note.textContent = `${root.dataset.warningsLabel ?? ''}: ${result.warnings
+            .map((warning) => warning.message)
+            .join(' · ')}`
+        } else {
+          note.hidden = true
+          note.textContent = ''
+        }
+      } else {
+        output.textContent = ''
+        note.hidden = false
+        note.textContent = `${root.dataset.errorLabel ?? ''}: ${result.error.message}`
+      }
+      if (file) file.textContent = `${sampleId}.${format}`
+    }
+
+    select?.addEventListener('change', () => {
+      sampleId = select.value
+      void render()
+    })
+
+    for (const button of formatButtons) {
+      button.addEventListener('click', () => {
+        format = button.dataset.demoFormat ?? 'json'
+        for (const candidate of formatButtons) {
+          candidate.setAttribute('aria-pressed', candidate === button ? 'true' : 'false')
+        }
+        void render()
+      })
+    }
+
+    copyBtn?.addEventListener('click', async () => {
+      if (!output) return
+      const original = root.dataset.copyLabel ?? copyBtn.textContent ?? ''
+      try {
+        await navigator.clipboard.writeText(output.textContent ?? '')
+        copyBtn.textContent = root.dataset.copied ?? original
+      } catch {
+        copyBtn.textContent = root.dataset.copyError ?? original
+      }
+      if (copyTimer) clearTimeout(copyTimer)
+      copyTimer = setTimeout(() => {
+        copyBtn.textContent = original
+      }, 1600)
+    })
+  }
+</script>

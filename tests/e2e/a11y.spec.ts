@@ -1,0 +1,48 @@
+import { test, expect } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+
+const pages = [
+  { path: '/', ready: '.lp-demo-card' },
+  { path: '/plantillas', ready: '.pub-templates-grid' },
+  { path: '/open-source', ready: '#licencia' },
+  { path: '/docs/', ready: '.sl-markdown-content' },
+  { path: '/app', ready: '.ws-page' },
+  { path: '/app/apis', ready: '.ws-page' },
+  { path: '/app/playground', ready: '.pg-builder' }
+]
+
+test('páginas clave sin violaciones críticas o serias de accesibilidad (axe WCAG AA)', async ({
+  page
+}) => {
+  test.setTimeout(120_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const failures: Array<{
+    page: string
+    id: string
+    impact: string | null | undefined
+    nodes: Array<{ target: string; summary: string }>
+  }> = []
+  for (const entry of pages) {
+    await page.goto(entry.path)
+    await page.locator(entry.ready).first().waitFor()
+    await page.waitForLoadState('networkidle')
+    await page.evaluate(() => document.fonts?.ready)
+    await page.waitForTimeout(120)
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze()
+    for (const violation of results.violations) {
+      if (violation.impact !== 'critical' && violation.impact !== 'serious') continue
+      failures.push({
+        page: entry.path,
+        id: violation.id,
+        impact: violation.impact,
+        nodes: violation.nodes.map((node) => ({
+          target: node.target.join(' '),
+          summary: node.failureSummary ?? node.html
+        }))
+      })
+    }
+  }
+  expect(failures).toEqual([])
+})
