@@ -1120,6 +1120,15 @@ export const es = {
         docs: 'Docs',
         github: 'GitHub'
       },
+      navDescriptions: {
+        product: 'Editor visual, 5 formatos, plantillas y todo lo que puedes construir.',
+        templates: 'Estructuras listas para empezar: APIs, usuarios, productos y más.',
+        apis: 'Diseña, prueba y publica APIs con flujos visuales sobre tus nodos.',
+        docs: 'Guías de uso, formatos, APIs y self-hosting paso a paso.',
+        github: 'Código fuente, issues y contribuciones del proyecto open source (MIT).'
+      },
+      explore: 'Explorar',
+      expandHint: 'Pasa el cursor para ver las secciones',
       login: 'Iniciar sesión',
       createNode: 'Crear nodo',
       openMenu: 'Abrir menú',

@@ -6,11 +6,37 @@ const { header, authNotice } = es.home
 const { site } = es
 
 const navLinks = [
-  { id: 'producto', label: header.nav.product, href: '/#producto' },
-  { id: 'plantillas', label: header.nav.templates, href: '/plantillas' },
-  { id: 'apis', label: header.nav.apis, href: '/#apis' },
-  { id: 'docs', label: header.nav.docs, href: '/docs' },
-  { id: 'github', label: header.nav.github, href: site.repoUrl, external: true }
+  {
+    id: 'producto',
+    label: header.nav.product,
+    href: '/#producto',
+    description: header.navDescriptions.product
+  },
+  {
+    id: 'plantillas',
+    label: header.nav.templates,
+    href: '/plantillas',
+    description: header.navDescriptions.templates
+  },
+  {
+    id: 'apis',
+    label: header.nav.apis,
+    href: '/#apis',
+    description: header.navDescriptions.apis
+  },
+  {
+    id: 'docs',
+    label: header.nav.docs,
+    href: '/docs',
+    description: header.navDescriptions.docs
+  },
+  {
+    id: 'github',
+    label: header.nav.github,
+    href: site.repoUrl,
+    description: header.navDescriptions.github,
+    external: true
+  }
 ]
 ---
 
@@ -28,6 +54,8 @@ const navLinks = [
     appHref="/app?nuevo=1"
     openMenuLabel={header.openMenu}
     closeMenuLabel={header.closeMenu}
+    exploreLabel={header.explore}
+    expandHint={header.expandHint}
   />
 </div>
 

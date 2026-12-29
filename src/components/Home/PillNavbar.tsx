@@ -5,6 +5,7 @@ export interface PillNavLink {
   id: string
   label: string
   href: string
+  description: string
   external?: boolean
 }
 
@@ -20,6 +21,8 @@ export interface PillNavbarProps {
   appHref: string
   openMenuLabel: string
   closeMenuLabel: string
+  exploreLabel: string
+  expandHint: string
 }
 
 interface Point {
@@ -93,6 +96,24 @@ function NodeCluster({ active, reduce }: { active: boolean; reduce: boolean }) {
   )
 }
 
+function ExpandNodes({ reduce }: { reduce: boolean }) {
+  return (
+    <svg className="pn-handle-nodes" viewBox="0 0 30 14" fill="none" aria-hidden="true">
+      <motion.path
+        d="M5 7 L15 4 L25 7"
+        stroke="rgba(200, 194, 255, 0.5)"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        animate={reduce ? undefined : { opacity: [0.55, 0.95, 0.55] }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+      />
+      <circle cx="5" cy="7" r="2.1" fill="#9C94FF" />
+      <circle cx="15" cy="4" r="2.4" fill="#F4F4FA" />
+      <circle cx="25" cy="7" r="2.1" fill="#9C94FF" />
+    </svg>
+  )
+}
+
 export default function PillNavbar({
   brandName,
   homeLabel,
@@ -104,14 +125,20 @@ export default function PillNavbar({
   loginHref,
   appHref,
   openMenuLabel,
-  closeMenuLabel
+  closeMenuLabel,
+  exploreLabel,
+  expandHint
 }: PillNavbarProps) {
   const reduce = Boolean(useReducedMotion())
   const shellRef = useRef<HTMLDivElement>(null)
   const pillRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const dotRefs = useRef<Record<string, HTMLSpanElement | null>>({})
+  const leaveTimer = useRef<number | null>(null)
 
+  const [hovered, setHovered] = useState(false)
+  const [focusedWithin, setFocusedWithin] = useState(false)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [focusedId, setFocusedId] = useState<string | null>(null)
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -121,7 +148,13 @@ export default function PillNavbar({
   const [points, setPoints] = useState<Record<string, Point>>({})
   const [size, setSize] = useState({ width: 0, height: 0 })
 
+  const expanded = hovered || focusedWithin || menuOpen
   const highlightId = hoveredId ?? focusedId ?? activeId
+  const detailLink = useMemo(() => {
+    const id = hoveredId ?? focusedId
+    return id ? links.find((link) => link.id === id) : undefined
+  }, [links, hoveredId, focusedId])
+  const showDetail = expanded && !menuOpen && Boolean(detailLink)
 
   // Ruta activa por pathname/hash
   useEffect(() => {
@@ -188,11 +221,37 @@ export default function PillNavbar({
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Cerrar menú móvil con Escape o al pulsar fuera
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButtonRef.current?.focus()
+    }
+    const onPointerDown = (event: PointerEvent) => {
+      if (!(event.target instanceof Node)) return
+      if (!shellRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [menuOpen])
+
+  useEffect(() => {
+    return () => {
+      if (leaveTimer.current) window.clearTimeout(leaveTimer.current)
+    }
+  }, [])
+
   // Medir nodos para dibujar la red de conexiones
   const measure = useCallback(() => {
-    const pill = pillRef.current
-    if (!pill) return
-    const rect = pill.getBoundingClientRect()
+    const nav = navRef.current
+    if (!nav) return
+    const rect = nav.getBoundingClientRect()
     const nextPoints: Record<string, Point> = {}
     for (const link of links) {
       const dot = dotRefs.current[link.id]
@@ -215,10 +274,12 @@ export default function PillNavbar({
     run()
     const raf = window.requestAnimationFrame(run)
     const pill = pillRef.current
+    const nav = navRef.current
     let observer: ResizeObserver | undefined
-    if (pill && typeof ResizeObserver !== 'undefined') {
+    if ((pill || nav) && typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(run)
-      observer.observe(pill)
+      if (pill) observer.observe(pill)
+      if (nav) observer.observe(nav)
     }
     window.addEventListener('resize', run)
     document.fonts?.ready.then(run).catch(() => undefined)
@@ -228,33 +289,24 @@ export default function PillNavbar({
       observer?.disconnect()
       window.removeEventListener('resize', run)
     }
-  }, [measure, compact, menuOpen])
+  }, [measure, compact, menuOpen, expanded])
 
-  // Cerrar menú móvil con Escape, click fuera o al pasar a escritorio
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false)
-        menuButtonRef.current?.focus()
-      }
+  const openHover = () => {
+    if (leaveTimer.current) {
+      window.clearTimeout(leaveTimer.current)
+      leaveTimer.current = null
     }
-    const onPointerDown = (event: PointerEvent) => {
-      if (!(event.target instanceof Node)) return
-      if (!shellRef.current?.contains(event.target)) setMenuOpen(false)
-    }
-    const onResize = () => {
-      if (window.innerWidth > 920) setMenuOpen(false)
-    }
-    document.addEventListener('keydown', onKeyDown)
-    document.addEventListener('pointerdown', onPointerDown)
-    window.addEventListener('resize', onResize)
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('pointerdown', onPointerDown)
-      window.removeEventListener('resize', onResize)
-    }
-  }, [menuOpen])
+    setHovered(true)
+  }
+
+  const closeHover = () => {
+    if (leaveTimer.current) window.clearTimeout(leaveTimer.current)
+    leaveTimer.current = window.setTimeout(() => {
+      leaveTimer.current = null
+      setHovered(false)
+      setHoveredId(null)
+    }, 160)
+  }
 
   const orderedPoints = useMemo(
     () =>
@@ -269,7 +321,8 @@ export default function PillNavbar({
 
   const wireSegments = useMemo<WireSegment[]>(() => {
     const segments: WireSegment[] = []
-    const controlY = Math.max(size.height - 5, size.height * 0.78)
+    const maxY = orderedPoints.reduce((max, point) => Math.max(max, point.y), 0)
+    const controlY = maxY + 9
     for (let index = 0; index < orderedPoints.length - 1; index += 1) {
       const from = orderedPoints[index]
       const to = orderedPoints[index + 1]
@@ -282,9 +335,10 @@ export default function PillNavbar({
       })
     }
     return segments
-  }, [orderedPoints, size.height])
+  }, [orderedPoints])
 
   const activePoint = highlightId ? points[highlightId] : undefined
+  const detailIndex = detailLink ? links.findIndex((link) => link.id === detailLink.id) : -1
 
   const spring = reduce
     ? { duration: 0 }
@@ -294,163 +348,229 @@ export default function PillNavbar({
     <div className="pn-shell" ref={shellRef}>
       <motion.div
         ref={pillRef}
-        className={`pn-island${compact ? ' is-compact' : ''}${menuOpen ? ' is-menu-open' : ''}`}
+        className={`pn-island${compact ? ' is-compact' : ''}${menuOpen ? ' is-menu-open' : ''}${
+          expanded ? ' is-expanded' : ''
+        }`}
         initial={reduce ? false : { y: -28, opacity: 0, scale: 0.96 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={
           reduce ? { duration: 0 } : { type: 'spring', stiffness: 260, damping: 24, mass: 0.8 }
         }
+        onPointerEnter={(event) => {
+          if (event.pointerType !== 'touch') openHover()
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType !== 'touch') closeHover()
+        }}
+        onFocusCapture={() => setFocusedWithin(true)}
+        onBlurCapture={(event) => {
+          const next = event.relatedTarget
+          if (!(next instanceof Node) || !event.currentTarget.contains(next)) {
+            setFocusedWithin(false)
+          }
+        }}
       >
-        <a
-          className="pn-brand"
-          href="/"
-          aria-label={homeLabel}
-          onMouseEnter={() => setHoveredId(null)}
-        >
-          <NodeCluster active={Boolean(highlightId)} reduce={reduce} />
-          <span className="pn-brand-name">{brandName}</span>
-        </a>
+        <div className="pn-row">
+          <a
+            className="pn-brand"
+            href="/"
+            aria-label={homeLabel}
+            onMouseEnter={() => setHoveredId(null)}
+          >
+            <NodeCluster active={Boolean(highlightId)} reduce={reduce} />
+            <span className="pn-brand-name">{brandName}</span>
+          </a>
 
-        <nav className="pn-nav" aria-label={navLabel} onMouseLeave={() => setHoveredId(null)}>
-          {wireSegments.length > 0 && size.width > 0 ? (
-            <svg className="pn-wires" width={size.width} height={size.height} aria-hidden="true">
-              {wireSegments.map((segment) => (
-                <path
-                  key={`${segment.from.id}-${segment.to.id}`}
-                  className="pn-wire"
-                  d={segment.d}
-                />
-              ))}
-              {wireSegments.map((segment) => {
-                if (segment.from.id !== highlightId && segment.to.id !== highlightId) {
-                  return null
-                }
-                return (
-                  <motion.path
-                    key={`active-${segment.from.id}-${segment.to.id}`}
-                    className="pn-wire pn-wire--active"
-                    d={segment.d}
-                    initial={reduce ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }}
-                    animate={{ pathLength: 1, opacity: 1 }}
-                    transition={{ duration: reduce ? 0 : 0.34, ease: EASE }}
-                  />
-                )
-              })}
-              {activePoint ? (
-                <motion.circle
-                  key={`halo-${highlightId}`}
-                  className="pn-halo"
-                  cx={activePoint.x}
-                  cy={activePoint.y}
-                  r={6}
-                  style={{
-                    transformBox: 'fill-box',
-                    transformOrigin: 'center'
-                  }}
-                  initial={{ scale: 1, opacity: 0.55 }}
-                  animate={
-                    reduce
-                      ? { scale: 1.25, opacity: 0.35 }
-                      : { scale: [1, 1.85, 1], opacity: [0.55, 0.08, 0.55] }
-                  }
-                  transition={
-                    reduce
-                      ? { duration: 0 }
-                      : { duration: 1.9, repeat: Infinity, ease: 'easeInOut' }
-                  }
-                />
-              ) : null}
-            </svg>
-          ) : null}
-
-          {links.map((link) => {
-            const highlighted = highlightId === link.id
-            return (
-              <a
-                key={link.id}
-                className={`pn-link${highlighted ? ' is-highlighted' : ''}`}
-                href={link.href}
-                data-active={highlighted ? 'true' : undefined}
-                aria-current={activeId === link.id ? 'page' : undefined}
-                target={link.external ? '_blank' : undefined}
-                rel={link.external ? 'noopener noreferrer' : undefined}
-                onMouseEnter={() => setHoveredId(link.id)}
-                onFocus={() => setFocusedId(link.id)}
-                onBlur={() => setFocusedId((current) => (current === link.id ? null : current))}
+          <div className="pn-expand">
+            <div className="pn-expand-inner">
+              <nav
+                ref={navRef}
+                className="pn-nav"
+                aria-label={navLabel}
+                onMouseLeave={() => setHoveredId(null)}
               >
-                {highlighted ? (
-                  <motion.span
-                    layoutId="pn-active-island"
-                    className="pn-active-island"
-                    transition={spring}
-                  />
+                {expanded && wireSegments.length > 0 && size.width > 0 ? (
+                  <svg
+                    className="pn-wires"
+                    width={size.width}
+                    height={size.height}
+                    aria-hidden="true"
+                  >
+                    {wireSegments.map((segment) => (
+                      <path
+                        key={`${segment.from.id}-${segment.to.id}`}
+                        className="pn-wire"
+                        d={segment.d}
+                      />
+                    ))}
+                    {wireSegments.map((segment) => {
+                      if (segment.from.id !== highlightId && segment.to.id !== highlightId) {
+                        return null
+                      }
+                      return (
+                        <motion.path
+                          key={`active-${segment.from.id}-${segment.to.id}`}
+                          className="pn-wire pn-wire--active"
+                          d={segment.d}
+                          initial={
+                            reduce ? { pathLength: 1, opacity: 1 } : { pathLength: 0, opacity: 0 }
+                          }
+                          animate={{ pathLength: 1, opacity: 1 }}
+                          transition={{ duration: reduce ? 0 : 0.34, ease: EASE }}
+                        />
+                      )
+                    })}
+                    {activePoint ? (
+                      <motion.circle
+                        key={`halo-${highlightId}`}
+                        className="pn-halo"
+                        cx={activePoint.x}
+                        cy={activePoint.y}
+                        r={6}
+                        style={{
+                          transformBox: 'fill-box',
+                          transformOrigin: 'center'
+                        }}
+                        initial={{ scale: 1, opacity: 0.55 }}
+                        animate={
+                          reduce
+                            ? { scale: 1.25, opacity: 0.35 }
+                            : { scale: [1, 1.85, 1], opacity: [0.55, 0.08, 0.55] }
+                        }
+                        transition={
+                          reduce
+                            ? { duration: 0 }
+                            : { duration: 1.9, repeat: Infinity, ease: 'easeInOut' }
+                        }
+                      />
+                    ) : null}
+                  </svg>
                 ) : null}
-                <span
-                  className="pn-dot"
-                  ref={(element) => {
-                    dotRefs.current[link.id] = element
-                  }}
-                  aria-hidden="true"
-                />
-                <span className="pn-link-label">{link.label}</span>
-                {link.external ? (
-                  <span className="pn-link-ext" aria-hidden="true">
-                    ↗
-                  </span>
-                ) : null}
-              </a>
-            )
-          })}
-        </nav>
 
-        <span className="pn-divider" aria-hidden="true" />
+                {links.map((link) => {
+                  const highlighted = highlightId === link.id
+                  return (
+                    <a
+                      key={link.id}
+                      className={`pn-link${highlighted ? ' is-highlighted' : ''}`}
+                      href={link.href}
+                      data-active={highlighted ? 'true' : undefined}
+                      aria-current={activeId === link.id ? 'page' : undefined}
+                      target={link.external ? '_blank' : undefined}
+                      rel={link.external ? 'noopener noreferrer' : undefined}
+                      onMouseEnter={() => setHoveredId(link.id)}
+                      onFocus={() => setFocusedId(link.id)}
+                      onBlur={() =>
+                        setFocusedId((current) => (current === link.id ? null : current))
+                      }
+                    >
+                      {highlighted ? (
+                        <motion.span
+                          layoutId="pn-active-island"
+                          className="pn-active-island"
+                          transition={spring}
+                        />
+                      ) : null}
+                      <span
+                        className="pn-dot"
+                        ref={(element) => {
+                          dotRefs.current[link.id] = element
+                        }}
+                        aria-hidden="true"
+                      />
+                      <span className="pn-link-label">{link.label}</span>
+                      {link.external ? (
+                        <span className="pn-link-ext" aria-hidden="true">
+                          ↗
+                        </span>
+                      ) : null}
+                    </a>
+                  )
+                })}
+              </nav>
 
-        <div className="pn-actions">
-          <motion.a
-            className="pn-login"
-            href={loginHref}
-            data-auth-cta
-            whileHover={reduce ? undefined : { y: -1 }}
-            whileTap={reduce ? undefined : { scale: 0.96 }}
+              <span className="pn-divider" aria-hidden="true" />
+
+              <div className="pn-actions">
+                <motion.a
+                  className="pn-login"
+                  href={loginHref}
+                  data-auth-cta
+                  whileHover={reduce ? undefined : { y: -1 }}
+                  whileTap={reduce ? undefined : { scale: 0.96 }}
+                >
+                  {loginLabel}
+                </motion.a>
+                <motion.a
+                  className="pn-cta"
+                  href={appHref}
+                  whileHover={reduce ? undefined : { y: -1, scale: 1.03 }}
+                  whileTap={reduce ? undefined : { scale: 0.97 }}
+                >
+                  <span className="pn-cta-dot" aria-hidden="true" />
+                  {createNodeLabel}
+                </motion.a>
+              </div>
+            </div>
+          </div>
+
+          <span className="pn-handle" title={expandHint} aria-hidden="true">
+            <ExpandNodes reduce={reduce} />
+            <span className="pn-handle-label">{exploreLabel}</span>
+          </span>
+
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="pn-menu-button"
+            aria-expanded={menuOpen}
+            aria-controls="site-mobile-menu"
+            aria-label={menuOpen ? closeMenuLabel : openMenuLabel}
+            onClick={() => setMenuOpen((open) => !open)}
           >
-            {loginLabel}
-          </motion.a>
-          <motion.a
-            className="pn-cta"
-            href={appHref}
-            whileHover={reduce ? undefined : { y: -1, scale: 1.03 }}
-            whileTap={reduce ? undefined : { scale: 0.97 }}
-          >
-            <span className="pn-cta-dot" aria-hidden="true" />
-            {createNodeLabel}
-          </motion.a>
+            <motion.span
+              className="pn-bar"
+              animate={reduce ? undefined : { y: menuOpen ? 5.5 : 0, rotate: menuOpen ? 45 : 0 }}
+              transition={spring}
+            />
+            <motion.span
+              className="pn-bar"
+              animate={
+                reduce ? undefined : { opacity: menuOpen ? 0 : 1, scaleX: menuOpen ? 0.4 : 1 }
+              }
+              transition={spring}
+            />
+            <motion.span
+              className="pn-bar"
+              animate={reduce ? undefined : { y: menuOpen ? -5.5 : 0, rotate: menuOpen ? -45 : 0 }}
+              transition={spring}
+            />
+          </button>
         </div>
 
-        <button
-          ref={menuButtonRef}
-          type="button"
-          className="pn-menu-button"
-          aria-expanded={menuOpen}
-          aria-controls="site-mobile-menu"
-          aria-label={menuOpen ? closeMenuLabel : openMenuLabel}
-          onClick={() => setMenuOpen((open) => !open)}
-        >
-          <motion.span
-            className="pn-bar"
-            animate={reduce ? undefined : { y: menuOpen ? 5.5 : 0, rotate: menuOpen ? 45 : 0 }}
-            transition={spring}
-          />
-          <motion.span
-            className="pn-bar"
-            animate={reduce ? undefined : { opacity: menuOpen ? 0 : 1, scaleX: menuOpen ? 0.4 : 1 }}
-            transition={spring}
-          />
-          <motion.span
-            className="pn-bar"
-            animate={reduce ? undefined : { y: menuOpen ? -5.5 : 0, rotate: menuOpen ? -45 : 0 }}
-            transition={spring}
-          />
-        </button>
+        <AnimatePresence initial={false} mode="wait">
+          {showDetail && detailLink ? (
+            <motion.div
+              key={detailLink.id}
+              className="pn-detail"
+              initial={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+              transition={{ duration: reduce ? 0 : 0.24, ease: EASE }}
+            >
+              <div className="pn-detail-inner">
+                <span className="pn-detail-index" aria-hidden="true">
+                  {String(detailIndex + 1).padStart(2, '0')}
+                </span>
+                <span className="pn-detail-dot" aria-hidden="true" />
+                <span className="pn-detail-copy">
+                  <strong className="pn-detail-title">{detailLink.label}</strong>
+                  <span className="pn-detail-desc">{detailLink.description}</span>
+                </span>
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </motion.div>
 
       <AnimatePresence>
@@ -482,7 +602,10 @@ export default function PillNavbar({
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <span className="pn-mobile-dot" aria-hidden="true" />
-                  <span className="pn-mobile-label">{link.label}</span>
+                  <span className="pn-mobile-copy">
+                    <span className="pn-mobile-label">{link.label}</span>
+                    <span className="pn-mobile-desc">{link.description}</span>
+                  </span>
                   {link.external ? (
                     <span className="pn-mobile-ext" aria-hidden="true">
                       ↗
