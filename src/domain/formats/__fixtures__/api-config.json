@@ -1,0 +1,10 @@
+{
+  "host": "api.dev",
+  "port": 8443,
+  "ssl": true,
+  "endpoints": ["/users", "/posts"],
+  "nested": {
+    "retries": 3,
+    "tags": ["v1", "beta"]
+  }
+}

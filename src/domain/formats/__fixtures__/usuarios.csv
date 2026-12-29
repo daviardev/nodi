@@ -1,0 +1,4 @@
+id,nombre,activo,nota
+1,Ana,true,
+2,Luis,false,"Con comas, y comillas ""especiales"""
+3,Marta,true,null

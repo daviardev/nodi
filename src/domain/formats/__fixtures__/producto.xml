@@ -1,0 +1,10 @@
+<producto id="42" moneda="EUR">
+  <nombre>Auriculares inalámbricos</nombre>
+  <precio>59.9</precio>
+  <disponible>true</disponible>
+  <etiquetas>
+    <etiqueta>audio</etiqueta>
+    <etiqueta>oferta</etiqueta>
+  </etiquetas>
+  <descripcion/>
+</producto>
