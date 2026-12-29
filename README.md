@@ -78,8 +78,8 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 | Auth + base de datos | Supabase (Postgres + Auth GitHub + RLS) con `@supabase/ssr` | Planificado (F4) |
 | Hosting | Vercel con `@astrojs/vercel` | Planificado (F4) |
 | Docs públicas | Astro Starlight en `/docs` | Planificado (F9) |
-| Tests | Vitest + Testing Library + Playwright | Planificado (F0/F3) |
-| Lint y formato | ESLint 9 + `eslint-plugin-astro` + `typescript-eslint`; Prettier + `prettier-plugin-astro` | Planificado (F0) |
+| Tests | Vitest + Testing Library + Playwright | Vitest en uso (F0); Testing Library y Playwright en F3 |
+| Lint y formato | ESLint 10 + `eslint-plugin-astro` + `typescript-eslint`; Prettier + `prettier-plugin-astro` | En uso (F0) |
 
 **Requisitos:** Node 22 LTS y pnpm 9+ (para desarrollo). Para el modo conectado/self-hosting: cuenta de [Supabase](https://supabase.com) y una OAuth App de GitHub.
 
@@ -101,13 +101,14 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm dev` | Servidor de desarrollo de Astro en `http://localhost:4321` | Sí |
 | `pnpm build` | Build de producción en `dist/` | Sí |
 | `pnpm preview` | Sirve el build de producción en local | Sí |
-| `pnpm check` | Comprobación de tipos (`astro check`) | Al cerrar F0 |
-| `pnpm lint` / `pnpm format` | ESLint / Prettier | Al cerrar F0 |
-| `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Al cerrar F0 |
+| `pnpm check` | Comprobación de tipos (`astro check`) | Sí |
+| `pnpm lint` / `pnpm format` | ESLint / Prettier (formatea el código) | Sí |
+| `pnpm format:check` | Comprueba el formato sin modificar archivos | Sí |
+| `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Sí |
 | `pnpm test:e2e` | Tests end-to-end con Playwright | F3 |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
-> El repo está en F0: el tooling de calidad, tests y Supabase se añaden en sus fases correspondientes. Esta tabla se actualiza cuando cada script entra en `package.json`.
+> El repo está en F0: el tooling de calidad y los tests unitarios ya están configurados; Playwright y Supabase se añaden en sus fases correspondientes. Esta tabla se actualiza cuando cada script entra en `package.json`.
 
 ## Variables de entorno
 
@@ -196,7 +197,7 @@ Hasta entonces, la fuente de verdad técnica y operativa del proyecto es [`AGENT
 1. Abre un [issue](https://github.com/daviardev/nodi/issues) para reportar un bug o proponer una mejora (si es un cambio grande, acuérdalo antes en el issue).
 2. Haz un fork y crea una rama corta: `feat/...`, `fix/...`, `docs/...`.
 3. Lee [`AGENTS.md`](./AGENTS.md) antes de tocar código: ahí están el alcance, los patrones y las reglas de seguridad.
-4. Ejecuta las comprobaciones disponibles (`pnpm build` y, cuando existan, `pnpm check`, `pnpm lint`, `pnpm test`) y añade tests si tocas dominio o UI.
+4. Ejecuta las comprobaciones (`pnpm check`, `pnpm lint`, `pnpm test`, `pnpm build`) y añade tests si tocas dominio o UI.
 5. Abre un Pull Request pequeño con Conventional Commits (`feat(editor): ...`, `fix(api): ...`, `docs: ...`) y explica qué problema resuelve.
 
 Guías formales de contribución (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`) y plantillas de issues/PR se incorporan en F0. Mientras tanto, aplican el sentido común y el respeto: queremos un espacio abierto y acogedor para todos.

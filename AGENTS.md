@@ -70,17 +70,17 @@ Eres el **ingeniero senior de producto** de Nodi y mentor técnico del usuario. 
 
 ## 3. Estado actual del repo (snapshot 2026-12-28)
 
-**Rama:** `main` · **Repo:** `daviardev/nodi` · **Package manager:** pnpm (el lockfile existe pero está ignorado; ver F0).
+**Rama:** `main` · **Repo:** `daviardev/nodi` · **Package manager:** pnpm (lockfile v9 versionado).
 
 | Área | Estado |
 |---|---|
-| Stack | Astro `^5.1.8` + `@astrojs/tailwind ^5.1.5` + Tailwind `^3.4.17`, TypeScript strict, alias `@/*`, `standard` como lint (sin script). |
+| Stack | Astro `^5.1.8` + `@astrojs/tailwind ^5.1.5` + Tailwind `^3.4.17`, TypeScript 5.9 strict, alias `@/*`, ESLint 10 (flat config) + Prettier 3 + Vitest 5 configurados con scripts (`check`, `lint`, `format`, `test`). |
 | Páginas | Solo `src/pages/index.astro` (landing) con `src/layouts/Layout.astro` y `src/components/Home/Welcome.astro`. |
 | Landing | Hero visual de 3 columnas con blobs pastel, canvas de red de nodos, tarjetas glass (`api_config`, `endpoints`, `Salida JSON`), badges JSON/XML/TOML/CSV, headline serif con acento morado y dos CTAs. |
 | Funcionalidad | **Ninguna.** Los botones “Crear nuevo nodo” y “Continúa con GitHub” no navegan ni hacen nada; el hint `⌘N` / `⌘E` no existe. |
 | Datos / API | No existe capa de datos, editor, persistencia, auth ni rutas API. |
-| Deuda conocida | `Layout.astro` tiene `lang="en"` y carga Gilroy (`.woff` declarado como `woff2`); `Welcome.astro` usa Instrument Serif y DM Sans sin cargarlas. `pnpm-lock.yaml` está en `.gitignore`. `package.json` se llama `"client"`. |
-| Open source | Repo aún sin `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, CI ni docs; README incompleto. Todo entra en F0/F9. |
+| Deuda conocida | `Layout.astro` tiene `lang="en"` y carga Gilroy (`.woff` declarado como `woff2`); `Welcome.astro` usa Instrument Serif y DM Sans sin cargarlas. |
+| Open source | `README.md` completo; faltan `LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `ROADMAP.md`, plantillas de issues/PR, CI y docs públicas. Todo entra en F0/F9. |
 | Fase en curso | **F0** (ver §16). |
 
 ---
@@ -182,7 +182,7 @@ Ejecución de código arbitrario en v1 · GraphQL/WebSockets/SSE en el Playgroun
 | Backend / hosting | **Vercel** (`@astrojs/vercel`, `output: 'server'`, landing `prerender = true`) | Mismo hosting que otros proyectos del usuario; cron en v1.1. |
 | Auth + DB | **Supabase** (Postgres + Auth GitHub + RLS) con `@supabase/ssr` + `@supabase/supabase-js` | Pedido por el usuario; RLS y migraciones SQL. |
 | Tests | **Vitest** + Testing Library + **Playwright** (E2E) | Rápido y estándar. |
-| Lint/format | **ESLint 9** + `eslint-plugin-astro` + `typescript-eslint`; **Prettier** + `prettier-plugin-astro` | Reemplaza `standard` en F0. |
+| Lint/format | **ESLint 10** (flat config) + `eslint-plugin-astro` + `typescript-eslint`; **Prettier** + `prettier-plugin-astro` | Reemplazó `standard` en F0. |
 
 **Librerías no aprobadas sin justificar:** kits de UI pesados (MUI, AntD, Chakra), axios (usar `fetch`), librerías de fechas (usar `Intl`/`Date`), lodash (usar JS nativo), segundo gestor de estado. `@xyflow/react` queda aprobado solo para el canvas de v1.1.
 
@@ -192,9 +192,9 @@ Ejecución de código arbitrario en v1 · GraphQL/WebSockets/SSE en el Playgroun
 |---|---|---|
 | `pnpm dev` | Servidor de desarrollo Astro | Ya |
 | `pnpm build` / `pnpm preview` | Build y preview | Ya |
-| `pnpm check` | `astro check` (tipos en `.astro` + TS) | F0 |
-| `pnpm lint` / `pnpm format` | ESLint / Prettier | F0 |
-| `pnpm test` / `pnpm test:watch` | Vitest | F0 |
+| `pnpm check` | `astro check` (tipos en `.astro` + TS) | Ya |
+| `pnpm lint` / `pnpm format` | ESLint / Prettier (`format:check` valida sin escribir) | Ya |
+| `pnpm test` / `pnpm test:watch` | Vitest | Ya |
 | `pnpm test:e2e` | Playwright | F3 |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
@@ -707,7 +707,7 @@ Todas heredan el tono del home (fondo blanco/`#FAFAFA`, blobs pastel muy suaves 
 
 - [x] Redactar `AGENTS.md` v1.1: alcance, arquitectura, open source, Anexo B visual, roadmap y decisiones.
 - [x] Quitar `pnpm-lock.yaml` de `.gitignore` y versionarlo; ignorar `.env.local`, `.env.*.local` y mantener `.env.example` versionado. Renombrar el paquete a `nodi`.
-- [ ] Instalar y configurar: `typescript`, `@astrojs/check`, `vitest`, ESLint 9 + `eslint-plugin-astro` + `typescript-eslint`, Prettier + `prettier-plugin-astro`. Eliminar `standard`. Scripts `check`, `lint`, `format`, `test`, `test:watch`.
+- [x] Instalar y configurar: `typescript`, `@astrojs/check`, `vitest`, ESLint 10 + `eslint-plugin-astro` + `typescript-eslint`, Prettier + `prettier-plugin-astro`. Eliminar `standard`. Scripts `check`, `lint`, `format`, `test`, `test:watch`.
 - [ ] Base open source: `LICENSE` (MIT, D-16; confirmar titular con el usuario), `README.md` (propuesta, badges, demo, quickstart, deploy, enlaces + sección de desarrollo con requisitos/comandos/variables), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md`, `ROADMAP.md`, `.github/ISSUE_TEMPLATE/` (bug, feature), `.github/PULL_REQUEST_TEMPLATE.md` y `.github/workflows/ci.yml` (`check`, `lint`, `test`, `build`).
 - [ ] `Layout.astro`: `lang="es"`, fuentes reales (Gilroy con `format("woff")` o woff2 convertido, Instrument Serif itálica cargada, retirar DM Sans) y crear `src/styles/tokens.css` + `src/styles/global.css` con tokens de §12.2 y valores del Anexo B.
 - [ ] Extraer los estilos del hero a tokens/global **sin cambiar el render**: capturas antes/después en 375/768/1024/1440 (Anexo B).
@@ -930,6 +930,7 @@ Registrar una entrada por tarea/fase cerrada. Formato: `fecha · fase · qué se
 | 2026-12-28 | F0 (parcial) | `AGENTS.md` v1.1: giro open source (MIT, comunidad, CI, self-hosting sin variables, páginas públicas y docs Starlight), decisiones D-16…D-20 y **Anexo B** con referencias visuales canónicas extraídas de `Welcome.astro`/`Layout.astro` para preservar el tono actual. | Revisado contra el código real del hero y `Layout.astro`; sin cambios de código todavía. Siguiente: F0 (tooling, fuentes, landing con header/footer open source y CTAs). |
 | 2026-12-28 | F0 (parcial) | `README.md` open source en español: propuesta de valor, modos invitado/conectado, tabla de funcionalidades por fase, stack actual y objetivo, quickstart, scripts, variables de entorno, self-hosting, arquitectura, roadmap, docs, contribución, seguridad y licencia. | Enlaces relativos verificados contra archivos existentes (`AGENTS.md`) y estado real del repo; sin cambios de código. Pendiente en F0: `LICENSE`, archivos de comunidad, CI, tooling, fuentes y landing. |
 | 2026-12-28 | F0 | Higiene del repo: `pnpm-lock.yaml` versionado, `.env.local`/`.env.*.local` ignorados (`.env.example` versionable) y paquete renombrado a `nodi`. | `git check-ignore` OK; `pnpm install --frozen-lockfile` y `pnpm build` verdes. Siguiente: tooling (TypeScript, Vitest, ESLint, Prettier) y scripts. |
+| 2026-12-28 | F0 | Tooling: TypeScript 5.9 + `@astrojs/check`, Vitest 5, ESLint 10 flat config (`@eslint/js`, `typescript-eslint`, `eslint-plugin-astro`), Prettier 3 + `prettier-plugin-astro`, `@types/node`; retirado `standard`; scripts `check`, `lint`, `format`, `format:check`, `test`, `test:watch`; configs `eslint.config.mjs`, `prettier.config.mjs`, `.prettierignore`, `vitest.config.ts`; formateados los `.astro` existentes sin cambios de lógica; test trivial `tests/smoke.test.ts`. | `pnpm check`, `pnpm lint`, `pnpm format:check`, `pnpm test` y `pnpm build` verdes. Siguiente: fuentes reales, tokens CSS y landing open source de F0. |
 
 <!-- ejemplo de nueva entrada:
 | 2026-12-29 | F0 | Tooling: scripts check/lint/test + ESLint/Prettier; lockfile versionado. | `pnpm check && pnpm lint && pnpm test && pnpm build` OK. |
