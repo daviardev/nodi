@@ -7,11 +7,20 @@ export const STEP_TYPES = [
   'data.update',
   'data.delete',
   'data.count',
+  'data.aggregate',
   'transform.set',
   'transform.filter',
   'transform.sort',
   'transform.find',
   'transform.map',
+  'transform.pick',
+  'transform.omit',
+  'transform.merge',
+  'transform.jsonParse',
+  'text.case',
+  'text.replace',
+  'text.split',
+  'text.join',
   'loop',
   'condition',
   'response'
@@ -115,6 +124,52 @@ export interface TransformFindConfig {
 export interface TransformMapConfig {
   array: unknown
   map: Record<string, unknown>
+}
+
+export type AggregateOp = 'sum' | 'avg' | 'min' | 'max' | 'count'
+
+export interface DataAggregateConfig {
+  nodeId: string
+  path?: Path
+  field?: string
+  op: AggregateOp
+}
+
+export interface TransformPickConfig {
+  source: unknown
+  keys: string[]
+}
+
+export interface TransformMergeConfig {
+  items: unknown
+}
+
+export interface TransformJsonParseConfig {
+  value: unknown
+}
+
+export type TextCaseMode = 'upper' | 'lower' | 'trim'
+
+export interface TextCaseConfig {
+  value: unknown
+  mode: TextCaseMode
+}
+
+export interface TextReplaceConfig {
+  value: unknown
+  search: string
+  replacement: string
+  all?: boolean
+}
+
+export interface TextSplitConfig {
+  value: unknown
+  separator: string
+}
+
+export interface TextJoinConfig {
+  array: unknown
+  separator: string
 }
 
 export interface TransformFilterConfig {

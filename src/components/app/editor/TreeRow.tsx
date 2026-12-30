@@ -57,6 +57,7 @@ function childEntries(value: DataObject | DataValue[]): ChildEntry[] {
 
 const copy = es.app.editor.tree
 const actions = es.app.editor.actions
+const TREE_CHILD_PAGE = 100
 
 export function TreeRow({
   path,
@@ -76,6 +77,7 @@ export function TreeRow({
     disabled: isRoot || path.length === 0
   })
 
+  const [visibleCount, setVisibleCount] = useState(TREE_CHILD_PAGE)
   const isObject = isDataObject(value)
   const isArray = Array.isArray(value)
   const isContainer = isObject || isArray
@@ -89,7 +91,9 @@ export function TreeRow({
   const entries = searchActive
     ? allEntries.filter((entry) => ctx.searchVisible?.has(pathKey(entry.path)))
     : allEntries
+  const shownEntries = entries.slice(0, visibleCount)
   const hasChildren = entries.length > 0
+  const hiddenCount = entries.length - shownEntries.length
   const collapsed = searchActive ? false : ctx.collapsed.has(rowId)
   const isMatch = ctx.searchMatched.has(rowId)
   const isCurrent = ctx.searchCurrent === rowId
@@ -346,10 +350,10 @@ export function TreeRow({
         <div className="tree-children" role="group">
           {hasChildren ? (
             <SortableContext
-              items={entries.map((entry) => pathKey(entry.path))}
+              items={shownEntries.map((entry) => pathKey(entry.path))}
               strategy={verticalListSortingStrategy}
             >
-              {entries.map((entry) => (
+              {shownEntries.map((entry) => (
                 <TreeRow
                   key={pathKey(entry.path)}
                   path={entry.path}
@@ -363,6 +367,15 @@ export function TreeRow({
             </SortableContext>
           ) : !searchActive ? (
             <p className="tree-empty">{isArray ? copy.emptyArray : copy.emptyObject}</p>
+          ) : null}
+          {hiddenCount > 0 ? (
+            <button
+              type="button"
+              className="tree-add-inline tree-show-more"
+              onClick={() => setVisibleCount((count) => count + TREE_CHILD_PAGE)}
+            >
+              {copy.showMore} ({hiddenCount})
+            </button>
           ) : null}
           {!searchActive ? (
             <button

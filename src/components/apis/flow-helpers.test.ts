@@ -43,6 +43,13 @@ describe('plantillas de flujo', () => {
     expect(thenSteps[0]?.id).not.toBe(condition?.id)
   })
 
+  it('la plantilla de agregación crea lectura, agregado y transformación', () => {
+    const steps = createTemplateSteps('aggregateSet', [])
+    expect(steps.map((step) => step.type)).toEqual(['data.read', 'data.aggregate', 'transform.set'])
+    expect(steps[1]?.config).toMatchObject({ op: 'sum', field: 'total' })
+    expect(steps[2]?.config).toMatchObject({ map: { total: '{{steps.agregar.output}}' } })
+  })
+
   it('nextStepId evita colisiones con ids existentes', () => {
     const used: FlowStep[] = [
       { id: 'leer', name: 'Leer', type: 'data.read', config: { nodeId: 'x' } },

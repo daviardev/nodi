@@ -17,6 +17,7 @@ interface TableViewProps {
 
 const copy = es.app.editor.table
 const searchCopy = es.app.editor.search
+const TABLE_ROW_PAGE = 100
 
 function rowTemplate(columns: string[]): DataObject {
   if (columns.length === 0) return { [es.app.editor.tree.newKeyBase]: '' }
@@ -31,6 +32,12 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
   const { toast } = useToast()
   const [searchQuery, setSearchQuery] = useState('')
   const [replacement, setReplacement] = useState('')
+  const [visibleCount, setVisibleCount] = useState(TABLE_ROW_PAGE)
+  const nodeId = node?.id
+
+  useEffect(() => {
+    setVisibleCount(TABLE_ROW_PAGE)
+  }, [nodeId, searchQuery])
 
   if (!node) return null
 
@@ -85,6 +92,9 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
   const visibleRows = searchActive
     ? rows.map((row, index) => ({ row, index })).filter(({ index }) => matchedRows.has(index))
     : rows.map((row, index) => ({ row, index }))
+
+  const shownRows = visibleRows.slice(0, visibleCount)
+  const hiddenRows = visibleRows.length - shownRows.length
 
   const handleReplaceAll = () => {
     const result = replaceTreeStrings(node.data, searchQuery, replacement)
@@ -169,7 +179,7 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
             </tr>
           </thead>
           <tbody>
-            {visibleRows.map(({ row, index: rowIndex }) => (
+            {shownRows.map(({ row, index: rowIndex }) => (
               <tr key={rowIndex}>
                 <td className="ct-table-index">{rowIndex + 1}</td>
                 {columns.map((column) => (
@@ -208,6 +218,16 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
         >
           {es.app.editor.actions.addRow}
         </Button>
+        {hiddenRows > 0 ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="ct-table-more"
+            onClick={() => setVisibleCount((count) => count + TABLE_ROW_PAGE)}
+          >
+            {copy.showMore} ({hiddenRows})
+          </Button>
+        ) : null}
         <span className="ws-muted">
           {rows.length} {copy.rows}
         </span>

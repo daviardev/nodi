@@ -135,7 +135,7 @@ test('playground: carpetas, importar/exportar colección Postman y mock guardado
       ]
     })
   )
-  await page.getByLabel('Importar colección Postman (JSON)').setInputFiles(collectionPath)
+  await page.getByLabel('Importar colección Postman u OpenAPI (JSON)').setInputFiles(collectionPath)
   await expect(page.getByText('Peticiones importadas: 1')).toBeVisible()
   await expect(page.locator('.pg-folder-title').filter({ hasText: 'Carpeta remota' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'GET Listar usuarios' })).toBeVisible()

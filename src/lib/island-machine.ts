@@ -7,6 +7,8 @@ export interface IslandNotice {
   durationMs: number
   /** Motivo o contexto extra que se despliega al expandir la isla. */
   detail?: string
+  /** Etiqueta de acción rápida (p. ej. Deshacer). */
+  actionLabel?: string
 }
 
 export type IslandPhase = 'idle' | 'visible' | 'leaving'

@@ -29,6 +29,8 @@ export interface ToastOptions {
   durationMs?: number
   /** Explicación adicional que se muestra al expandir la isla. */
   detail?: string
+  /** Acción rápida opcional (p. ej. Deshacer un borrado). */
+  action?: { label: string; onClick: () => void }
 }
 
 interface ToastContextValue {
@@ -61,6 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const paused = hovered || focused
   const remainingRef = useRef(ISLAND_DEFAULT_DURATION_MS)
   const noticeIdRef = useRef<string | null>(null)
+  const actionsRef = useRef(new Map<string, () => void>())
 
   const dismiss = useCallback((id?: string) => {
     dispatch({ type: 'dismiss', id })
@@ -68,13 +71,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   const toast = useCallback((message: string, options: ToastOptions = {}) => {
     counter.current += 1
+    const id = `island-${counter.current}`
     const item: IslandNotice = {
-      id: `island-${counter.current}`,
+      id,
       message,
       tone: options.tone ?? 'info',
       durationMs: Math.max(600, options.durationMs ?? ISLAND_DEFAULT_DURATION_MS),
-      ...(options.detail ? { detail: options.detail } : {})
+      ...(options.detail ? { detail: options.detail } : {}),
+      ...(options.action ? { actionLabel: options.action.label } : {})
     }
+    if (options.action) actionsRef.current.set(id, options.action.onClick)
     dispatch({ type: 'show', notice: item })
   }, [])
 
@@ -153,6 +159,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <ToneIcon size={15} />
               </span>
               <span className="ui-island__message ui-toast__message">{notice.message}</span>
+              {notice.actionLabel ? (
+                <button
+                  type="button"
+                  className="ui-island__action"
+                  onClick={() => {
+                    const action = actionsRef.current.get(notice.id)
+                    dismiss(notice.id)
+                    action?.()
+                  }}
+                >
+                  {notice.actionLabel}
+                </button>
+              ) : null}
               <button
                 type="button"
                 className="ui-island__close ui-toast__close"

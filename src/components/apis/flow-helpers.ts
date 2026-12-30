@@ -7,7 +7,7 @@ import { es } from '@/i18n/es'
 const copy = es.app.apis.flow
 
 export function getStepGroups(): Array<{
-  id: 'data' | 'transform' | 'logic' | 'http' | 'response'
+  id: 'data' | 'transform' | 'text' | 'logic' | 'http' | 'response'
   label: string
   types: StepType[]
 }> {
@@ -15,7 +15,14 @@ export function getStepGroups(): Array<{
     {
       id: 'data',
       label: copy.groups.data,
-      types: ['data.read', 'data.create', 'data.update', 'data.delete', 'data.count']
+      types: [
+        'data.read',
+        'data.create',
+        'data.update',
+        'data.delete',
+        'data.count',
+        'data.aggregate'
+      ]
     },
     {
       id: 'transform',
@@ -25,8 +32,17 @@ export function getStepGroups(): Array<{
         'transform.filter',
         'transform.sort',
         'transform.find',
-        'transform.map'
+        'transform.map',
+        'transform.pick',
+        'transform.omit',
+        'transform.merge',
+        'transform.jsonParse'
       ]
+    },
+    {
+      id: 'text',
+      label: copy.groups.text,
+      types: ['text.case', 'text.replace', 'text.split', 'text.join']
     },
     { id: 'logic', label: copy.groups.logic, types: ['loop', 'condition'] },
     { id: 'http', label: copy.groups.http, types: ['http.request'] },
@@ -40,11 +56,20 @@ const ID_BASE: Record<StepType, string> = {
   'data.update': 'actualizar',
   'data.delete': 'borrar',
   'data.count': 'contar',
+  'data.aggregate': 'agregar',
   'transform.set': 'armar',
   'transform.filter': 'filtrar',
   'transform.sort': 'ordenar',
   'transform.find': 'buscar',
   'transform.map': 'mapear',
+  'transform.pick': 'elegir',
+  'transform.omit': 'omitir',
+  'transform.merge': 'fusionar',
+  'transform.jsonParse': 'json',
+  'text.case': 'texto',
+  'text.replace': 'reemplazar',
+  'text.split': 'dividir',
+  'text.join': 'unir',
   loop: 'bucle',
   condition: 'condicion',
   'http.request': 'http',
@@ -88,6 +113,8 @@ export function createDefaultStep(type: StepType, allSteps: FlowStep[] = []): Fl
       }
     case 'data.count':
       return { id, type, name, config: { nodeId: '' } }
+    case 'data.aggregate':
+      return { id, type, name, config: { nodeId: '', op: 'sum' } }
     case 'transform.set':
       return { id, type, name, config: { map: {} } }
     case 'transform.filter':
@@ -97,6 +124,21 @@ export function createDefaultStep(type: StepType, allSteps: FlowStep[] = []): Fl
       return { id, type, name, config: { array: '', map: {} } }
     case 'transform.sort':
       return { id, type, name, config: { array: '', field: '', dir: 'asc' } }
+    case 'transform.pick':
+    case 'transform.omit':
+      return { id, type, name, config: { source: '', keys: [] } }
+    case 'transform.merge':
+      return { id, type, name, config: { items: '' } }
+    case 'transform.jsonParse':
+      return { id, type, name, config: { value: '' } }
+    case 'text.case':
+      return { id, type, name, config: { value: '', mode: 'upper' } }
+    case 'text.replace':
+      return { id, type, name, config: { value: '', search: '', replacement: '' } }
+    case 'text.split':
+      return { id, type, name, config: { value: '', separator: ',' } }
+    case 'text.join':
+      return { id, type, name, config: { array: '', separator: ', ' } }
     case 'loop':
       return {
         id,
@@ -191,6 +233,13 @@ export function describeStep(step: FlowStep, nodes: Array<{ id: string; name: st
       const filter = config.filter as { field?: string; op?: string } | undefined
       return filter?.field ? `${target} · ${filter.field} ${filter.op ?? ''}` : target
     }
+    case 'data.aggregate': {
+      const node = nodes.find((item) => item.id === config.nodeId)
+      const target =
+        typeof config.nodeId === 'string' && config.nodeId ? (node?.name ?? config.nodeId) : '—'
+      const field = stringOrEmpty(config.field)
+      return `${stringOrEmpty(config.op) || 'sum'}${field ? ` · ${field}` : ''} · ${target}`
+    }
     case 'data.count':
     case 'data.create':
     case 'data.update':
@@ -215,6 +264,23 @@ export function describeStep(step: FlowStep, nodes: Array<{ id: string; name: st
     }
     case 'transform.sort':
       return `${stringOrEmpty(config.field) || '—'} · ${stringOrEmpty(config.dir) || 'asc'}`
+    case 'transform.pick':
+    case 'transform.omit': {
+      const keys = Array.isArray(config.keys) ? config.keys.join(', ') : ''
+      return keys || '—'
+    }
+    case 'transform.merge':
+      return stringOrEmpty(config.items) || '—'
+    case 'transform.jsonParse':
+      return stringOrEmpty(config.value) || '—'
+    case 'text.case':
+      return `${stringOrEmpty(config.mode) || 'upper'} · ${stringOrEmpty(config.value) || '—'}`
+    case 'text.replace':
+      return `${stringOrEmpty(config.search) || '—'} → ${stringOrEmpty(config.replacement)}`
+    case 'text.split':
+      return `${stringOrEmpty(config.value) || '—'} · «${stringOrEmpty(config.separator)}»`
+    case 'text.join':
+      return `${stringOrEmpty(config.array) || '—'} · «${stringOrEmpty(config.separator)}»`
     case 'loop': {
       const count = Array.isArray(config.steps) ? config.steps.length : 0
       return `${stringOrEmpty(config.items) || '—'} · ${count} pasos`
@@ -230,7 +296,8 @@ export function describeStep(step: FlowStep, nodes: Array<{ id: string; name: st
   }
 }
 
-export type FlowTemplateId = 'readFilter' | 'proxySet' | 'loopSet' | 'conditionBranches'
+export type FlowTemplateId =
+  'readFilter' | 'proxySet' | 'loopSet' | 'conditionBranches' | 'aggregateSet'
 
 export const FLOW_TEMPLATES: Array<{ id: FlowTemplateId; label: string; description: string }> = [
   {
@@ -252,6 +319,11 @@ export const FLOW_TEMPLATES: Array<{ id: FlowTemplateId; label: string; descript
     id: 'conditionBranches',
     label: copy.templates.conditionBranches.label,
     description: copy.templates.conditionBranches.description
+  },
+  {
+    id: 'aggregateSet',
+    label: copy.templates.aggregateSet.label,
+    description: copy.templates.aggregateSet.description
   }
 ]
 
@@ -286,6 +358,14 @@ export function createTemplateSteps(templateId: FlowTemplateId, allSteps: FlowSt
       items: '{{steps.leer.output}}',
       steps: [inner]
     }
+    return created
+  }
+  if (templateId === 'aggregateSet') {
+    next('data.read')
+    const aggregate = next('data.aggregate')
+    aggregate.config = { ...aggregate.config, path: undefined, field: 'total', op: 'sum' }
+    const set = next('transform.set')
+    set.config = { map: { total: '{{steps.agregar.output}}' } }
     return created
   }
   const condition = next('condition')

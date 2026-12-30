@@ -261,6 +261,29 @@ export function StepConfigFields({ step, nodes, onChange, onJsonError }: StepCon
         </div>
       )
 
+    case 'data.aggregate':
+      return (
+        <div className="ap-config-grid">
+          {nodeSelect}
+          {pathInput}
+          <Select
+            label={fieldsCopy.aggregateOp}
+            value={typeof config.op === 'string' ? config.op : 'sum'}
+            options={(['sum', 'avg', 'min', 'max', 'count'] as const).map((op) => ({
+              value: op,
+              label: copy.aggregateOps[op]
+            }))}
+            onChange={(event) => setConfig({ op: event.target.value })}
+          />
+          <Input
+            label={fieldsCopy.aggregateField}
+            placeholder="total"
+            value={typeof config.field === 'string' ? config.field : ''}
+            onChange={(event) => setConfig({ field: event.target.value || undefined })}
+          />
+        </div>
+      )
+
     case 'transform.set':
       return (
         <div className="ap-config-grid">
@@ -350,6 +373,135 @@ export function StepConfigFields({ step, nodes, onChange, onJsonError }: StepCon
             onError={jsonError('map')}
           />
           <p className="ap-field-hint">{copy.mapHint}</p>
+        </div>
+      )
+
+    case 'transform.pick':
+    case 'transform.omit': {
+      const keys = Array.isArray(config.keys) ? config.keys.join(', ') : ''
+      return (
+        <div className="ap-config-grid">
+          <Input
+            label={fieldsCopy.source}
+            placeholder="{{steps.leer.output}}"
+            value={typeof config.source === 'string' ? config.source : ''}
+            onChange={(event) => setConfig({ source: event.target.value })}
+          />
+          <Input
+            label={fieldsCopy.keys}
+            placeholder="id, nombre"
+            value={keys}
+            onChange={(event) =>
+              setConfig({
+                keys: event.target.value
+                  .split(',')
+                  .map((key) => key.trim())
+                  .filter((key) => key.length > 0)
+              })
+            }
+          />
+        </div>
+      )
+    }
+
+    case 'transform.merge':
+      return (
+        <div className="ap-config-grid">
+          <Input
+            label={fieldsCopy.mergeItems}
+            placeholder="{{steps.leer.output}}"
+            value={typeof config.items === 'string' ? config.items : ''}
+            onChange={(event) => setConfig({ items: event.target.value })}
+          />
+        </div>
+      )
+
+    case 'transform.jsonParse':
+      return (
+        <div className="ap-config-grid">
+          <Input
+            label={fieldsCopy.jsonValue}
+            placeholder="{{steps.http.output.body}}"
+            value={typeof config.value === 'string' ? config.value : ''}
+            onChange={(event) => setConfig({ value: event.target.value })}
+          />
+        </div>
+      )
+
+    case 'text.case':
+      return (
+        <div className="ap-config-grid">
+          <Input
+            label={fieldsCopy.textValue}
+            placeholder="{{steps.leer.output.nombre}}"
+            value={typeof config.value === 'string' ? config.value : ''}
+            onChange={(event) => setConfig({ value: event.target.value })}
+          />
+          <Select
+            label={fieldsCopy.textMode}
+            value={typeof config.mode === 'string' ? config.mode : 'upper'}
+            options={(['upper', 'lower', 'trim'] as const).map((mode) => ({
+              value: mode,
+              label: copy.textModes[mode]
+            }))}
+            onChange={(event) => setConfig({ mode: event.target.value })}
+          />
+        </div>
+      )
+
+    case 'text.replace':
+      return (
+        <div className="ap-config-grid">
+          <Input
+            label={fieldsCopy.textValue}
+            placeholder="{{steps.leer.output.nombre}}"
+            value={typeof config.value === 'string' ? config.value : ''}
+            onChange={(event) => setConfig({ value: event.target.value })}
+          />
+          <Input
+            label={fieldsCopy.search}
+            value={typeof config.search === 'string' ? config.search : ''}
+            onChange={(event) => setConfig({ search: event.target.value })}
+          />
+          <Input
+            label={fieldsCopy.replacement}
+            value={typeof config.replacement === 'string' ? config.replacement : ''}
+            onChange={(event) => setConfig({ replacement: event.target.value })}
+          />
+        </div>
+      )
+
+    case 'text.split':
+      return (
+        <div className="ap-config-grid">
+          <Input
+            label={fieldsCopy.textValue}
+            placeholder="{{steps.leer.output}}"
+            value={typeof config.value === 'string' ? config.value : ''}
+            onChange={(event) => setConfig({ value: event.target.value })}
+          />
+          <Input
+            label={fieldsCopy.separator}
+            value={typeof config.separator === 'string' ? config.separator : ''}
+            onChange={(event) => setConfig({ separator: event.target.value })}
+          />
+        </div>
+      )
+
+    case 'text.join':
+      return (
+        <div className="ap-config-grid">
+          <Input
+            label={fieldsCopy.array}
+            placeholder="{{steps.dividir.output}}"
+            value={typeof config.array === 'string' ? config.array : ''}
+            onChange={(event) => setConfig({ array: event.target.value })}
+          />
+          <Input
+            label={fieldsCopy.separator}
+            value={typeof config.separator === 'string' ? config.separator : ''}
+            onChange={(event) => setConfig({ separator: event.target.value })}
+          />
         </div>
       )
 

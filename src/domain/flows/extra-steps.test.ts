@@ -163,3 +163,103 @@ describe('pasos extra: find, map y count', () => {
     expect(invalid.issues.some((issue) => issue.code === 'unknown_loop_var')).toBe(true)
   })
 })
+
+describe('pasos extra: agregación, objetos, JSON y texto', () => {
+  it('data.aggregate calcula suma, media, mínimo, máximo y conteo', async () => {
+    const run = (op: string) =>
+      runFlow(
+        [
+          step('agregar', 'data.aggregate', { nodeId: 'pedidos', field: 'total', op }),
+          step('responder', 'response', { status: 200, body: '{{steps.agregar.output}}' })
+        ],
+        makeContext()
+      )
+    expect((await run('sum')).body).toBe(140)
+    expect((await run('avg')).body).toBeCloseTo(140 / 3)
+    expect((await run('min')).body).toBe(10)
+    expect((await run('max')).body).toBe(80)
+    expect((await run('count')).body).toBe(3)
+  })
+
+  it('transform.pick, omit, merge y jsonParse transforman objetos y texto', async () => {
+    const result = await runFlow(
+      [
+        step('leer', 'data.read', { nodeId: 'pedidos' }),
+        step('elegir', 'transform.pick', {
+          source: '{{steps.leer.output[0]}}',
+          keys: ['cliente', 'inexistente']
+        }),
+        step('omitir', 'transform.omit', {
+          source: '{{steps.leer.output[0]}}',
+          keys: ['id']
+        }),
+        step('fusionar', 'transform.merge', {
+          items: ['{{steps.elegir.output}}', { extra: true }, '{{steps.omitir.output}}']
+        }),
+        step('json', 'transform.jsonParse', { value: '{"a":1,"b":[2]}' }),
+        step('responder', 'response', {
+          status: 200,
+          body: {
+            fusion: '{{steps.fusionar.output}}',
+            json: '{{steps.json.output}}'
+          }
+        })
+      ],
+      makeContext()
+    )
+    expect(result.status).toBe(200)
+    expect(result.body).toEqual({
+      fusion: { cliente: 'Ana', extra: true, total: 50 },
+      json: { a: 1, b: [2] }
+    })
+  })
+
+  it('text.case, replace, split y join manipulan texto', async () => {
+    const result = await runFlow(
+      [
+        step('mayus', 'text.case', { value: '  hola mundo  ', mode: 'upper' }),
+        step('recorte', 'text.case', { value: '{{steps.mayus.output}}', mode: 'trim' }),
+        step('reemplazo', 'text.replace', {
+          value: '{{steps.recorte.output}}',
+          search: 'MUNDO',
+          replacement: 'NODI'
+        }),
+        step('dividir', 'text.split', { value: '{{steps.reemplazo.output}}', separator: ' ' }),
+        step('unir', 'text.join', {
+          array: '{{steps.dividir.output}}',
+          separator: ' · '
+        }),
+        step('responder', 'response', { status: 200, body: '{{steps.unir.output}}' })
+      ],
+      makeContext()
+    )
+    expect(result.body).toBe('HOLA · NODI')
+  })
+
+  it('errores claros en jsonParse, merge y text.join', async () => {
+    const outcomes = await Promise.all([
+      runFlow(
+        [
+          step('json', 'transform.jsonParse', { value: '{ roto' }),
+          step('responder', 'response', { status: 200, body: null })
+        ],
+        makeContext()
+      ),
+      runFlow(
+        [
+          step('fusionar', 'transform.merge', { items: 'no-es-arreglo' }),
+          step('responder', 'response', { status: 200, body: null })
+        ],
+        makeContext()
+      ),
+      runFlow(
+        [
+          step('unir', 'text.join', { array: 'no-es-arreglo', separator: ',' }),
+          step('responder', 'response', { status: 200, body: null })
+        ],
+        makeContext()
+      )
+    ])
+    for (const outcome of outcomes) expect(outcome.status).toBe(500)
+  })
+})

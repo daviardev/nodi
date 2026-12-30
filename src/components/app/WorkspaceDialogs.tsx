@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Dialog } from '@/components/ui/Dialog'
 import { useToast } from '@/components/ui/Toast'
+import type { NodeDocument } from '@/domain/node/types'
 import { es } from '@/i18n/es'
 import { createBackupFilename, downloadTextFile, formatBytes } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -16,6 +17,8 @@ export function WorkspaceDialogs() {
   const deleteLoading = useWorkspaceStore((state) => state.deleteLoading)
   const cancelDelete = useWorkspaceStore((state) => state.cancelDelete)
   const confirmDelete = useWorkspaceStore((state) => state.confirmDelete)
+  const loadNode = useWorkspaceStore((state) => state.loadNode)
+  const createNode = useWorkspaceStore((state) => state.createNode)
   const quota = useWorkspaceStore((state) => state.quota)
   const dismissQuota = useWorkspaceStore((state) => state.dismissQuota)
   const exportBackup = useWorkspaceStore((state) => state.exportBackup)
@@ -27,12 +30,42 @@ export function WorkspaceDialogs() {
   const navigate = useNavigate()
 
   const handleConfirmDelete = async () => {
-    const result = await confirmDelete()
-    if (result.ok) {
-      toast(copy.toasts.deleted, { tone: 'success' })
-    } else {
-      toast(copy.delete.error, { tone: 'error' })
+    const target = deleteTarget
+    let snapshot: NodeDocument | null = null
+    if (target) {
+      const loaded = await loadNode(target.id)
+      if (loaded.ok) snapshot = loaded.value
     }
+    const result = await confirmDelete()
+    if (!result.ok) {
+      toast(copy.delete.error, { tone: 'error' })
+      return
+    }
+    const deleted = snapshot
+    if (!deleted) {
+      toast(copy.toasts.deleted, { tone: 'success' })
+      return
+    }
+    toast(copy.toasts.deleted, {
+      tone: 'success',
+      detail: deleted.name,
+      action: {
+        label: copy.toasts.undo,
+        onClick: () => {
+          void createNode({
+            name: deleted.name,
+            format: deleted.format,
+            data: deleted.data
+          }).then((restored) => {
+            if (restored.ok) {
+              toast(copy.toasts.restored, { tone: 'success', detail: deleted.name })
+            } else {
+              toast(copy.create.genericError, { tone: 'error' })
+            }
+          })
+        }
+      }
+    })
   }
 
   const handleExport = () => {

@@ -1,5 +1,6 @@
 import type {
   AuthConfig,
+  EnvironmentVariable,
   KeyValueEntry,
   NewSavedRequestInput,
   RequestBody,
@@ -338,4 +339,42 @@ export function buildPostmanRequestsCollection(
       item: list
     }))
   }
+}
+
+export interface ParsedPostmanEnvironment {
+  name: string
+  variables: EnvironmentVariable[]
+}
+
+export type PostmanEnvironmentResult =
+  { ok: true; value: ParsedPostmanEnvironment } | { ok: false; error: string }
+
+/** Parsea un entorno exportado de Postman (JSON con `values`). */
+export function parsePostmanEnvironment(text: string): PostmanEnvironmentResult {
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    return { ok: false, error: 'El archivo no es un JSON válido.' }
+  }
+  if (!isRecord(raw) || !Array.isArray(raw.values)) {
+    return { ok: false, error: 'El archivo no es un entorno de Postman válido.' }
+  }
+  const variables: EnvironmentVariable[] = []
+  for (const item of raw.values) {
+    if (!isRecord(item) || item.enabled === false) continue
+    const key = readString(item.key).trim()
+    if (key.length === 0) continue
+    variables.push({
+      key,
+      value: readString(item.value),
+      enabled: true,
+      ...(item.type === 'secret' ? { secret: true } : {})
+    })
+  }
+  if (variables.length === 0) {
+    return { ok: false, error: 'El entorno no contiene variables activas.' }
+  }
+  const name = (readString(raw.name).trim() || 'Entorno importado').slice(0, 120)
+  return { ok: true, value: { name, variables } }
 }

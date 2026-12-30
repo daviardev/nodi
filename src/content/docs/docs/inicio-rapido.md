@@ -26,12 +26,23 @@ Abre [`/app/playground`](/app/playground), escribe una URL, elige método y aña
 3. Nodi crea una API con 5 endpoints: `GET /recurso`, `GET /recurso/:id`, `POST /recurso`, `PUT /recurso/:id` y `DELETE /recurso/:id`.
 4. Abre la pestaña **Probar** o pulsa **Probar en Playground** para ejecutarla en local con traza paso a paso.
 
+## Productividad del workspace
+
+- **Paleta global (`⌘K` / `Ctrl+K`):** busca y ejecuta acciones, y encuentra nodos, plantillas, peticiones guardadas y APIs por nombre.
+- **Atajos (`?`):** abre la chuleta de atajos de teclado desde cualquier pantalla del workspace.
+- **Nodos:** ordena por fecha, nombre o formato y filtra por formato; si eliminas un nodo, la isla dinámica ofrece **Deshacer** para restaurarlo al instante.
+- **Importar arrastrando:** suelta un archivo `.json`, `.toml`, `.xml`, `.csv` o `.ts` sobre el workspace para crear un nodo con él.
+- **Nodos grandes:** Árbol y Tabla renderizan por bloques de 100 filas/elementos con **Mostrar más**, para que un nodo de varios MB siga siendo ágil.
+
 ## Atajos útiles
 
 | Atajo | Acción |
 |---|---|
 | `⌘K` / `Ctrl+K` | Abrir la paleta de comandos en `/app` |
+| `?` | Ver la chuleta de atajos |
 | `⌘N` / `Ctrl+N` | Crear un nodo nuevo |
 | `⌘E` / `Ctrl+E` | Exportar el nodo abierto |
 | `⌘S` / `Ctrl+S` | Guardar (nodo, petición o endpoint) |
 | `⌘Enter` / `Ctrl+Enter` | Enviar petición en el Playground |
+| `⌘Z` / `Ctrl+Z` | Deshacer en el editor |
+| `⇧⌘Z` / `Ctrl+Y` | Rehacer en el editor |

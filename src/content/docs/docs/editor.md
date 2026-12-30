@@ -34,7 +34,8 @@ En pantallas grandes hay un panel lateral con la vista previa serializada y los 
 ## Importar y exportar
 
 - **Exportar** (`⌘E` / `Ctrl+E`): descarga el nodo en el formato activo.
-- **Importar archivo:** crea un nodo nuevo en el formato detectado por la extensión y muestra avisos si hubo pérdidas.
+- **Importar archivo:** crea un nodo nuevo en el formato detectado por la extensión y muestra avisos si hubo pérdidas. También puedes **arrastrar y soltar** el archivo sobre cualquier pantalla del workspace.
+- **Nodos grandes:** el Árbol y la Tabla cargan por bloques de 100 filas/elementos con el botón **Mostrar más**, manteniendo la búsqueda y la edición sobre todo el contenido.
 - **Desde plantilla:** crea un nodo nuevo a partir de una plantilla sin salir del editor.
 - **Guardar plantilla:** guarda el nodo actual como plantilla local reutilizable (con nombre y descripción) en **Plantillas → Mis plantillas**.
 - **Historial:** guarda versiones del nodo en `nodi:v1` (se conservan las últimas 20), restaura una versión anterior (antes guarda una copia de seguridad automática del estado actual), elimina versiones con confirmación y **compara** cualquier versión con el nodo actual (añadidos, eliminados y cambios por ruta). Las versiones se incluyen en el backup y cuentan para el límite de 5 MB.

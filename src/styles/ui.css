@@ -680,6 +680,33 @@
   color: var(--nodi-island-muted);
 }
 
+.ui-island__action {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, var(--island-tone) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--island-tone) 16%, transparent);
+  color: var(--island-tone);
+  font-family: var(--nodi-font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background var(--nodi-duration-hover) var(--nodi-ease),
+    color var(--nodi-duration-hover) var(--nodi-ease);
+}
+
+.ui-island__action:hover {
+  background: var(--island-tone);
+  color: var(--nodi-island-bg);
+}
+
+.ui-island__action:focus-visible {
+  outline: 2px solid var(--nodi-island-info);
+  outline-offset: 1px;
+}
+
 .ui-island__close {
   display: inline-flex;
   align-items: center;

@@ -1,12 +1,12 @@
-import { useEffect, useState, type SubmitEvent } from 'react'
-import { Trash2 } from 'lucide-react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
+import { Trash2, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
-import type { KeyValueEntry } from '@/domain/request'
+import { parsePostmanEnvironment, type KeyValueEntry } from '@/domain/request'
 import { es } from '@/i18n/es'
 import { usePlaygroundStore } from '@/stores/playground'
 import { KeyValueEditor } from './KeyValueEditor'
@@ -38,7 +38,9 @@ export function VariablesSheet({ open, onClose }: VariablesSheetProps) {
   const deleteEnvironment = usePlaygroundStore((state) => state.deleteEnvironment)
   const setActiveEnvironment = usePlaygroundStore((state) => state.setActiveEnvironment)
   const setSessionVariables = usePlaygroundStore((state) => state.setSessionVariables)
+  const importEnvironment = usePlaygroundStore((state) => state.importEnvironment)
   const { toast } = useToast()
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [envDraft, setEnvDraft] = useState<KeyValueEntry[]>([])
@@ -115,6 +117,26 @@ export function VariablesSheet({ open, onClose }: VariablesSheetProps) {
     if (code === 'quota_exceeded') return es.app.workspace.create.quotaError
     if (code === 'invalid_input') return copy.envNameRequired
     return copy.saveError
+  }
+
+  const handleImportFile = async (file: File) => {
+    const text = await file.text()
+    const parsed = parsePostmanEnvironment(text)
+    if (!parsed.ok) {
+      setError(`${copy.envImportError} ${parsed.error}`)
+      return
+    }
+    const result = await importEnvironment(parsed.value)
+    if (!result.ok) {
+      setError(reasonText(result.code))
+      return
+    }
+    setSelectedId(result.value.id)
+    setEnvDraft(toRows(result.value.variables))
+    setSessionDraft(usePlaygroundStore.getState().sessionVariables.map((row) => ({ ...row })))
+    setNewName('')
+    setError(null)
+    toast(copy.envImported, { tone: 'success', detail: parsed.value.name })
   }
 
   const handleApply = async () => {
@@ -198,6 +220,26 @@ export function VariablesSheet({ open, onClose }: VariablesSheetProps) {
                 {copy.createEnv}
               </Button>
             </form>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Upload size={14} aria-hidden="true" />}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {copy.importEnv}
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              aria-label={copy.importEnvAria}
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                event.target.value = ''
+                if (file) void handleImportFile(file)
+              }}
+            />
             {selectedId ? (
               <Button
                 variant="ghost"

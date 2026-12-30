@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, NavLink, useLocation } from 'react-router'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import {
   Braces,
   FileText,
@@ -15,14 +15,18 @@ import {
   Send,
   Settings,
   Sun,
+  Upload,
   X
 } from 'lucide-react'
+import { useToast } from '@/components/ui/Toast'
 import { es } from '@/i18n/es'
+import { MAX_IMPORT_FILE_BYTES, parseImportedFile } from '@/lib/node-io'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { BrandLogo } from './BrandLogo'
 import { CommandPalette } from './CommandPalette'
 import { CreateNodeSheet } from './CreateNodeSheet'
 import { RecoveryBanner } from './RecoveryBanner'
+import { ShortcutsDialog } from './ShortcutsDialog'
 import { WorkspaceDialogs } from './WorkspaceDialogs'
 
 interface AppShellProps {
@@ -72,9 +76,13 @@ function getBreadcrumb(pathname: string): { section: string; crumb: string } {
 export function AppShell({ children }: AppShellProps) {
   const navItems = getNavItems()
   const location = useLocation()
+  const navigate = useNavigate()
+  const { toast } = useToast()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [shortcutsOpen, setShortcutsOpen] = useState(false)
+  const [dragActive, setDragActive] = useState(false)
   const initWorkspace = useWorkspaceStore((state) => state.init)
   const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
   const updateSettings = useWorkspaceStore((state) => state.updateSettings)
@@ -94,6 +102,92 @@ export function AppShell({ children }: AppShellProps) {
   useEffect(() => {
     setMobileOpen(false)
   }, [location.pathname, location.search])
+
+  useEffect(() => {
+    const onShortcuts = () => setShortcutsOpen(true)
+    window.addEventListener('nodi:shortcuts', onShortcuts)
+    return () => window.removeEventListener('nodi:shortcuts', onShortcuts)
+  }, [])
+
+  useEffect(() => {
+    let depth = 0
+    const hasFiles = (event: DragEvent) =>
+      Array.from(event.dataTransfer?.types ?? []).includes('Files')
+    const onDragEnter = (event: DragEvent) => {
+      if (!hasFiles(event)) return
+      event.preventDefault()
+      depth += 1
+      setDragActive(true)
+    }
+    const onDragOver = (event: DragEvent) => {
+      if (!hasFiles(event)) return
+      event.preventDefault()
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
+    }
+    const onDragLeave = (event: DragEvent) => {
+      if (!hasFiles(event)) return
+      depth = Math.max(0, depth - 1)
+      if (depth === 0) setDragActive(false)
+    }
+    const onDrop = (event: DragEvent) => {
+      if (!hasFiles(event)) return
+      event.preventDefault()
+      depth = 0
+      setDragActive(false)
+      const file = event.dataTransfer?.files?.[0]
+      if (!file) return
+      const importCopy = es.app.editor.import
+      const handleFile = async () => {
+        if (file.size > MAX_IMPORT_FILE_BYTES) {
+          toast(importCopy.tooBig, { tone: 'error' })
+          return
+        }
+        let text: string
+        try {
+          text = await file.text()
+        } catch {
+          toast(importCopy.readError, { tone: 'error' })
+          return
+        }
+        const parsed = parseImportedFile(file.name, text)
+        if (!parsed.ok) {
+          toast(`${importCopy.errorTitle}: ${parsed.error.message}`, { tone: 'error' })
+          return
+        }
+        const created = await useWorkspaceStore.getState().createNode({
+          name: parsed.value.name,
+          format: parsed.value.format,
+          data: parsed.value.data
+        })
+        if (!created.ok) {
+          toast(created.code === 'quota_exceeded' ? importCopy.quota : importCopy.genericError, {
+            tone: 'error'
+          })
+          return
+        }
+        if (parsed.value.warnings.length > 0) {
+          toast(`${importCopy.warningsTitle} · ${parsed.value.name}`, {
+            tone: 'warning',
+            detail: parsed.value.name
+          })
+        } else {
+          toast(importCopy.created, { tone: 'success', detail: parsed.value.name })
+        }
+        navigate(`/app/nodos/${created.value.id}`)
+      }
+      void handleFile()
+    }
+    window.addEventListener('dragenter', onDragEnter)
+    window.addEventListener('dragover', onDragOver)
+    window.addEventListener('dragleave', onDragLeave)
+    window.addEventListener('drop', onDrop)
+    return () => {
+      window.removeEventListener('dragenter', onDragEnter)
+      window.removeEventListener('dragover', onDragOver)
+      window.removeEventListener('dragleave', onDragLeave)
+      window.removeEventListener('drop', onDrop)
+    }
+  }, [navigate, toast])
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -116,6 +210,12 @@ export function AppShell({ children }: AppShellProps) {
           target.tagName === 'SELECT' ||
           target.isContentEditable)
       if (editable) return
+
+      if (event.key === '?' && !mod) {
+        event.preventDefault()
+        setShortcutsOpen(true)
+        return
+      }
 
       if (mod && key === 'n') {
         event.preventDefault()
@@ -317,8 +417,16 @@ export function AppShell({ children }: AppShellProps) {
       </div>
 
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <CreateNodeSheet />
       <WorkspaceDialogs />
+      {dragActive ? (
+        <div className="app-drop-overlay" role="status" aria-live="polite">
+          <Upload size={28} aria-hidden="true" />
+          <strong>{es.app.editor.import.dropTitle}</strong>
+          <span>{es.app.editor.import.dropHint}</span>
+        </div>
+      ) : null}
     </div>
   )
 }

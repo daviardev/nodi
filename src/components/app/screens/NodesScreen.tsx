@@ -4,6 +4,8 @@ import { AlertTriangle, FileText, Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
+import { Select } from '@/components/ui/Select'
+import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
 import { es } from '@/i18n/es'
 import type { NodeSummary } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -27,6 +29,8 @@ export function NodesScreen() {
   const init = useWorkspaceStore((state) => state.init)
   const openCreateSheet = useWorkspaceStore((state) => state.openCreateSheet)
   const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<'recent' | 'name' | 'format'>('recent')
+  const [formatFilter, setFormatFilter] = useState<'all' | FormatId>('all')
   const [renameTarget, setRenameTarget] = useState<NodeSummary | null>(null)
   const { duplicate, requestDelete } = useNodeActions()
 
@@ -35,12 +39,21 @@ export function NodesScreen() {
   }, [init])
 
   const needle = normalize(query.trim())
-  const filtered = needle
-    ? nodes.filter((node) => {
-        const formatLabel = es.common.formats[node.format]
-        return normalize(node.name).includes(needle) || normalize(formatLabel).includes(needle)
-      })
-    : nodes
+  const filtered = nodes
+    .filter((node) => {
+      if (formatFilter !== 'all' && node.format !== formatFilter) return false
+      if (!needle) return true
+      const formatLabel = es.common.formats[node.format]
+      return normalize(node.name).includes(needle) || normalize(formatLabel).includes(needle)
+    })
+    .sort((a, b) => {
+      if (sort === 'name') return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+      if (sort === 'format') {
+        const byFormat = a.format.localeCompare(b.format)
+        return byFormat !== 0 ? byFormat : a.name.localeCompare(b.name)
+      }
+      return b.updatedAt.localeCompare(a.updatedAt)
+    })
 
   const loading = status === 'idle' || status === 'loading'
 
@@ -109,6 +122,32 @@ export function NodesScreen() {
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 type="search"
+              />
+            </div>
+            <div className="ws-toolbar-filters">
+              <Select
+                label={copy.filterLabel}
+                value={formatFilter}
+                options={[
+                  { value: 'all', label: copy.filterAll },
+                  ...FORMAT_IDS.map((format) => ({
+                    value: format,
+                    label: es.common.formats[format]
+                  }))
+                ]}
+                onChange={(event) => setFormatFilter(event.target.value as 'all' | FormatId)}
+                fieldClassName="ws-toolbar-select"
+              />
+              <Select
+                label={copy.sortLabel}
+                value={sort}
+                options={[
+                  { value: 'recent', label: copy.sortRecent },
+                  { value: 'name', label: copy.sortName },
+                  { value: 'format', label: copy.sortFormat }
+                ]}
+                onChange={(event) => setSort(event.target.value as 'recent' | 'name' | 'format')}
+                fieldClassName="ws-toolbar-select"
               />
             </div>
             <span className="ws-toolbar-count" aria-live="polite">

@@ -11,7 +11,7 @@ import { useToast } from '@/components/ui/Toast'
 import { es } from '@/i18n/es'
 import {
   buildPostmanRequestsCollection,
-  parsePostmanCollection,
+  parseRequestsCollection,
   type SavedRequest
 } from '@/domain/request'
 import { downloadTextFile } from '@/storage'
@@ -83,7 +83,7 @@ export function PlaygroundSidebar() {
 
   const handleImportFile = async (file: File) => {
     const text = await file.text()
-    const parsed = parsePostmanCollection(text)
+    const parsed = parseRequestsCollection(text)
     if (!parsed.ok) {
       toast(`${copy.importCollectionError} ${parsed.error}`, { tone: 'error' })
       return

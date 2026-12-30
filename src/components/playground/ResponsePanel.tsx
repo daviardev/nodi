@@ -20,6 +20,7 @@ import { formatPath } from '@/domain/node/path'
 import {
   RESPONSE_FORMATS,
   detectResponseFormat,
+  readJsonPath,
   responseToNode,
   type ResponseFormat
 } from '@/domain/request'
@@ -97,6 +98,7 @@ export function ResponsePanel() {
   const lastMissing = usePlaygroundStore((state) => state.lastMissing)
   const send = usePlaygroundStore((state) => state.send)
   const saveMockFromResponse = usePlaygroundStore((state) => state.saveMockFromResponse)
+  const setSessionVariable = usePlaygroundStore((state) => state.setSessionVariable)
   const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
   const createNode = useWorkspaceStore((state) => state.createNode)
   const workspaceNodes = useWorkspaceStore((state) => state.nodes)
@@ -107,6 +109,8 @@ export function ResponsePanel() {
   const [bodyView, setBodyView] = useState<'text' | 'tree'>('text')
   const [formatOverride, setFormatOverride] = useState<ResponseFormat>('json')
   const [converting, setConverting] = useState(false)
+  const [extractName, setExtractName] = useState('')
+  const [extractPath, setExtractPath] = useState('')
 
   useEffect(() => {
     setTab('body')
@@ -153,6 +157,27 @@ export function ResponsePanel() {
     }
     return { text: response.bodyText, isJson: false }
   }, [response, effectiveFormat])
+
+  const handleExtract = () => {
+    if (!parsed?.ok) return
+    const name = extractName.trim()
+    if (name.length === 0) {
+      toast(copy.extractNameRequired, { tone: 'error' })
+      return
+    }
+    const found = readJsonPath(parsed.data, extractPath)
+    if (!found.found) {
+      toast(copy.extractMissing, { tone: 'warning' })
+      return
+    }
+    const value =
+      typeof found.value === 'string' ? found.value : JSON.stringify(found.value ?? null)
+    setSessionVariable(name, value)
+    toast(copy.extractSaved.replace('{{name}}', name), {
+      tone: 'success',
+      detail: `${name} = ${value.length > 80 ? `${value.slice(0, 80)}…` : value}`
+    })
+  }
 
   const handleSaveMock = () => {
     const saved = saveMockFromResponse()
@@ -415,6 +440,36 @@ export function ResponsePanel() {
                 <p className="pg-tab-hint">
                   {copy.parseError} {parsed.error.message}
                 </p>
+              ) : null}
+
+              {parsed?.ok ? (
+                <form
+                  className="pg-extract"
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    handleExtract()
+                  }}
+                >
+                  <input
+                    className="ui-input pg-extract-input"
+                    aria-label={copy.extractName}
+                    placeholder={copy.extractNamePlaceholder}
+                    value={extractName}
+                    onChange={(event) => setExtractName(event.target.value)}
+                    spellCheck={false}
+                  />
+                  <input
+                    className="ui-input pg-extract-input pg-extract-path"
+                    aria-label={copy.extractPath}
+                    placeholder={copy.extractPathPlaceholder}
+                    value={extractPath}
+                    onChange={(event) => setExtractPath(event.target.value)}
+                    spellCheck={false}
+                  />
+                  <Button variant="secondary" size="sm" type="submit">
+                    {copy.extractSave}
+                  </Button>
+                </form>
               ) : null}
             </>
           ) : tab === 'headers' ? (

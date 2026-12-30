@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Search } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router'
+import { BUILT_IN_TEMPLATES } from '@/domain/node/templates'
 import { es } from '@/i18n/es'
+import { useApisStore } from '@/stores/apis'
 import { usePlaygroundStore } from '@/stores/playground'
+import { useWorkspaceStore } from '@/stores/workspace'
 
 interface CommandPaletteProps {
   open: boolean
@@ -12,6 +15,8 @@ interface CommandPaletteProps {
 interface PaletteAction {
   id: string
   label: string
+  hint?: string
+  group: string
   path?: string
   run?: () => void
 }
@@ -19,23 +24,31 @@ interface PaletteAction {
 const { palette } = es.app
 
 function getBaseActions(): PaletteAction[] {
+  const group = palette.groups.actions
   return [
-    { id: 'create', label: palette.actions.create, path: '/app?nuevo=1' },
-    { id: 'home', label: palette.actions.home, path: '/app' },
-    { id: 'nodes', label: palette.actions.nodes, path: '/app/nodos' },
-    { id: 'templates', label: palette.actions.templates, path: '/app/plantillas' },
+    { id: 'create', label: palette.actions.create, group, path: '/app?nuevo=1' },
+    { id: 'home', label: palette.actions.home, group, path: '/app' },
+    { id: 'nodes', label: palette.actions.nodes, group, path: '/app/nodos' },
+    { id: 'templates', label: palette.actions.templates, group, path: '/app/plantillas' },
     {
       id: 'new-request',
       label: palette.actions.newRequest,
+      group,
       path: '/app/playground',
       run: () => usePlaygroundStore.getState().newRequest()
     },
-    { id: 'playground', label: palette.actions.playground, path: '/app/playground' },
-    { id: 'new-api', label: palette.actions.newApi, path: '/app/apis?nuevo=1' },
-    { id: 'generate-crud', label: palette.actions.generateCrud, path: '/app/apis?crud=1' },
-    { id: 'apis', label: palette.actions.apis, path: '/app/apis' },
-    { id: 'github', label: palette.actions.github, path: '/app/github' },
-    { id: 'settings', label: palette.actions.settings, path: '/app/ajustes' }
+    { id: 'playground', label: palette.actions.playground, group, path: '/app/playground' },
+    { id: 'new-api', label: palette.actions.newApi, group, path: '/app/apis?nuevo=1' },
+    { id: 'generate-crud', label: palette.actions.generateCrud, group, path: '/app/apis?crud=1' },
+    { id: 'apis', label: palette.actions.apis, group, path: '/app/apis' },
+    { id: 'github', label: palette.actions.github, group, path: '/app/github' },
+    { id: 'settings', label: palette.actions.settings, group, path: '/app/ajustes' },
+    {
+      id: 'shortcuts',
+      label: palette.actions.shortcuts,
+      group,
+      run: () => window.dispatchEvent(new CustomEvent('nodi:shortcuts'))
+    }
   ]
 }
 
@@ -52,34 +65,97 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
+  const nodes = useWorkspaceStore((state) => state.nodes)
+  const customTemplates = useWorkspaceStore((state) => state.customTemplates)
+  const savedRequests = usePlaygroundStore((state) => state.savedRequests)
+  const apis = useApisStore((state) => state.apis)
 
   const actions = useMemo(() => {
+    const group = palette.groups.actions
     const list = [...getBaseActions()]
     if (location.pathname.startsWith('/app/nodos/')) {
       list.splice(1, 0, {
         id: 'save-node',
         label: palette.actions.saveNode,
+        group,
         run: () => window.dispatchEvent(new CustomEvent('nodi:save-node'))
       })
       list.splice(2, 0, {
         id: 'export-node',
         label: palette.actions.exportNode,
+        group,
         run: () => window.dispatchEvent(new CustomEvent('nodi:export-node'))
       })
     }
     return list
   }, [location.pathname])
 
+  const globalItems = useMemo<PaletteAction[]>(() => {
+    const items: PaletteAction[] = []
+    for (const node of nodes) {
+      items.push({
+        id: `node-${node.id}`,
+        label: node.name,
+        hint: `${es.common.formats[node.format]} · ${es.app.palette.groups.nodes}`,
+        group: palette.groups.nodes,
+        path: `/app/nodos/${node.id}`
+      })
+    }
+    for (const template of BUILT_IN_TEMPLATES) {
+      items.push({
+        id: `template-${template.id}`,
+        label: template.name,
+        hint: `${template.format.toUpperCase()} · ${palette.groups.templates}`,
+        group: palette.groups.templates,
+        run: () => useWorkspaceStore.getState().openCreateSheet(template.id)
+      })
+    }
+    for (const template of customTemplates) {
+      items.push({
+        id: `template-${template.id}`,
+        label: template.name,
+        hint: `${template.format.toUpperCase()} · ${palette.groups.templates}`,
+        group: palette.groups.templates,
+        run: () => useWorkspaceStore.getState().openCreateSheet(template.id)
+      })
+    }
+    for (const request of savedRequests) {
+      items.push({
+        id: `request-${request.id}`,
+        label: request.name,
+        hint: `${request.method} ${request.url} · ${palette.groups.requests}`,
+        group: palette.groups.requests,
+        path: '/app/playground',
+        run: () => void usePlaygroundStore.getState().selectRequest(request.id)
+      })
+    }
+    for (const api of apis) {
+      items.push({
+        id: `api-${api.id}`,
+        label: api.name,
+        hint: `/api/d/${api.slug} · ${palette.groups.apis}`,
+        group: palette.groups.apis,
+        path: `/app/apis/${api.id}`
+      })
+    }
+    return items
+  }, [nodes, customTemplates, savedRequests, apis])
+
   const results = useMemo(() => {
     const needle = normalize(query.trim())
     if (needle.length === 0) return actions
-    return actions.filter((action) => normalize(action.label).includes(needle))
-  }, [actions, query])
+    const matches = (action: PaletteAction) =>
+      normalize(`${action.label} ${action.hint ?? ''}`).includes(needle)
+    return [...actions.filter(matches), ...globalItems.filter(matches)].slice(0, 30)
+  }, [actions, globalItems, query])
 
   useEffect(() => {
     if (!open) return
     setQuery('')
     setActiveIndex(0)
+    void useWorkspaceStore.getState().init()
+    void usePlaygroundStore.getState().init()
+    void useApisStore.getState().init()
     const timer = window.setTimeout(() => inputRef.current?.focus(), 30)
     return () => window.clearTimeout(timer)
   }, [open])
@@ -186,7 +262,14 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => runAction(action)}
               >
-                <span>{action.label}</span>
+                <span className="app-palette-item-main">
+                  <span className="app-palette-item-label">{action.label}</span>
+                  {action.hint ? (
+                    <span className="app-palette-item-hint">{action.hint}</span>
+                  ) : (
+                    <span className="app-palette-item-hint">{action.group}</span>
+                  )}
+                </span>
                 <span className="app-palette-enter" aria-hidden="true">
                   ↵
                 </span>

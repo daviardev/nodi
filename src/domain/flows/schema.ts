@@ -70,6 +70,12 @@ export const stepConfigSchemas = {
     nodeId: z.string().min(1),
     path: pathSchema.optional()
   }),
+  'data.aggregate': z.object({
+    nodeId: z.string().min(1),
+    path: pathSchema.optional(),
+    field: z.string().min(1).optional(),
+    op: z.enum(['sum', 'avg', 'min', 'max', 'count'])
+  }),
   'transform.set': z.object({
     map: stringRecordSchema
   }),
@@ -93,6 +99,38 @@ export const stepConfigSchemas = {
   'transform.map': z.object({
     array: z.unknown(),
     map: stringRecordSchema
+  }),
+  'transform.pick': z.object({
+    source: requiredUnknown,
+    keys: z.array(z.string().min(1)).min(1)
+  }),
+  'transform.omit': z.object({
+    source: requiredUnknown,
+    keys: z.array(z.string().min(1)).min(1)
+  }),
+  'transform.merge': z.object({
+    items: requiredUnknown
+  }),
+  'transform.jsonParse': z.object({
+    value: requiredUnknown
+  }),
+  'text.case': z.object({
+    value: requiredUnknown,
+    mode: z.enum(['upper', 'lower', 'trim'])
+  }),
+  'text.replace': z.object({
+    value: requiredUnknown,
+    search: z.string(),
+    replacement: z.string(),
+    all: z.boolean().optional()
+  }),
+  'text.split': z.object({
+    value: requiredUnknown,
+    separator: z.string()
+  }),
+  'text.join': z.object({
+    array: requiredUnknown,
+    separator: z.string()
   }),
   loop: z.object({
     items: requiredUnknown,

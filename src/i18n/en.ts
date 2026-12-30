@@ -109,7 +109,15 @@ export const en: Widen<typeof es> = {
         newApi: 'New API',
         generateCrud: 'Generate CRUD from node',
         saveNode: 'Save current node',
-        exportNode: 'Export current node'
+        exportNode: 'Export current node',
+        shortcuts: 'Show keyboard shortcuts'
+      },
+      groups: {
+        actions: 'Actions',
+        nodes: 'Nodes',
+        templates: 'Templates',
+        requests: 'Requests',
+        apis: 'APIs'
       }
     },
     notFound: {
@@ -160,6 +168,12 @@ export const en: Widen<typeof es> = {
         searchLabel: 'Search nodes',
         searchPlaceholder: 'Search by name or format…',
         results: 'results',
+        sortLabel: 'Sort nodes',
+        sortRecent: 'Most recent',
+        sortName: 'Name (A–Z)',
+        sortFormat: 'Format',
+        filterLabel: 'Filter by format',
+        filterAll: 'All formats',
         emptyTitle: 'No nodes yet',
         emptyText: 'Create a blank node or start from a template.',
         noResultsTitle: 'No results',
@@ -297,7 +311,9 @@ export const en: Widen<typeof es> = {
         created: 'Node created',
         duplicated: 'Node duplicated',
         renamed: 'Node renamed',
-        deleted: 'Node deleted'
+        deleted: 'Node deleted',
+        undo: 'Undo',
+        restored: 'Node restored'
       }
     },
     playground: {
@@ -354,7 +370,7 @@ export const en: Widen<typeof es> = {
       folderPlaceholder: 'No folder',
       noFolder: 'No folder',
       importCollection: 'Import collection',
-      importCollectionAria: 'Import Postman collection (JSON)',
+      importCollectionAria: 'Import Postman or OpenAPI collection (JSON)',
       importedCollection: 'Requests imported',
       importCollectionError: 'Could not import the collection:',
       exportCollection: 'Export collection',
@@ -456,7 +472,11 @@ export const en: Widen<typeof es> = {
         deleteEnvTitle: 'Delete this environment?',
         deleteEnvText: 'Its variables saved in this browser will be removed.',
         deleteEnvConfirm: 'Delete environment',
-        deleteEnvCancel: 'Cancel'
+        deleteEnvCancel: 'Cancel',
+        importEnv: 'Import environment',
+        importEnvAria: 'Import Postman environment (JSON)',
+        envImported: 'Environment imported',
+        envImportError: 'Could not import the environment:'
       },
       response: {
         mockBadge: 'Mock',
@@ -503,6 +523,14 @@ export const en: Widen<typeof es> = {
         localApiLabel: 'API',
         localEndpointLabel: 'Endpoint',
         completed: 'Response received',
+        extractName: 'Variable',
+        extractNamePlaceholder: 'token',
+        extractPath: 'JSON path',
+        extractPathPlaceholder: 'data.id or items[0].name',
+        extractSave: 'Save variable',
+        extractSaved: 'Variable saved: {{name}}',
+        extractMissing: 'That path was not found in the response.',
+        extractNameRequired: 'Enter a name for the variable.',
         copyBody: 'Copy response',
         copiedBody: 'Response copied',
         copyError: 'Could not copy to clipboard.',
@@ -644,6 +672,7 @@ export const en: Widen<typeof es> = {
         keyForbidden: 'That key is reserved.',
         numberInvalid: 'Enter a valid finite number.',
         newKeyBase: 'field',
+        showMore: 'Show more',
         boolTrue: 'true',
         boolFalse: 'false',
         itemLabel: 'Item',
@@ -668,7 +697,8 @@ export const en: Widen<typeof es> = {
         rows: 'rows',
         cellAria: 'Cell',
         numberInvalid: 'Invalid number',
-        cellNullHint: 'null'
+        cellNullHint: 'null',
+        showMore: 'Show more rows'
       },
       code: {
         ariaLabel: 'Code editor',
@@ -766,7 +796,9 @@ export const en: Widen<typeof es> = {
         readError: 'Could not read the file.',
         tooBig: 'The file exceeds the maximum allowed size (5 MB).',
         quota: 'Not enough space to import the file. Export a backup or delete a node.',
-        genericError: 'Could not create the imported node.'
+        genericError: 'Could not create the imported node.',
+        dropTitle: 'Drop the file to import it',
+        dropHint: 'JSON, TOML, XML, CSV or TS (max 5 MB)'
       },
       templates: {
         button: 'From template',
@@ -943,6 +975,7 @@ export const en: Widen<typeof es> = {
         groups: {
           data: 'Data',
           transform: 'Transform',
+          text: 'Text',
           logic: 'Logic',
           http: 'HTTP',
           response: 'Response'
@@ -953,11 +986,20 @@ export const en: Widen<typeof es> = {
           'data.update': 'Update record',
           'data.delete': 'Delete record',
           'data.count': 'Count records',
+          'data.aggregate': 'Aggregate values (sum/avg/min/max)',
           'transform.set': 'Build object',
           'transform.filter': 'Filter array',
           'transform.sort': 'Sort array',
           'transform.find': 'Find first item',
           'transform.map': 'Transform each item',
+          'transform.pick': 'Pick object keys',
+          'transform.omit': 'Omit object keys',
+          'transform.merge': 'Merge objects',
+          'transform.jsonParse': 'Parse JSON text',
+          'text.case': 'Change case or trim',
+          'text.replace': 'Replace text',
+          'text.split': 'Split text into array',
+          'text.join': 'Join array into text',
           loop: 'Loop per item',
           condition: 'If/else condition',
           'http.request': 'HTTP request',
@@ -984,6 +1026,10 @@ export const en: Widen<typeof es> = {
           conditionBranches: {
             label: 'Two-branch condition',
             description: 'condition with transform.set in then and else'
+          },
+          aggregateSet: {
+            label: 'Read and sum field',
+            description: 'data.read + data.aggregate + transform.set'
           }
         },
         pickerEmpty: 'No steps available',
@@ -1037,7 +1083,30 @@ export const en: Widen<typeof es> = {
           loopItems: 'Items (expression to array)',
           loopItemName: 'Item name (loop.<name>)',
           loopIndexName: 'Index name (loop.<name>)',
-          loopMaxIterations: 'Max iterations'
+          loopMaxIterations: 'Max iterations',
+          aggregateOp: 'Operation',
+          aggregateField: 'Numeric field (optional)',
+          source: 'Object (expression)',
+          keys: 'Keys (comma separated)',
+          mergeItems: 'Array of objects (expression)',
+          jsonValue: 'JSON text (expression)',
+          textValue: 'Text (expression or value)',
+          textMode: 'Mode',
+          search: 'Search',
+          replacement: 'Replace with',
+          separator: 'Separator'
+        },
+        aggregateOps: {
+          sum: 'Sum',
+          avg: 'Average',
+          min: 'Min',
+          max: 'Max',
+          count: 'Count'
+        },
+        textModes: {
+          upper: 'UPPERCASE',
+          lower: 'lowercase',
+          trim: 'Trim spaces'
         },
         ops: {
           eq: 'equals',

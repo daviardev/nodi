@@ -1,8 +1,10 @@
-/** Formatos legibles de fechas para la UI (locale español, sin dependencias). */
-export function formatDateTime(iso: string, locale = 'es'): string {
+import { getLanguage } from '@/i18n'
+
+/** Formatos legibles de fechas para la UI según el idioma activo del workspace. */
+export function formatDateTime(iso: string, locale?: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return iso
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(locale ?? getLanguage(), {
     dateStyle: 'medium',
     timeStyle: 'short'
   }).format(date)

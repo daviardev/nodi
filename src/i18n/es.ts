@@ -96,7 +96,15 @@ export const es = {
         newApi: 'Nueva API',
         generateCrud: 'Generar CRUD desde nodo',
         saveNode: 'Guardar nodo actual',
-        exportNode: 'Exportar nodo actual'
+        exportNode: 'Exportar nodo actual',
+        shortcuts: 'Ver atajos de teclado'
+      },
+      groups: {
+        actions: 'Acciones',
+        nodes: 'Nodos',
+        templates: 'Plantillas',
+        requests: 'Peticiones',
+        apis: 'APIs'
       }
     },
     notFound: {
@@ -148,6 +156,12 @@ export const es = {
         searchLabel: 'Buscar nodos',
         searchPlaceholder: 'Buscar por nombre o formato…',
         results: 'resultados',
+        sortLabel: 'Ordenar nodos',
+        sortRecent: 'Más recientes',
+        sortName: 'Nombre (A–Z)',
+        sortFormat: 'Formato',
+        filterLabel: 'Filtrar por formato',
+        filterAll: 'Todos los formatos',
         emptyTitle: 'Todavía no hay nodos',
         emptyText: 'Crea un nodo en blanco o empieza por una plantilla.',
         noResultsTitle: 'Sin resultados',
@@ -286,7 +300,9 @@ export const es = {
         created: 'Nodo creado',
         duplicated: 'Nodo duplicado',
         renamed: 'Nodo renombrado',
-        deleted: 'Nodo eliminado'
+        deleted: 'Nodo eliminado',
+        undo: 'Deshacer',
+        restored: 'Nodo restaurado'
       }
     },
     playground: {
@@ -344,7 +360,7 @@ export const es = {
       folderPlaceholder: 'Sin carpeta',
       noFolder: 'Sin carpeta',
       importCollection: 'Importar colección',
-      importCollectionAria: 'Importar colección Postman (JSON)',
+      importCollectionAria: 'Importar colección Postman u OpenAPI (JSON)',
       importedCollection: 'Peticiones importadas',
       importCollectionError: 'No se pudo importar la colección:',
       exportCollection: 'Exportar colección',
@@ -446,7 +462,11 @@ export const es = {
         deleteEnvTitle: '¿Eliminar este entorno?',
         deleteEnvText: 'Se borrarán sus variables guardadas en este navegador.',
         deleteEnvConfirm: 'Eliminar entorno',
-        deleteEnvCancel: 'Cancelar'
+        deleteEnvCancel: 'Cancelar',
+        importEnv: 'Importar entorno',
+        importEnvAria: 'Importar entorno Postman (JSON)',
+        envImported: 'Entorno importado',
+        envImportError: 'No se pudo importar el entorno:'
       },
       response: {
         mockBadge: 'Mock',
@@ -494,6 +514,14 @@ export const es = {
         localApiLabel: 'API',
         localEndpointLabel: 'Endpoint',
         completed: 'Respuesta recibida',
+        extractName: 'Variable',
+        extractNamePlaceholder: 'token',
+        extractPath: 'Ruta JSON',
+        extractPathPlaceholder: 'data.id o items[0].name',
+        extractSave: 'Guardar variable',
+        extractSaved: 'Variable guardada: {{name}}',
+        extractMissing: 'No se encontró esa ruta en la respuesta.',
+        extractNameRequired: 'Escribe un nombre para la variable.',
         copyBody: 'Copiar respuesta',
         copiedBody: 'Respuesta copiada',
         copyError: 'No se pudo copiar al portapapeles.',
@@ -635,6 +663,7 @@ export const es = {
         keyForbidden: 'Esa clave está reservada.',
         numberInvalid: 'Escribe un número finito válido.',
         newKeyBase: 'campo',
+        showMore: 'Mostrar más',
         boolTrue: 'true',
         boolFalse: 'false',
         itemLabel: 'Elemento',
@@ -659,7 +688,8 @@ export const es = {
         rows: 'filas',
         cellAria: 'Celda',
         numberInvalid: 'Número no válido',
-        cellNullHint: 'null'
+        cellNullHint: 'null',
+        showMore: 'Mostrar más filas'
       },
       code: {
         ariaLabel: 'Editor de código',
@@ -759,7 +789,9 @@ export const es = {
         tooBig: 'El archivo supera el tamaño máximo permitido (5 MB).',
         quota:
           'No hay espacio suficiente para importar el archivo. Exporta un backup o elimina algún nodo.',
-        genericError: 'No se pudo crear el nodo importado.'
+        genericError: 'No se pudo crear el nodo importado.',
+        dropTitle: 'Suelta el archivo para importarlo',
+        dropHint: 'JSON, TOML, XML, CSV o TS (máx. 5 MB)'
       },
       templates: {
         button: 'Desde plantilla',
@@ -938,6 +970,7 @@ export const es = {
         groups: {
           data: 'Datos',
           transform: 'Transformar',
+          text: 'Texto',
           logic: 'Lógica',
           http: 'HTTP',
           response: 'Respuesta'
@@ -948,11 +981,20 @@ export const es = {
           'data.update': 'Actualizar registro',
           'data.delete': 'Eliminar registro',
           'data.count': 'Contar registros',
+          'data.aggregate': 'Agregar valores (suma/media/min/max)',
           'transform.set': 'Construir objeto',
           'transform.filter': 'Filtrar arreglo',
           'transform.sort': 'Ordenar arreglo',
           'transform.find': 'Buscar primer elemento',
           'transform.map': 'Transformar cada elemento',
+          'transform.pick': 'Elegir claves de un objeto',
+          'transform.omit': 'Omitir claves de un objeto',
+          'transform.merge': 'Fusionar objetos',
+          'transform.jsonParse': 'Interpretar texto JSON',
+          'text.case': 'Cambiar mayúsculas o recortar',
+          'text.replace': 'Reemplazar texto',
+          'text.split': 'Dividir texto en arreglo',
+          'text.join': 'Unir arreglo en texto',
           loop: 'Bucle por elemento',
           condition: 'Condición if/else',
           'http.request': 'Petición HTTP',
@@ -979,6 +1021,10 @@ export const es = {
           conditionBranches: {
             label: 'Condición con dos ramas',
             description: 'condition con transform.set en then y else'
+          },
+          aggregateSet: {
+            label: 'Leer y sumar campo',
+            description: 'data.read + data.aggregate + transform.set'
           }
         },
         pickerEmpty: 'Sin pasos disponibles',
@@ -1032,7 +1078,30 @@ export const es = {
           loopItems: 'Elementos (expresión a arreglo)',
           loopItemName: 'Nombre del elemento (loop.<nombre>)',
           loopIndexName: 'Nombre del índice (loop.<nombre>)',
-          loopMaxIterations: 'Máximo de iteraciones'
+          loopMaxIterations: 'Máximo de iteraciones',
+          aggregateOp: 'Operación',
+          aggregateField: 'Campo numérico (opcional)',
+          source: 'Objeto (expresión)',
+          keys: 'Claves (separadas por comas)',
+          mergeItems: 'Arreglo de objetos (expresión)',
+          jsonValue: 'Texto JSON (expresión)',
+          textValue: 'Texto (expresión o valor)',
+          textMode: 'Modo',
+          search: 'Buscar',
+          replacement: 'Reemplazar por',
+          separator: 'Separador'
+        },
+        aggregateOps: {
+          sum: 'Suma',
+          avg: 'Media',
+          min: 'Mínimo',
+          max: 'Máximo',
+          count: 'Conteo'
+        },
+        textModes: {
+          upper: 'MAYÚSCULAS',
+          lower: 'minúsculas',
+          trim: 'Recortar espacios'
         },
         ops: {
           eq: 'igual a',

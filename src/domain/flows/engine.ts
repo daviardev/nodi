@@ -26,13 +26,29 @@ import {
   type RunResult,
   type StepResult,
   type TraceEntry,
+  type AggregateOp,
+  type DataAggregateConfig,
   type DataCountConfig,
+  type TextCaseConfig,
+  type TextJoinConfig,
+  type TextReplaceConfig,
+  type TextSplitConfig,
   type TransformFilterConfig,
   type TransformFindConfig,
+  type TransformJsonParseConfig,
   type TransformMapConfig,
+  type TransformMergeConfig,
+  type TransformPickConfig,
   type TransformSetConfig,
   type TransformSortConfig
 } from './types'
+
+function textValue(value: unknown, label: string): string {
+  if (value === null || value === undefined) return ''
+  if (typeof value === 'string') return value
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+  throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, `${label} necesita un texto.`)
+}
 
 type StepOutcome =
   | { kind: 'ok'; output: unknown }
@@ -410,6 +426,156 @@ async function executeStep(
       else if (isPlainObject(value)) count = Object.keys(value).length
       else if (value !== null && value !== undefined) count = 1
       return { kind: 'ok', output: count }
+    }
+
+    case 'data.aggregate': {
+      const config = resolveConfig<DataAggregateConfig>(step, warnings, expr)
+      const nodeId = requireString(config.nodeId, 'nodeId')
+      const value = await context.data.read({ nodeId, path: config.path })
+      const op: AggregateOp = config.op
+      const entries = Array.isArray(value)
+        ? value
+        : isPlainObject(value)
+          ? Object.values(value)
+          : value === null || value === undefined
+            ? []
+            : [value]
+      if (op === 'count') return { kind: 'ok', output: entries.length }
+      const numbers: number[] = []
+      for (const entry of entries) {
+        const raw = fieldValue(entry, config.field)
+        if (raw === undefined || raw === null || raw === '') continue
+        const numeric = typeof raw === 'number' ? raw : Number(raw)
+        if (Number.isFinite(numeric)) numbers.push(numeric)
+      }
+      if (numbers.length === 0) {
+        return { kind: 'ok', output: op === 'sum' ? 0 : null }
+      }
+      if (op === 'sum') return { kind: 'ok', output: numbers.reduce((a, b) => a + b, 0) }
+      if (op === 'avg') {
+        return {
+          kind: 'ok',
+          output: numbers.reduce((a, b) => a + b, 0) / numbers.length
+        }
+      }
+      if (op === 'min') return { kind: 'ok', output: Math.min(...numbers) }
+      return { kind: 'ok', output: Math.max(...numbers) }
+    }
+
+    case 'transform.pick': {
+      const config = resolveConfig<TransformPickConfig>(step, warnings, expr)
+      if (!isPlainObject(config.source)) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidConfig,
+          'transform.pick necesita un objeto en source.'
+        )
+      }
+      const output: Record<string, unknown> = {}
+      for (const key of config.keys) {
+        if (Object.prototype.hasOwnProperty.call(config.source, key)) {
+          output[key] = config.source[key]
+        }
+      }
+      return { kind: 'ok', output }
+    }
+
+    case 'transform.omit': {
+      const config = resolveConfig<TransformPickConfig>(step, warnings, expr)
+      if (!isPlainObject(config.source)) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidConfig,
+          'transform.omit necesita un objeto en source.'
+        )
+      }
+      const excluded = new Set(config.keys)
+      const output: Record<string, unknown> = {}
+      for (const key of Object.keys(config.source)) {
+        if (!excluded.has(key)) output[key] = config.source[key]
+      }
+      return { kind: 'ok', output }
+    }
+
+    case 'transform.merge': {
+      const config = resolveConfig<TransformMergeConfig>(step, warnings, expr)
+      if (!Array.isArray(config.items) || !config.items.every((item) => isPlainObject(item))) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidConfig,
+          'transform.merge necesita un arreglo de objetos en items.'
+        )
+      }
+      const output: Record<string, unknown> = {}
+      for (const item of config.items as Array<Record<string, unknown>>) {
+        for (const key of Object.keys(item)) output[key] = item[key]
+      }
+      return { kind: 'ok', output }
+    }
+
+    case 'transform.jsonParse': {
+      const config = resolveConfig<TransformJsonParseConfig>(step, warnings, expr)
+      if (typeof config.value !== 'string') {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidConfig,
+          'transform.jsonParse necesita un texto JSON.'
+        )
+      }
+      try {
+        return { kind: 'ok', output: JSON.parse(config.value) as unknown }
+      } catch {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidConfig,
+          'El texto de transform.jsonParse no es un JSON válido.'
+        )
+      }
+    }
+
+    case 'text.case': {
+      const config = resolveConfig<TextCaseConfig>(step, warnings, expr)
+      const text = textValue(config.value, 'text.case')
+      const output =
+        config.mode === 'upper'
+          ? text.toUpperCase()
+          : config.mode === 'lower'
+            ? text.toLowerCase()
+            : text.trim()
+      return { kind: 'ok', output }
+    }
+
+    case 'text.replace': {
+      const config = resolveConfig<TextReplaceConfig>(step, warnings, expr)
+      const text = textValue(config.value, 'text.replace')
+      if (config.search.length === 0) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidConfig,
+          'text.replace necesita un texto en search.'
+        )
+      }
+      const output =
+        config.all === false
+          ? text.replace(config.search, config.replacement)
+          : text.split(config.search).join(config.replacement)
+      return { kind: 'ok', output }
+    }
+
+    case 'text.split': {
+      const config = resolveConfig<TextSplitConfig>(step, warnings, expr)
+      const text = textValue(config.value, 'text.split')
+      return { kind: 'ok', output: text.split(config.separator) }
+    }
+
+    case 'text.join': {
+      const config = resolveConfig<TextJoinConfig>(step, warnings, expr)
+      if (!Array.isArray(config.array)) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidArray,
+          'text.join necesita un arreglo en array.'
+        )
+      }
+      return {
+        kind: 'ok',
+        output: config.array
+          .map((item) => (item === null || item === undefined ? '' : String(item)))
+          .join(config.separator)
+      }
     }
 
     case 'transform.set': {

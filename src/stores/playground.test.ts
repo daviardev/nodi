@@ -337,3 +337,42 @@ describe('playground store: mocks y colecciones', () => {
     expect(await adapter.listRequests()).toHaveLength(2)
   })
 })
+
+describe('playground store: variables de sesión y entornos importados', () => {
+  it('guarda o actualiza una variable de sesión suelta', async () => {
+    const { store } = makeSetup()
+    await store.getState().init()
+    store.getState().setSessionVariable('token', 'abc')
+    store.getState().setSessionVariable('otro', '1')
+    store.getState().setSessionVariable('token', 'def')
+    expect(store.getState().sessionVariables).toEqual([
+      { key: 'token', value: 'def', enabled: true },
+      { key: 'otro', value: '1', enabled: true }
+    ])
+    store.getState().setSessionVariable('   ', 'x')
+    expect(store.getState().sessionVariables).toHaveLength(2)
+  })
+
+  it('importa un entorno: persiste lo no secreto y pasa los secretos a sesión', async () => {
+    const { store, adapter } = makeSetup()
+    await store.getState().init()
+    const result = await store.getState().importEnvironment({
+      name: 'Local',
+      variables: [
+        { key: 'baseUrl', value: 'https://api.ejemplo.dev', enabled: true },
+        { key: 'token', value: 'secreto', enabled: true, secret: true }
+      ]
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.value.name).toBe('Local')
+    expect(result.value.variables).toEqual([
+      { key: 'baseUrl', value: 'https://api.ejemplo.dev', enabled: true }
+    ])
+    expect(store.getState().sessionVariables).toEqual([
+      { key: 'token', value: 'secreto', enabled: true }
+    ])
+    expect(store.getState().activeEnvironmentId).toBe(result.value.id)
+    expect(await adapter.listEnvironments()).toHaveLength(1)
+  })
+})

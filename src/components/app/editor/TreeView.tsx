@@ -50,6 +50,7 @@ interface RootEntry {
 const copy = es.app.editor.tree
 const actions = es.app.editor.actions
 const searchCopy = es.app.editor.search
+const ROOT_PAGE = 100
 
 export function TreeView() {
   const node = useEditorStore((state) => state.node)
@@ -62,6 +63,7 @@ export function TreeView() {
   const [searchQuery, setSearchQuery] = useState('')
   const [replacement, setReplacement] = useState('')
   const [currentMatch, setCurrentMatch] = useState(0)
+  const [rootVisible, setRootVisible] = useState(ROOT_PAGE)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -75,6 +77,7 @@ export function TreeView() {
     setSearchQuery('')
     setReplacement('')
     setCurrentMatch(0)
+    setRootVisible(ROOT_PAGE)
   }, [nodeId])
 
   const data = node?.data ?? null
@@ -95,6 +98,7 @@ export function TreeView() {
 
   useEffect(() => {
     setCurrentMatch(0)
+    setRootVisible(ROOT_PAGE)
   }, [searchQuery])
 
   useEffect(() => {
@@ -279,6 +283,8 @@ export function TreeView() {
   const rootEntries = visibleKeys
     ? rootEntriesAll.filter((entry) => visibleKeys.has(pathKey(entry.path)))
     : rootEntriesAll
+  const shownRootEntries = rootEntries.slice(0, rootVisible)
+  const hiddenRootCount = rootEntries.length - shownRootEntries.length
 
   const onDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
@@ -392,10 +398,10 @@ export function TreeView() {
               ) : (
                 <div className="tree-children tree-root-children" role="group">
                   <SortableContext
-                    items={rootEntries.map((entry) => pathKey(entry.path))}
+                    items={shownRootEntries.map((entry) => pathKey(entry.path))}
                     strategy={verticalListSortingStrategy}
                   >
-                    {rootEntries.map((entry) => (
+                    {shownRootEntries.map((entry) => (
                       <TreeRow
                         key={pathKey(entry.path)}
                         path={entry.path}
@@ -409,6 +415,15 @@ export function TreeView() {
                   </SortableContext>
                 </div>
               )}
+              {hiddenRootCount > 0 ? (
+                <button
+                  type="button"
+                  className="tree-add-inline tree-show-more"
+                  onClick={() => setRootVisible((count) => count + ROOT_PAGE)}
+                >
+                  {copy.showMore} ({hiddenRootCount})
+                </button>
+              ) : null}
               {!searchActive ? (
                 <button
                   type="button"

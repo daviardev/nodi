@@ -4,6 +4,7 @@ import {
   createDefaultRequest,
   type Environment,
   type EnvironmentPatch,
+  type EnvironmentVariable,
   type KeyValueEntry,
   type MockResponse,
   type NewSavedRequestInput,
@@ -93,6 +94,11 @@ export interface PlaygroundState {
   updateEnvironment: (id: string, patch: EnvironmentPatch) => Promise<PlaygroundResult<Environment>>
   deleteEnvironment: (id: string) => Promise<PlaygroundResult<void>>
   setSessionVariables: (rows: KeyValueEntry[]) => void
+  setSessionVariable: (key: string, value: string) => void
+  importEnvironment: (input: {
+    name: string
+    variables: EnvironmentVariable[]
+  }) => Promise<PlaygroundResult<Environment>>
 
   refreshLocalApis: () => Promise<void>
   useLocalEndpoint: (apiId: string, endpointId: string) => Promise<boolean>
@@ -382,6 +388,44 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
 
       setSessionVariables(rows) {
         set({ sessionVariables: rows.map((row) => ({ ...row })) })
+      },
+
+      setSessionVariable(key, value) {
+        const trimmed = key.trim()
+        if (trimmed.length === 0) return
+        const existing = get().sessionVariables
+        const next = existing.some((row) => row.key === trimmed)
+          ? existing.map((row) => (row.key === trimmed ? { ...row, value, enabled: true } : row))
+          : [...existing, { key: trimmed, value, enabled: true }]
+        set({ sessionVariables: next })
+      },
+
+      async importEnvironment(input) {
+        const name = input.name.trim().slice(0, 120) || 'Entorno importado'
+        const persisted = input.variables
+          .filter((variable) => !variable.secret && variable.key.trim().length > 0)
+          .map((variable) => ({ ...variable, key: variable.key.trim(), enabled: true }))
+        const secrets = input.variables
+          .filter((variable) => variable.secret && variable.key.trim().length > 0)
+          .map((variable) => ({ ...variable, key: variable.key.trim(), enabled: true }))
+        try {
+          const created = await getAdapter().createEnvironment({ name, variables: persisted })
+          if (secrets.length > 0) {
+            const existing = get().sessionVariables
+            const secretKeys = new Set(secrets.map((row) => row.key))
+            set({
+              sessionVariables: [
+                ...existing.filter((row) => !secretKeys.has(row.key)),
+                ...secrets.map((row) => ({ key: row.key, value: row.value, enabled: true }))
+              ]
+            })
+          }
+          await refreshCollections()
+          set({ activeEnvironmentId: created.id })
+          return { ok: true, value: created }
+        } catch (error) {
+          return handleStorageError(error)
+        }
       },
 
       async refreshLocalApis() {

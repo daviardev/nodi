@@ -16,7 +16,7 @@ La respuesta muestra estado, tiempo, tamaño, cabeceras y cuerpo con resaltado J
 ## Variables y entornos
 
 - Usa `{{nombre}}` en URL, params, headers, body y auth. Los campos de URL, headers, params y auth sugieren las variables disponibles con autocompletado del navegador.
-- **Entornos:** se guardan en `nodi:v1` (sin variables marcadas como secretas).
+- **Entornos:** se guardan en `nodi:v1` (sin variables marcadas como secretas). Puedes **importar un entorno de Postman** (JSON) desde **Variables y entornos**: las variables normales se guardan en el entorno y las marcadas como `secret` pasan a variables de sesión en memoria.
 - **Variables de sesión:** viven solo en memoria y no se persisten.
 - Si falta una variable, el placeholder se conserva y se muestra un aviso con las variables sin definir.
 
@@ -24,9 +24,13 @@ La respuesta muestra estado, tiempo, tamaño, cabeceras y cuerpo con resaltado J
 
 - Guarda peticiones con **Guardar** (`⌘S` / `Ctrl+S`), con búsqueda, duplicar y eliminar.
 - **Carpetas:** asigna una carpeta a cada petición (con sugerencias de las existentes) y el sidebar las agrupa por carpeta.
-- **Colecciones Postman:** importa una colección v2.0/v2.1 exportada como JSON (carpetas, método, URL, query, headers, body y auth bearer/basic/apiKey) y exporta tus peticiones guardadas como colección Postman (`nodi-coleccion.json`).
+- **Colecciones Postman y OpenAPI:** importa una colección Postman v2.0/v2.1 exportada como JSON (carpetas, método, URL, query, headers, body y auth bearer/basic/apiKey) o un documento **OpenAPI 3.x** (convierte paths, query, headers y body de ejemplo en peticiones guardadas con su URL base) y exporta tus peticiones guardadas como colección Postman (`nodi-coleccion.json`).
 - **Mocks:** guarda una respuesta recibida como **mock** en la petición y activa **Usar mock** para volver a probar sin red, incluso si la API no está disponible.
 - El historial guarda las últimas **20** ejecuciones en memoria de la sesión.
+
+## Extraer variables de la respuesta
+
+En la pestaña **Body** de una respuesta interpretable como árbol, escribe un nombre y una ruta JSON (`data.token`, `items[0].id`, `["clave con espacio"]`) y pulsa **Guardar variable**: el valor se guarda como variable de sesión `{{nombre}}` para encadenar la siguiente petición.
 
 ## Convertir respuesta en nodo
 
