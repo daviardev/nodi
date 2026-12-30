@@ -11,6 +11,7 @@ import { Sheet } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
 import { apiSlugSchema, slugifyResource, type ApiProject } from '@/domain/api'
 import { es } from '@/i18n/es'
+import { localizeMessage } from '@/i18n/translate'
 import { useApisStore } from '@/stores/apis'
 
 const copy = es.app.apis
@@ -183,7 +184,7 @@ export function ApisScreen() {
         toast(copy.imported, { tone: 'success' })
         navigate(`/app/apis/${result.value.id}`)
       } else {
-        toast(`${copy.importError} ${result.message}`, { tone: 'error' })
+        toast(`${copy.importError} ${localizeMessage(result.message)}`, { tone: 'error' })
       }
     } catch {
       toast(copy.importError, { tone: 'error' })

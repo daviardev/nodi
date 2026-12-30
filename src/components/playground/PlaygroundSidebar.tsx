@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Copy, Download, Plus, Trash2, Upload } from 'lucide-react'
+import { Copy, Download, Plus, Star, Trash2, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -41,6 +41,8 @@ export function PlaygroundSidebar() {
   const duplicateCurrent = usePlaygroundStore((state) => state.duplicateCurrent)
   const deleteSaved = usePlaygroundStore((state) => state.deleteSaved)
   const clearHistory = usePlaygroundStore((state) => state.clearHistory)
+  const toggleHistoryFavorite = usePlaygroundStore((state) => state.toggleHistoryFavorite)
+  const replayHistory = usePlaygroundStore((state) => state.replayHistory)
   const localApis = usePlaygroundStore((state) => state.localApis)
   const useLocalEndpoint = usePlaygroundStore((state) => state.useLocalEndpoint)
   const importRequests = usePlaygroundStore((state) => state.importRequests)
@@ -273,11 +275,20 @@ export function PlaygroundSidebar() {
           ) : (
             <ul className="pg-history-list">
               {history.map((entry) => (
-                <li key={entry.id} className="pg-history-item">
+                <li
+                  key={entry.id}
+                  className={`pg-history-item${entry.favorite ? ' is-favorite' : ''}`}
+                >
                   <span className="pg-method-badge" data-method={entry.method}>
                     {entry.method}
                   </span>
-                  <span className="pg-history-info">
+                  <button
+                    type="button"
+                    className="pg-history-info"
+                    title={copy.historyReplay}
+                    aria-label={`${copy.historyReplay}: ${entry.name}`}
+                    onClick={() => replayHistory(entry.id)}
+                  >
                     <span className="pg-history-name">{entry.name}</span>
                     <span className="pg-history-url">{entry.url}</span>
                     <span className="pg-history-meta">
@@ -297,7 +308,23 @@ export function PlaygroundSidebar() {
                         </span>
                       )}
                     </span>
-                  </span>
+                  </button>
+                  <IconButton
+                    label={
+                      entry.favorite
+                        ? `${copy.historyUnfavorite}: ${entry.name}`
+                        : `${copy.historyFavorite}: ${entry.name}`
+                    }
+                    size="sm"
+                    className="pg-history-fav"
+                    onClick={() => toggleHistoryFavorite(entry.id)}
+                  >
+                    <Star
+                      size={14}
+                      fill={entry.favorite ? 'currentColor' : 'none'}
+                      aria-hidden="true"
+                    />
+                  </IconButton>
                 </li>
               ))}
             </ul>

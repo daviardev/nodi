@@ -311,7 +311,7 @@ export function TreeView() {
 
   return (
     <>
-      <div className="tree-view" data-tree-root="" role="tree" aria-label={copy.ariaLabel}>
+      <div className="tree-view">
         <div className="tree-toolbar">
           {rootIsObject || rootIsArray ? (
             <>
@@ -384,73 +384,75 @@ export function TreeView() {
             </button>
           </div>
         </div>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-          {rootIsObject || rootIsArray ? (
-            <>
-              {rootEntries.length === 0 ? (
-                <p className="tree-empty">
-                  {searchActive
-                    ? searchCopy.noMatches
-                    : rootIsArray
-                      ? copy.emptyArray
-                      : copy.emptyObject}
-                </p>
-              ) : (
-                <div className="tree-children tree-root-children" role="group">
-                  <SortableContext
-                    items={shownRootEntries.map((entry) => pathKey(entry.path))}
-                    strategy={verticalListSortingStrategy}
+        <div className="tree-tree" data-tree-root="" role="region" aria-label={copy.ariaLabel}>
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            {rootIsObject || rootIsArray ? (
+              <>
+                {rootEntries.length === 0 ? (
+                  <p className="tree-empty">
+                    {searchActive
+                      ? searchCopy.noMatches
+                      : rootIsArray
+                        ? copy.emptyArray
+                        : copy.emptyObject}
+                  </p>
+                ) : (
+                  <div className="tree-children tree-root-children" role="group">
+                    <SortableContext
+                      items={shownRootEntries.map((entry) => pathKey(entry.path))}
+                      strategy={verticalListSortingStrategy}
+                    >
+                      {shownRootEntries.map((entry) => (
+                        <TreeRow
+                          key={pathKey(entry.path)}
+                          path={entry.path}
+                          labelKey={entry.key}
+                          value={entry.value}
+                          depth={0}
+                          isArrayItem={rootIsArray}
+                          ctx={ctx}
+                        />
+                      ))}
+                    </SortableContext>
+                  </div>
+                )}
+                {hiddenRootCount > 0 ? (
+                  <button
+                    type="button"
+                    className="tree-add-inline tree-show-more"
+                    onClick={() => setRootVisible((count) => count + ROOT_PAGE)}
                   >
-                    {shownRootEntries.map((entry) => (
-                      <TreeRow
-                        key={pathKey(entry.path)}
-                        path={entry.path}
-                        labelKey={entry.key}
-                        value={entry.value}
-                        depth={0}
-                        isArrayItem={rootIsArray}
-                        ctx={ctx}
-                      />
-                    ))}
-                  </SortableContext>
-                </div>
-              )}
-              {hiddenRootCount > 0 ? (
-                <button
-                  type="button"
-                  className="tree-add-inline tree-show-more"
-                  onClick={() => setRootVisible((count) => count + ROOT_PAGE)}
-                >
-                  {copy.showMore} ({hiddenRootCount})
-                </button>
-              ) : null}
-              {!searchActive ? (
-                <button
-                  type="button"
-                  className="tree-add-inline tree-add-root"
-                  onClick={() => addToContainer([])}
-                >
-                  <Plus size={13} aria-hidden="true" />
-                  {rootIsArray ? actions.addItem : actions.addField}
-                </button>
-              ) : null}
-            </>
-          ) : (
-            <div className="tree-root-primitive">
-              <SortableContext items={[pathKey([])]} strategy={verticalListSortingStrategy}>
-                <TreeRow
-                  path={[]}
-                  labelKey={copy.rootLabel}
-                  value={data}
-                  depth={0}
-                  isRoot
-                  isArrayItem={false}
-                  ctx={ctx}
-                />
-              </SortableContext>
-            </div>
-          )}
-        </DndContext>
+                    {copy.showMore} ({hiddenRootCount})
+                  </button>
+                ) : null}
+                {!searchActive ? (
+                  <button
+                    type="button"
+                    className="tree-add-inline tree-add-root"
+                    onClick={() => addToContainer([])}
+                  >
+                    <Plus size={13} aria-hidden="true" />
+                    {rootIsArray ? actions.addItem : actions.addField}
+                  </button>
+                ) : null}
+              </>
+            ) : (
+              <div className="tree-root-primitive">
+                <SortableContext items={[pathKey([])]} strategy={verticalListSortingStrategy}>
+                  <TreeRow
+                    path={[]}
+                    labelKey={copy.rootLabel}
+                    value={data}
+                    depth={0}
+                    isRoot
+                    isArrayItem={false}
+                    ctx={ctx}
+                  />
+                </SortableContext>
+              </div>
+            )}
+          </DndContext>
+        </div>
       </div>
 
       {menu && menuValueResult?.ok ? (

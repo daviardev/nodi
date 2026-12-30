@@ -7,8 +7,9 @@ import {
   type KeyboardEvent,
   type PointerEvent
 } from 'react'
-import { LocateFixed, Maximize2, Minus, Plus } from 'lucide-react'
+import { Download, FileImage, LocateFixed, Maximize2, Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { useToast } from '@/components/ui/Toast'
 import {
   formatGraphPath,
   formatGraphValue,
@@ -44,7 +45,9 @@ function shortLabel(label: string): string {
 
 export function GraphView() {
   const node = useEditorStore((state) => state.node)
+  const { toast } = useToast()
   const containerRef = useRef<HTMLDivElement>(null)
+  const svgRef = useRef<SVGSVGElement>(null)
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
   const [selected, setSelected] = useState<Path | null>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
@@ -289,6 +292,107 @@ export function GraphView() {
     }
   }
 
+  const buildExportSvg = (): string | null => {
+    const source = svgRef.current
+    if (!source) return null
+    const width = Math.max(320, Math.round(size.width || 1000))
+    const height = Math.max(240, Math.round(size.height || 560))
+    const clone = source.cloneNode(true) as SVGSVGElement
+    const sourceElements = [source, ...Array.from(source.querySelectorAll('*'))]
+    const cloneElements = [clone, ...Array.from(clone.querySelectorAll('*'))]
+    const props = [
+      'fill',
+      'fill-opacity',
+      'stroke',
+      'stroke-width',
+      'stroke-opacity',
+      'stroke-dasharray',
+      'opacity',
+      'font-family',
+      'font-size',
+      'font-weight',
+      'letter-spacing',
+      'text-anchor',
+      'display'
+    ]
+    sourceElements.forEach((element, index) => {
+      const target = cloneElements[index] as SVGElement | undefined
+      if (!target) return
+      const computed = getComputedStyle(element)
+      const style = props.map((prop) => `${prop}:${computed.getPropertyValue(prop)}`).join(';')
+      target.setAttribute('style', style)
+    })
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    clone.setAttribute('width', String(width))
+    clone.setAttribute('height', String(height))
+    clone.setAttribute('viewBox', `0 0 ${width} ${height}`)
+    const rootStyle = getComputedStyle(document.documentElement)
+    const background = rootStyle.getPropertyValue('--nodi-surface').trim() || '#ffffff'
+    const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+    rect.setAttribute('width', '100%')
+    rect.setAttribute('height', '100%')
+    rect.setAttribute('fill', background)
+    clone.insertBefore(rect, clone.firstChild)
+    const title = document.createElementNS('http://www.w3.org/2000/svg', 'title')
+    title.textContent = node?.name ?? 'Nodi'
+    clone.insertBefore(title, clone.firstChild)
+    return new XMLSerializer().serializeToString(clone)
+  }
+
+  const saveBlob = (blob: Blob, filename: string) => {
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = filename
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  const handleExportSvg = () => {
+    const text = buildExportSvg()
+    if (!text || !node) {
+      toast(copy.exportError, { tone: 'error' })
+      return
+    }
+    saveBlob(new Blob([text], { type: 'image/svg+xml;charset=utf-8' }), `${node.name}-grafo.svg`)
+    toast(copy.exported, { tone: 'success', detail: `${node.name}-grafo.svg` })
+  }
+
+  const handleExportPng = async () => {
+    const text = buildExportSvg()
+    if (!text || !node) {
+      toast(copy.exportError, { tone: 'error' })
+      return
+    }
+    try {
+      const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml;charset=utf-8' }))
+      const image = new Image()
+      await new Promise<void>((resolve, reject) => {
+        image.onload = () => resolve()
+        image.onerror = () => reject(new Error('No image'))
+        image.src = url
+      })
+      const width = Math.max(320, Math.round(size.width || 1000))
+      const height = Math.max(240, Math.round(size.height || 560))
+      const canvas = document.createElement('canvas')
+      canvas.width = width * 2
+      canvas.height = height * 2
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('No canvas')
+      context.scale(2, 2)
+      context.drawImage(image, 0, 0, width, height)
+      URL.revokeObjectURL(url)
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+      if (!blob) throw new Error('No blob')
+      saveBlob(blob, `${node.name}-grafo.png`)
+      toast(copy.exported, { tone: 'success', detail: `${node.name}-grafo.png` })
+    } catch {
+      toast(copy.exportError, { tone: 'error' })
+    }
+  }
+
   if (!node) return null
 
   const selectedValue = selected !== null ? getAtPath(node.data, selected) : null
@@ -346,6 +450,26 @@ export function GraphView() {
           >
             {copy.fit}
           </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<Download size={14} aria-hidden="true" />}
+            onClick={handleExportSvg}
+            aria-label={copy.exportSvg}
+            title={copy.exportSvg}
+          >
+            <span className="sr-only">{copy.exportSvg}</span>
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<FileImage size={14} aria-hidden="true" />}
+            onClick={() => void handleExportPng()}
+            aria-label={copy.exportPng}
+            title={copy.exportPng}
+          >
+            <span className="sr-only">{copy.exportPng}</span>
+          </Button>
         </div>
       </div>
 
@@ -364,8 +488,9 @@ export function GraphView() {
         onPointerCancel={endDrag}
       >
         <svg
+          ref={svgRef}
           className="graph-svg"
-          role="img"
+          role="group"
           aria-label={copy.ariaLabel}
           width="100%"
           height="100%"
@@ -411,9 +536,11 @@ export function GraphView() {
                   transform={`translate(${graphNode.x} ${graphNode.y})`}
                   role="button"
                   tabIndex={0}
-                  aria-label={`${formatGraphPath(graphNode.path)} · ${graphNode.preview}${
+                  aria-label={`${label} · ${graphNode.preview}${
                     graphNode.childCount > 0
-                      ? ` · ${graphNode.collapsed ? copy.expand : copy.collapse}`
+                      ? ` · ${graphNode.collapsed ? '+' : ''}${graphNode.childCount} · ${
+                          graphNode.collapsed ? copy.expand : copy.collapse
+                        }`
                       : ''
                   }`}
                   onClick={() => toggleNode(graphNode)}

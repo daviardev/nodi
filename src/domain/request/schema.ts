@@ -36,6 +36,32 @@ export const mockResponseSchema = z.object({
   savedAt: z.string()
 })
 
+export const historyRequestSnapshotSchema = z.object({
+  method: requestMethodSchema,
+  url: z.string(),
+  params: z.array(keyValueEntrySchema),
+  headers: z.array(keyValueEntrySchema),
+  body: requestBodySchema,
+  auth: authConfigSchema,
+  folder: z.string().nullable().optional()
+})
+
+export const storedHistoryEntrySchema = z.object({
+  id: z.string().min(1),
+  at: z.string().min(1),
+  name: z.string(),
+  method: requestMethodSchema,
+  url: z.string(),
+  status: z.number().int().nullable(),
+  statusText: z.string().optional(),
+  durationMs: z.number().nonnegative(),
+  ok: z.boolean(),
+  error: z.string().optional(),
+  local: z.boolean().optional(),
+  favorite: z.boolean().optional(),
+  request: historyRequestSnapshotSchema.optional()
+})
+
 export const savedRequestSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(120),

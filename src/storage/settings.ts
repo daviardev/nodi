@@ -17,6 +17,7 @@ export interface WorkspaceSettings {
   theme: ThemePreference
   reduceMotion: boolean
   language: AppLanguage
+  autoVersions: boolean
 }
 
 export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
@@ -24,7 +25,8 @@ export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
   defaultEditorView: 'tree',
   theme: 'light',
   reduceMotion: false,
-  language: 'es'
+  language: 'es',
+  autoVersions: false
 }
 
 export const workspaceSettingsSchema: z.ZodType<WorkspaceSettings> = z.object({
@@ -32,7 +34,8 @@ export const workspaceSettingsSchema: z.ZodType<WorkspaceSettings> = z.object({
   defaultEditorView: z.enum(EDITOR_VIEW_IDS).default('tree'),
   theme: z.enum(THEME_PREFERENCES).default('light'),
   reduceMotion: z.boolean().default(false),
-  language: z.enum(LANGUAGES).default('es')
+  language: z.enum(LANGUAGES).default('es'),
+  autoVersions: z.boolean().default(false)
 })
 
 /** Normaliza las preferencias guardadas; cualquier valor ausente/inválido vuelve al default. */

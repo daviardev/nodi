@@ -5,6 +5,7 @@ import type { SerializeResult } from '@/domain/formats'
 import { formatPath } from '@/domain/node/path'
 import type { FormatId } from '@/domain/node/types'
 import { es } from '@/i18n/es'
+import { localizeMessage, localizeWarning } from '@/i18n/translate'
 
 export interface PendingFormatChange {
   from: FormatId
@@ -54,7 +55,7 @@ export function FormatLossDialog({ pending, onCancel, onConfirm }: FormatLossDia
               <li key={`${warning.code}-${index}`} className="ws-warning">
                 <AlertTriangle size={14} aria-hidden="true" />
                 <span>
-                  {warning.message}
+                  {localizeWarning(warning)}
                   {warning.path && warning.path.length > 0 ? (
                     <code> ({formatPath(warning.path)})</code>
                   ) : null}
@@ -68,7 +69,7 @@ export function FormatLossDialog({ pending, onCancel, onConfirm }: FormatLossDia
           <AlertTriangle size={16} aria-hidden="true" />
           <div>
             <strong>{result.error.code}</strong>
-            <p>{result.error.message}</p>
+            <p>{localizeMessage(result.error.message)}</p>
           </div>
         </div>
       )}

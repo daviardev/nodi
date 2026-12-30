@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Play, RotateCcw } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
 import { Input } from '@/components/ui/Input'
 import { Badge, type BadgeTone } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
@@ -11,6 +11,7 @@ import { buildSamplePath, buildSampleRequest } from '@/domain/api'
 import type { ApiEndpoint, EndpointRequestData } from '@/domain/api/types'
 import type { RunResult } from '@/domain/flows/types'
 import { es } from '@/i18n/es'
+import { localizeMessage } from '@/i18n/translate'
 import { useApisStore } from '@/stores/apis'
 import { JsonTextarea } from './JsonTextarea'
 
@@ -95,6 +96,22 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
   const [resultTab, setResultTab] = useState('body')
   const [expectStatus, setExpectStatus] = useState('')
   const [expectContains, setExpectContains] = useState('')
+  const [traceIndex, setTraceIndex] = useState<number | null>(null)
+  const [tracePlaying, setTracePlaying] = useState(false)
+
+  useEffect(() => {
+    if (!tracePlaying || !result) return
+    if (traceIndex === null) {
+      setTraceIndex(0)
+      return
+    }
+    if (traceIndex >= result.trace.length - 1) {
+      setTracePlaying(false)
+      return
+    }
+    const timer = window.setTimeout(() => setTraceIndex(traceIndex + 1), 650)
+    return () => window.clearTimeout(timer)
+  }, [tracePlaying, traceIndex, result])
 
   const update = (field: keyof typeof sample, value: string) => {
     setSample((prev) => ({ ...prev, [field]: value }))
@@ -105,6 +122,8 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
     setSampleVersion((version) => version + 1)
     setErrors({})
     setResult(null)
+    setTraceIndex(null)
+    setTracePlaying(false)
   }
 
   const handleRun = async () => {
@@ -140,6 +159,8 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
       })
       setResult(run)
       setResultTab('body')
+      setTraceIndex(null)
+      setTracePlaying(false)
       const totalMs = run.trace.reduce((total, entry) => total + entry.durationMs, 0)
       toast(run.status < 400 ? copy.success : copy.error, {
         tone: run.status < 400 ? 'success' : 'error',
@@ -361,39 +382,102 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
             result.trace.length === 0 ? (
               <p className="ap-panel-empty">{copy.traceEmpty}</p>
             ) : (
-              <ol className="ap-trace">
-                {result.trace.map((entry, index) => (
-                  <li
-                    key={`${entry.stepId}-${index}`}
-                    className={entry.ok ? 'ap-trace-item is-ok' : 'ap-trace-item is-error'}
+              <>
+                <div className="ap-trace-controls">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={
+                      tracePlaying ? (
+                        <Pause size={14} aria-hidden="true" />
+                      ) : (
+                        <Play size={14} aria-hidden="true" />
+                      )
+                    }
+                    onClick={() => {
+                      if (tracePlaying) setTracePlaying(false)
+                      else {
+                        if (traceIndex === null || traceIndex >= result.trace.length - 1) {
+                          setTraceIndex(0)
+                        }
+                        setTracePlaying(true)
+                      }
+                    }}
                   >
-                    <div className="ap-trace-head">
-                      <span className="ap-trace-status" aria-hidden="true">
-                        {entry.ok ? '✓' : '✗'}
-                      </span>
-                      <strong>{entry.name || entry.stepId}</strong>
-                      <code>{entry.type}</code>
-                      <span className="ap-trace-ms">{entry.durationMs} ms</span>
-                    </div>
-                    {entry.ok ? (
-                      entry.outputPreview !== undefined ? (
-                        <pre className="ap-trace-output">
-                          {JSON.stringify(entry.outputPreview, null, 2)}
-                        </pre>
-                      ) : null
-                    ) : (
-                      <p className="ap-trace-error">{entry.error}</p>
-                    )}
-                    {entry.warnings && entry.warnings.length > 0 ? (
-                      <ul className="ap-trace-warnings">
-                        {entry.warnings.map((warning, warningIndex) => (
-                          <li key={warningIndex}>{warning}</li>
-                        ))}
-                      </ul>
-                    ) : null}
-                  </li>
-                ))}
-              </ol>
+                    {tracePlaying ? copy.tracePause : copy.tracePlay}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={<SkipBack size={14} aria-hidden="true" />}
+                    aria-label={copy.tracePrev}
+                    disabled={traceIndex === null || traceIndex <= 0}
+                    onClick={() => {
+                      setTracePlaying(false)
+                      setTraceIndex((index) => Math.max(0, (index ?? 0) - 1))
+                    }}
+                  >
+                    <span className="sr-only">{copy.tracePrev}</span>
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={<SkipForward size={14} aria-hidden="true" />}
+                    aria-label={copy.traceNext}
+                    disabled={traceIndex === null || traceIndex >= result.trace.length - 1}
+                    onClick={() => {
+                      setTracePlaying(false)
+                      setTraceIndex((index) => Math.min(result.trace.length - 1, (index ?? -1) + 1))
+                    }}
+                  >
+                    <span className="sr-only">{copy.traceNext}</span>
+                  </Button>
+                  <span className="ap-trace-step" aria-live="polite">
+                    {copy.traceStep
+                      .replace('{current}', String((traceIndex ?? -1) + 1))
+                      .replace('{total}', String(result.trace.length))}
+                  </span>
+                </div>
+                <ol className="ap-trace">
+                  {result.trace.map((entry, index) => (
+                    <li
+                      key={`${entry.stepId}-${index}`}
+                      className={`${entry.ok ? 'ap-trace-item is-ok' : 'ap-trace-item is-error'}${
+                        traceIndex === index ? ' is-current' : ''
+                      }`}
+                      onClick={() => {
+                        setTracePlaying(false)
+                        setTraceIndex(index)
+                      }}
+                    >
+                      <div className="ap-trace-head">
+                        <span className="ap-trace-status" aria-hidden="true">
+                          {entry.ok ? '✓' : '✗'}
+                        </span>
+                        <strong>{entry.name || entry.stepId}</strong>
+                        <code>{entry.type}</code>
+                        <span className="ap-trace-ms">{entry.durationMs} ms</span>
+                      </div>
+                      {entry.ok ? (
+                        entry.outputPreview !== undefined ? (
+                          <pre className="ap-trace-output">
+                            {JSON.stringify(entry.outputPreview, null, 2)}
+                          </pre>
+                        ) : null
+                      ) : (
+                        <p className="ap-trace-error">{localizeMessage(entry.error ?? '')}</p>
+                      )}
+                      {entry.warnings && entry.warnings.length > 0 ? (
+                        <ul className="ap-trace-warnings">
+                          {entry.warnings.map((warning, warningIndex) => (
+                            <li key={warningIndex}>{warning}</li>
+                          ))}
+                        </ul>
+                      ) : null}
+                    </li>
+                  ))}
+                </ol>
+              </>
             )
           ) : null}
 
@@ -403,7 +487,7 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
             ) : (
               <ul className="ap-logs">
                 {result.logs.map((line, index) => (
-                  <li key={index}>{line}</li>
+                  <li key={index}>{localizeMessage(line)}</li>
                 ))}
               </ul>
             )

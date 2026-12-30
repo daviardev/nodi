@@ -97,7 +97,6 @@ export function TreeRow({
   const collapsed = searchActive ? false : ctx.collapsed.has(rowId)
   const isMatch = ctx.searchMatched.has(rowId)
   const isCurrent = ctx.searchCurrent === rowId
-  const expanded = isContainer && hasChildren && !collapsed
   const label = formatPath(path)
 
   const canEditKey = !isRoot && !isArrayItem && typeof labelKey === 'string'
@@ -215,13 +214,15 @@ export function TreeRow({
   }
 
   return (
-    <div ref={setNodeRef} style={style} className={`tree-node${isDragging ? ' is-dragging' : ''}`}>
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`tree-node${isDragging ? ' is-dragging' : ''}`}
+      role="none"
+    >
       <div
         ref={rowRef}
         className={`tree-row${isMatch ? ' is-match' : ''}${isCurrent ? ' is-current-match' : ''}`}
-        role="treeitem"
-        aria-level={depth + 1}
-        aria-expanded={isContainer && hasChildren ? expanded : undefined}
         tabIndex={0}
         data-tree-row=""
         data-tree-path={rowId}

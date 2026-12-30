@@ -54,7 +54,10 @@ test.describe('regresión visual · escritorio', () => {
 
   test('isla dinámica: aviso de estado guardado plegado y expandido', async ({ page }) => {
     await page.goto('/app/ajustes', { waitUntil: 'networkidle' })
-    const toggle = page.locator('.st-toggle-row input[type="checkbox"]')
+    const toggle = page
+      .locator('.st-toggle-row')
+      .filter({ hasText: 'Reducir animaciones' })
+      .locator('input[type="checkbox"]')
     await expect(toggle).toBeVisible()
     await toggle.click()
     const island = page.locator('.ui-island')

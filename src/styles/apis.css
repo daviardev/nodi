@@ -1347,3 +1347,118 @@
   font-weight: 500;
   color: var(--nodi-text-soft);
 }
+
+/* ─── Mapa del flujo y reproducción de traza ──────── */
+.ap-flow-switch {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding: 3px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-bg);
+}
+
+.ap-flow-switch-btn {
+  padding: 5px 12px;
+  border: 0;
+  border-radius: var(--nodi-radius-pill);
+  background: transparent;
+  color: var(--nodi-text-soft);
+  font-family: var(--nodi-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ap-flow-switch-btn.is-active {
+  background: var(--nodi-brand-solid);
+  color: var(--nodi-on-solid);
+}
+
+.ap-flow-map {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--nodi-border-soft);
+  border-radius: var(--nodi-radius-card);
+  background: var(--nodi-bg);
+}
+
+.ap-map-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ap-map-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 16px;
+  border-left: 1px dashed var(--nodi-border-strong);
+}
+
+.ap-map-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-surface);
+  box-shadow: var(--nodi-shadow-card);
+  font-size: 12px;
+}
+
+.ap-map-step strong {
+  color: var(--nodi-ink);
+}
+
+.ap-map-step code {
+  color: var(--nodi-text-muted);
+  font-family: var(--nodi-font-mono);
+  font-size: 10.5px;
+}
+
+.ap-map-type {
+  padding: 2px 7px;
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-brand-soft);
+  color: var(--nodi-brand);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.ap-map-branch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10.5px;
+  color: var(--nodi-text-muted);
+}
+
+.ap-trace-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.ap-trace-step {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--nodi-text-muted);
+}
+
+.ap-trace-item.is-current {
+  border-color: var(--nodi-brand);
+  background: var(--nodi-brand-soft);
+}

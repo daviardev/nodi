@@ -1386,3 +1386,27 @@
   font-family: var(--nodi-font-mono);
   font-size: 11px;
 }
+
+.pg-history-info {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pg-history-info:hover .pg-history-name {
+  color: var(--nodi-brand);
+}
+
+.pg-history-fav {
+  flex-shrink: 0;
+}
+
+.pg-history-item.is-favorite .pg-history-fav {
+  color: var(--nodi-warning);
+}

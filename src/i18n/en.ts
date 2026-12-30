@@ -174,6 +174,28 @@ export const en: Widen<typeof es> = {
         sortFormat: 'Format',
         filterLabel: 'Filter by format',
         filterAll: 'All formats',
+        selectNode: 'Select',
+        selectAll: 'Select all',
+        clearSelection: 'Clear selection',
+        selectedCount: 'selected',
+        bulkDelete: 'Delete selected',
+        bulkExport: 'Export selected',
+        bulkExported: 'Nodes exported',
+        bulkDeleted: 'Nodes deleted',
+        confirmBulkTitle: 'Delete selected nodes?',
+        confirmBulkText:
+          'Selected nodes and their version history will be removed. This cannot be undone.',
+        confirmBulkConfirm: 'Delete selected',
+        replaceButton: 'Find and replace',
+        replaceTitle: 'Find and replace across all nodes',
+        replaceDescription:
+          'Replaces text in values of all local nodes. Keys and types are not changed.',
+        replaceFind: 'Find',
+        replaceWith: 'Replace with',
+        replaceSubmit: 'Replace in all',
+        replaceDone: 'Replace completed',
+        replaceSummary: '{replacements} replacements in {nodes} nodes',
+        replaceNone: 'No matches in nodes',
         emptyTitle: 'No nodes yet',
         emptyText: 'Create a blank node or start from a template.',
         noResultsTitle: 'No results',
@@ -253,7 +275,14 @@ export const en: Widen<typeof es> = {
         saveDescriptionRequired: 'Enter a short description for the template.',
         saved: 'Template saved',
         saveError: 'Could not save the template.',
-        saveQuota: 'No space left in this browser. Export a backup or delete a node.'
+        saveQuota: 'No space left in this browser. Export a backup or delete a node.',
+        exportTemplate: 'Export template',
+        exportedTemplate: 'Template exported',
+        exportTemplateError: 'Could not export the template.',
+        importTemplate: 'Import template',
+        importTemplateAria: 'Import template (JSON)',
+        importedTemplate: 'Template imported',
+        importTemplateError: 'Could not import the template:'
       },
       create: {
         title: 'Create new node',
@@ -340,6 +369,9 @@ export const en: Widen<typeof es> = {
       noResultsText: 'Try another name or method.',
       historyEmpty: 'You have not sent any request yet.',
       historyClear: 'Clear history',
+      historyFavorite: 'Mark as favorite',
+      historyUnfavorite: 'Remove from favorites',
+      historyReplay: 'Replay request',
       newRequest: 'New request',
       duplicate: 'Duplicate',
       delete: 'Delete',
@@ -544,6 +576,18 @@ export const en: Widen<typeof es> = {
       }
     },
     editor: {
+      schema: {
+        title: 'Validate with JSON Schema',
+        description:
+          'Paste a JSON Schema (type, properties, required, items, enum, minimum/maximum, minLength/maxLength, pattern) and check the current tree.',
+        placeholder:
+          '{"type":"object","required":["name"],"properties":{"name":{"type":"string"}}}',
+        validate: 'Validate',
+        valid: 'The node matches the schema.',
+        invalid: 'The node does not match the schema:',
+        invalidJson: 'The schema is not valid JSON:',
+        root: 'root'
+      },
       search: {
         label: 'Search in node',
         placeholder: 'Search key or value…',
@@ -586,6 +630,7 @@ export const en: Widen<typeof es> = {
         history: 'History',
         historyTitle: 'Node version history',
         paste: 'Paste',
+        validateSchema: 'Validate JSON Schema',
         pasteTitle: 'Paste content',
         pasteDescription:
           'Paste text in the current node format (JSON, TOML, XML, CSV or TS) to replace its tree.',
@@ -747,7 +792,17 @@ export const en: Widen<typeof es> = {
         deleteText: 'This copy will be removed from history. The current node does not change.',
         deleteConfirm: 'Delete version',
         deleteCancel: 'Cancel',
-        versionLabel: 'Version'
+        versionLabel: 'Version',
+        labelField: 'Label (optional)',
+        labelPlaceholder: 'before cleanup',
+        autoLabel: 'Automatic · on leave',
+        comparePairTitle: 'Compare two states',
+        compareFrom: 'From',
+        compareTo: 'To',
+        compareCurrent: 'Current node',
+        compareAction: 'Compare',
+        compareHide: 'Hide comparison',
+        comparePairDiff: 'Differences between the selected states'
       },
       graph: {
         ariaLabel: 'Node graph',
@@ -764,7 +819,11 @@ export const en: Widen<typeof es> = {
         expand: 'Unfold children',
         truncated: 'The view is limited to {count} nodes for performance.',
         selected: 'Selected',
-        selectHint: 'Select a node to see its path and value.'
+        selectHint: 'Select a node to see its path and value.',
+        exportSvg: 'Export SVG',
+        exportPng: 'Export PNG',
+        exported: 'Graph exported',
+        exportError: 'Could not export the graph.'
       },
       formatDialog: {
         warningTitle: 'Change format with warnings',
@@ -825,6 +884,8 @@ export const en: Widen<typeof es> = {
       exportedOpenApi: 'OpenAPI exported',
       exportPostman: 'Postman',
       exportedPostman: 'Postman collection exported',
+      exportServer: 'Node server',
+      exportedServer: 'Standalone server exported',
       exportError: 'Could not export the API.',
       loading: 'Loading APIs…',
       loadError: 'Could not load APIs.',
@@ -1034,6 +1095,10 @@ export const en: Widen<typeof es> = {
         },
         pickerEmpty: 'No steps available',
         mapHint: 'Each value can use {{loop.item}} and {{loop.index}}.',
+        viewStack: 'Stack',
+        viewMap: 'Map',
+        mapTitle: 'Flow map',
+        mapNotice: 'Read-only view: switch to Stack to edit steps.',
         loop: {
           body: 'Steps for each item',
           itemsHint: 'Use an expression that returns an array, for example {{steps.read.output}}.'
@@ -1174,7 +1239,12 @@ export const en: Widen<typeof es> = {
         expectContainsOk: 'Contains the text',
         expectContainsFail: 'Does not contain the text',
         historyAt: 'Time',
-        historyEmpty: 'No tests yet'
+        historyEmpty: 'No tests yet',
+        tracePlay: 'Play',
+        tracePause: 'Pause',
+        tracePrev: 'Previous step',
+        traceNext: 'Next step',
+        traceStep: 'Step {current} of {total}'
       },
       toasts: { copied: 'Copied ✓', copyError: 'Could not copy' }
     },
@@ -1202,6 +1272,9 @@ export const en: Widen<typeof es> = {
         languageHint:
           'Changes the workspace interface language. The landing page and docs stay in Spanish.',
         languages: { es: 'Español', en: 'English' },
+        autoVersionsLabel: 'Automatic versions',
+        autoVersionsHint:
+          'Saves a copy to the node history when leaving the editor if there were changes.',
         reduceMotionLabel: 'Reduce motion',
         reduceMotionHint:
           'Disables workspace animations and transitions. The system preference is also respected.',

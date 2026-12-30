@@ -1,5 +1,6 @@
 import { AlertTriangle, Check } from 'lucide-react'
 import type { SerializeResult } from '@/domain/formats'
+import { localizeMessage, localizeWarning } from '@/i18n/translate'
 import { formatPath } from '@/domain/node/path'
 import type { NodeDocument } from '@/domain/node/types'
 import { es } from '@/i18n/es'
@@ -33,7 +34,7 @@ export function EditorSidePanel({ node, preview }: EditorSidePanelProps) {
             <AlertTriangle size={16} aria-hidden="true" />
             <div>
               <strong>{copy.errorTitle}</strong>
-              <p>{preview?.error.message}</p>
+              <p>{preview ? localizeMessage(preview.error.message) : null}</p>
               {preview?.error.code ? <code>{preview.error.code}</code> : null}
             </div>
           </div>
@@ -53,7 +54,7 @@ export function EditorSidePanel({ node, preview }: EditorSidePanelProps) {
             <li className="ws-warning">
               <AlertTriangle size={14} aria-hidden="true" />
               <span>
-                {preview.error.message} <code>({preview.error.code})</code>
+                {localizeMessage(preview.error.message)} <code>({preview.error.code})</code>
               </span>
             </li>
           </ul>
@@ -70,7 +71,7 @@ export function EditorSidePanel({ node, preview }: EditorSidePanelProps) {
                 <li key={`${warning.code}-${index}`} className="ws-warning">
                   <AlertTriangle size={14} aria-hidden="true" />
                   <span>
-                    {warning.message}
+                    {localizeWarning(warning)}
                     {warning.path && warning.path.length > 0 ? (
                       <code> ({formatPath(warning.path)})</code>
                     ) : null}

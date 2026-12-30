@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, Copy, Download, Globe, Plus, Save, Send, Trash2 } from 'lucide-react'
+import { ArrowLeft, Copy, Download, Globe, Plus, Save, Send, Server, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -22,10 +22,12 @@ import {
   type ApiMethod,
   type EndpointRequestData
 } from '@/domain/api'
-import type { RunResult } from '@/domain/flows/types'
+import type { FlowStep, RunResult } from '@/domain/flows/types'
 import { validateFlow } from '@/domain/flows/validate'
 import { es } from '@/i18n/es'
-import { downloadTextFile } from '@/storage'
+import { localizeMessage } from '@/i18n/translate'
+import { buildStandaloneServer } from '@/lib/standalone'
+import { downloadTextFile, getLocalAdapter } from '@/storage'
 import { useApisStore } from '@/stores/apis'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { EndpointInputTab } from './EndpointInputTab'
@@ -43,7 +45,7 @@ function cloneEndpoint(endpoint: ApiEndpoint): ApiEndpoint {
 function errorMessage(code: string, fallback?: string): string {
   const known = editorCopy.errors[code as keyof typeof editorCopy.errors]
   if (known) return known
-  return fallback && fallback.length > 0 ? fallback : editorCopy.errors.unknown
+  return fallback && fallback.length > 0 ? localizeMessage(fallback) : editorCopy.errors.unknown
 }
 
 function MethodBadge({ method }: { method: string }) {
@@ -337,6 +339,49 @@ export function ApiEditorScreen() {
     }
   }
 
+  const handleExportServer = async () => {
+    if (!currentApi) return
+    try {
+      const adapter = getLocalAdapter()
+      const nodeIds = new Set<string>()
+      const visit = (steps: FlowStep[] | undefined) => {
+        if (!steps) return
+        for (const step of steps) {
+          const nodeId = step.config.nodeId
+          if (typeof nodeId === 'string' && nodeId.length > 0) nodeIds.add(nodeId)
+          if (step.type === 'condition') {
+            visit(step.config.then as FlowStep[] | undefined)
+            visit(step.config.else as FlowStep[] | undefined)
+          }
+          if (step.type === 'loop') visit(step.config.steps as FlowStep[] | undefined)
+        }
+      }
+      for (const endpoint of currentApi.endpoints) visit(endpoint.steps)
+      const nodes = []
+      for (const nodeId of nodeIds) {
+        const node = await adapter.getNode(nodeId)
+        if (node) nodes.push({ id: node.id, name: node.name, data: node.data })
+      }
+      const text = buildStandaloneServer({
+        api: {
+          name: currentApi.name,
+          slug: currentApi.slug,
+          description: currentApi.description
+        },
+        endpoints: currentApi.endpoints,
+        nodes
+      })
+      const filename = `${currentApi.slug}-server.mjs`
+      const ok = downloadTextFile(filename, text, 'text/javascript')
+      toast(ok ? copy.exportedServer : copy.exportError, {
+        tone: ok ? 'success' : 'error',
+        detail: filename
+      })
+    } catch {
+      toast(copy.exportError, { tone: 'error' })
+    }
+  }
+
   const handlePublishClick = () => setPublishOpen(true)
 
   const handleTestInPlayground = () => {
@@ -455,6 +500,13 @@ export function ApiEditorScreen() {
             onClick={handleExportPostman}
           >
             {copy.exportPostman}
+          </Button>
+          <Button
+            variant="secondary"
+            icon={<Server size={15} aria-hidden="true" />}
+            onClick={() => void handleExportServer()}
+          >
+            {copy.exportServer}
           </Button>
           <Button
             variant="secondary"

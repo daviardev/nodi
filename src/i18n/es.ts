@@ -162,6 +162,28 @@ export const es = {
         sortFormat: 'Formato',
         filterLabel: 'Filtrar por formato',
         filterAll: 'Todos los formatos',
+        selectNode: 'Seleccionar',
+        selectAll: 'Seleccionar todos',
+        clearSelection: 'Quitar selección',
+        selectedCount: 'seleccionados',
+        bulkDelete: 'Eliminar seleccionados',
+        bulkExport: 'Exportar seleccionados',
+        bulkExported: 'Nodos exportados',
+        bulkDeleted: 'Nodos eliminados',
+        confirmBulkTitle: '¿Eliminar los nodos seleccionados?',
+        confirmBulkText:
+          'Se eliminarán los nodos seleccionados y su historial. No se puede deshacer.',
+        confirmBulkConfirm: 'Eliminar seleccionados',
+        replaceButton: 'Buscar y reemplazar',
+        replaceTitle: 'Buscar y reemplazar en todos los nodos',
+        replaceDescription:
+          'Reemplaza texto en valores de todos los nodos locales. No cambia claves ni tipos.',
+        replaceFind: 'Buscar',
+        replaceWith: 'Reemplazar por',
+        replaceSubmit: 'Reemplazar en todos',
+        replaceDone: 'Reemplazo completado',
+        replaceSummary: '{replacements} reemplazos en {nodes} nodos',
+        replaceNone: 'Sin coincidencias en los nodos',
         emptyTitle: 'Todavía no hay nodos',
         emptyText: 'Crea un nodo en blanco o empieza por una plantilla.',
         noResultsTitle: 'Sin resultados',
@@ -242,7 +264,14 @@ export const es = {
         saveDescriptionRequired: 'Escribe una descripción breve para la plantilla.',
         saved: 'Plantilla guardada',
         saveError: 'No se pudo guardar la plantilla.',
-        saveQuota: 'No queda espacio en este navegador. Exporta un backup o elimina algún nodo.'
+        saveQuota: 'No queda espacio en este navegador. Exporta un backup o elimina algún nodo.',
+        exportTemplate: 'Exportar plantilla',
+        exportedTemplate: 'Plantilla exportada',
+        exportTemplateError: 'No se pudo exportar la plantilla.',
+        importTemplate: 'Importar plantilla',
+        importTemplateAria: 'Importar plantilla (JSON)',
+        importedTemplate: 'Plantilla importada',
+        importTemplateError: 'No se pudo importar la plantilla:'
       },
       create: {
         title: 'Crear nuevo nodo',
@@ -330,6 +359,9 @@ export const es = {
       noResultsText: 'Prueba con otro nombre o método.',
       historyEmpty: 'Aún no has enviado ninguna petición.',
       historyClear: 'Limpiar historial',
+      historyFavorite: 'Marcar como favorita',
+      historyUnfavorite: 'Quitar de favoritas',
+      historyReplay: 'Repetir petición',
       newRequest: 'Nueva petición',
       duplicate: 'Duplicar',
       delete: 'Eliminar',
@@ -535,6 +567,18 @@ export const es = {
       }
     },
     editor: {
+      schema: {
+        title: 'Validar con JSON Schema',
+        description:
+          'Pega un JSON Schema (type, properties, required, items, enum, minimum/maximum, minLength/maxLength, pattern) y comprueba el árbol actual.',
+        placeholder:
+          '{"type":"object","required":["nombre"],"properties":{"nombre":{"type":"string"}}}',
+        validate: 'Validar',
+        valid: 'El nodo cumple el esquema.',
+        invalid: 'El nodo no cumple el esquema:',
+        invalidJson: 'El esquema no es un JSON válido:',
+        root: 'raíz'
+      },
       search: {
         label: 'Buscar en el nodo',
         placeholder: 'Buscar clave o valor…',
@@ -577,6 +621,7 @@ export const es = {
         history: 'Historial',
         historyTitle: 'Historial de versiones del nodo',
         paste: 'Pegar',
+        validateSchema: 'Validar JSON Schema',
         pasteTitle: 'Pegar contenido',
         pasteDescription:
           'Pega el texto en el formato actual del nodo (JSON, TOML, XML, CSV o TS) y reemplaza su árbol.',
@@ -739,7 +784,17 @@ export const es = {
         deleteText: 'Se borrará esta copia del historial. El nodo actual no cambia.',
         deleteConfirm: 'Eliminar versión',
         deleteCancel: 'Cancelar',
-        versionLabel: 'Versión'
+        versionLabel: 'Versión',
+        labelField: 'Etiqueta (opcional)',
+        labelPlaceholder: 'antes de limpiar',
+        autoLabel: 'Automática · al salir',
+        comparePairTitle: 'Comparar dos estados',
+        compareFrom: 'Desde',
+        compareTo: 'Hasta',
+        compareCurrent: 'Nodo actual',
+        compareAction: 'Comparar',
+        compareHide: 'Ocultar comparación',
+        comparePairDiff: 'Diferencias entre los estados seleccionados'
       },
       graph: {
         ariaLabel: 'Grafo del nodo',
@@ -756,7 +811,11 @@ export const es = {
         expand: 'Desplegar hijos',
         truncated: 'La vista se limita a {count} nodos para mantener el rendimiento.',
         selected: 'Seleccionado',
-        selectHint: 'Selecciona un nodo para ver su ruta y su valor.'
+        selectHint: 'Selecciona un nodo para ver su ruta y su valor.',
+        exportSvg: 'Exportar SVG',
+        exportPng: 'Exportar PNG',
+        exported: 'Grafo exportado',
+        exportError: 'No se pudo exportar el grafo.'
       },
       formatDialog: {
         warningTitle: 'Cambiar de formato con avisos',
@@ -818,6 +877,8 @@ export const es = {
       exportedOpenApi: 'OpenAPI exportado',
       exportPostman: 'Postman',
       exportedPostman: 'Colección Postman exportada',
+      exportServer: 'Servidor Node',
+      exportedServer: 'Servidor standalone exportado',
       exportError: 'No se pudo exportar la API.',
       loading: 'Cargando APIs…',
       loadError: 'No se pudieron cargar las APIs.',
@@ -1029,6 +1090,10 @@ export const es = {
         },
         pickerEmpty: 'Sin pasos disponibles',
         mapHint: 'Cada valor puede usar {{loop.item}} y {{loop.index}}.',
+        viewStack: 'Pila',
+        viewMap: 'Mapa',
+        mapTitle: 'Mapa del flujo',
+        mapNotice: 'Vista de solo lectura: cambia a Pila para editar los pasos.',
         loop: {
           body: 'Pasos por cada elemento',
           itemsHint: 'Usa una expresión que devuelva un arreglo, por ejemplo {{steps.leer.output}}.'
@@ -1169,7 +1234,12 @@ export const es = {
         expectContainsOk: 'Contiene el texto',
         expectContainsFail: 'No contiene el texto',
         historyAt: 'Hora',
-        historyEmpty: 'Sin pruebas todavía'
+        historyEmpty: 'Sin pruebas todavía',
+        tracePlay: 'Reproducir',
+        tracePause: 'Pausar',
+        tracePrev: 'Paso anterior',
+        traceNext: 'Paso siguiente',
+        traceStep: 'Paso {current} de {total}'
       },
       toasts: { copied: 'Copiado ✓', copyError: 'No se pudo copiar' }
     },
@@ -1197,6 +1267,9 @@ export const es = {
         languageHint:
           'Cambia el idioma de la interfaz del workspace. La landing y la documentación siguen en español.',
         languages: { es: 'Español', en: 'English' },
+        autoVersionsLabel: 'Versiones automáticas',
+        autoVersionsHint:
+          'Guarda una copia en el historial del nodo al salir del editor si hubo cambios.',
         reduceMotionLabel: 'Reducir animaciones',
         reduceMotionHint:
           'Desactiva animaciones y transiciones del workspace. También se respeta la preferencia del sistema.',
@@ -1557,6 +1630,13 @@ export const es = {
     landing: {
       demo: {
         eyebrow: 'Demo en vivo',
+        showcaseEyebrow: 'La app en movimiento',
+        showcaseTitle: 'Así se ve Nodi por dentro',
+        showcaseText: 'GIF reales del workspace local: editor, formatos, Playground y APIs.',
+        showcaseEditorAlt: 'GIF del editor de Nodi: árbol, grafo, código y modo oscuro',
+        showcaseEditorCaption: 'Editor: Árbol · Grafo · Código · tema oscuro',
+        showcasePlaygroundAlt: 'GIF del Playground de Nodi enviando una petición y viendo el árbol',
+        showcasePlaygroundCaption: 'Playground: petición, respuesta en árbol y código',
         title: 'Tu estructura, en cinco formatos.',
         accent: 'sin escribir código.',
         text: 'Elige una muestra y cambia de formato: Nodi usa los mismos codecs reales del editor y te avisa cuando un formato pierde datos.',
@@ -1649,6 +1729,8 @@ export const es = {
         ]
       },
       templates: {
+        gifAlt: 'GIF de las plantillas de Nodi creando un nodo y abriéndolo en tabla',
+        gifCaption: 'Elige una plantilla, crea el nodo y edítalo en Árbol o Tabla',
         eyebrow: 'Plantillas',
         title: 'Empieza con una estructura lista',
         accent: 'y edítala después.',
@@ -1658,6 +1740,10 @@ export const es = {
         formatLabel: 'Formato'
       },
       apis: {
+        gifAlt:
+          'GIF del constructor de APIs de Nodi: generar CRUD, probar y ver la traza y el mapa del flujo',
+        gifCaption:
+          'Genera CRUD desde un nodo, pruébalo en local y revisa la traza y el mapa del flujo',
         eyebrow: 'APIs',
         title: 'De un nodo a una API con flujos visuales.',
         accent: 'Probable en local.',

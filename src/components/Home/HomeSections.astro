@@ -113,6 +113,38 @@ const templatePreviews = BUILT_IN_TEMPLATES.map((template) => {
           <span class="lp-demo-foot-note">{hero.ctaPrimaryNote}</span>
         </div>
       </div>
+
+      <div class="lp-gif-showcase">
+        <header class="lp-gif-head">
+          <span class="lp-eyebrow">{landing.demo.showcaseEyebrow}</span>
+          <h3>{landing.demo.showcaseTitle}</h3>
+          <p>{landing.demo.showcaseText}</p>
+        </header>
+        <div class="lp-gif-grid">
+          <figure class="lp-gif">
+            <img
+              src="/gifs/demo-editor.gif"
+              alt={landing.demo.showcaseEditorAlt}
+              loading="lazy"
+              decoding="async"
+              width="900"
+              height="540"
+            />
+            <figcaption>{landing.demo.showcaseEditorCaption}</figcaption>
+          </figure>
+          <figure class="lp-gif">
+            <img
+              src="/gifs/demo-playground.gif"
+              alt={landing.demo.showcasePlaygroundAlt}
+              loading="lazy"
+              decoding="async"
+              width="900"
+              height="540"
+            />
+            <figcaption>{landing.demo.showcasePlaygroundCaption}</figcaption>
+          </figure>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -309,6 +341,17 @@ const templatePreviews = BUILT_IN_TEMPLATES.map((template) => {
           {landing.templates.all} <span aria-hidden="true">→</span>
         </a>
       </header>
+      <figure class="lp-gif lp-gif--showcase">
+        <img
+          src="/gifs/demo-templates.gif"
+          alt={landing.templates.gifAlt}
+          loading="lazy"
+          decoding="async"
+          width="900"
+          height="540"
+        />
+        <figcaption>{landing.templates.gifCaption}</figcaption>
+      </figure>
       <div class="lp-template-grid">
         {templatePreviews.slice(0, 4).map((template) => (
           <article class="lp-template-card">
@@ -418,6 +461,17 @@ const templatePreviews = BUILT_IN_TEMPLATES.map((template) => {
           <p>{landing.apis.tryText}</p>
         </div>
       </div>
+      <figure class="lp-gif lp-gif--showcase">
+        <img
+          src="/gifs/demo-apis.gif"
+          alt={landing.apis.gifAlt}
+          loading="lazy"
+          decoding="async"
+          width="900"
+          height="540"
+        />
+        <figcaption>{landing.apis.gifCaption}</figcaption>
+      </figure>
     </div>
   </section>
 

@@ -7,6 +7,7 @@ import { useToast } from '@/components/ui/Toast'
 import { formatPath } from '@/domain/node/path'
 import type { FormatWarning } from '@/domain/formats'
 import { es } from '@/i18n/es'
+import { localizeMessage, localizeWarning } from '@/i18n/translate'
 import { MAX_IMPORT_FILE_BYTES, parseImportedFile } from '@/lib/node-io'
 import { useWorkspaceStore } from '@/stores/workspace'
 
@@ -63,7 +64,7 @@ export function ImportFileButton({
     const parsed = parseImportedFile(file.name, text)
     if (!parsed.ok) {
       setLoading(false)
-      showError(parsed.error.code, parsed.error.message)
+      showError(parsed.error.code, localizeMessage(parsed.error.message))
       return
     }
 
@@ -153,7 +154,7 @@ export function ImportFileButton({
           <div className="ws-error-banner" role="alert">
             <div>
               <strong>{feedback.code}</strong>
-              <p>{feedback.message}</p>
+              <p>{localizeMessage(feedback.message)}</p>
             </div>
           </div>
         ) : null}
@@ -164,7 +165,7 @@ export function ImportFileButton({
               {feedback.warnings.map((warning, index) => (
                 <li key={`${warning.code}-${index}`} className="ws-warning">
                   <span>
-                    {warning.message}
+                    {localizeWarning(warning)}
                     {warning.path && warning.path.length > 0 ? (
                       <code> ({formatPath(warning.path)})</code>
                     ) : null}

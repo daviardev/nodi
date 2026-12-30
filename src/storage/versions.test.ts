@@ -43,6 +43,18 @@ describe('historial de versiones local de nodos', () => {
     expect(versions[0]?.name).toBe('Config 2')
   })
 
+  it('guarda etiquetas opcionales y las conserva al recargar', async () => {
+    const { adapter, storage } = makeAdapter()
+    const node = await adapter.createNode({ name: 'Config', format: 'json', data: { a: 1 } })
+    const version = await adapter.createNodeVersion(node.id, '  antes de limpiar  ')
+    expect(version.label).toBe('antes de limpiar')
+    const plain = await adapter.createNodeVersion(node.id, '   ')
+    expect(plain.label).toBeUndefined()
+    const reloaded = new LocalStorageAdapter({ storage })
+    const versions = await reloaded.listNodeVersions(node.id)
+    expect(versions.find((item) => item.id === version.id)?.label).toBe('antes de limpiar')
+  })
+
   it('restaura una versión y guarda automáticamente el estado actual como copia', async () => {
     const { adapter } = makeAdapter()
     const node = await adapter.createNode({ name: 'Config', format: 'json', data: { a: 1 } })

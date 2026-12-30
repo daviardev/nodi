@@ -30,7 +30,8 @@ Abre [`/app/playground`](/app/playground), escribe una URL, elige método y aña
 
 - **Paleta global (`⌘K` / `Ctrl+K`):** busca y ejecuta acciones, y encuentra nodos, plantillas, peticiones guardadas y APIs por nombre.
 - **Atajos (`?`):** abre la chuleta de atajos de teclado desde cualquier pantalla del workspace.
-- **Nodos:** ordena por fecha, nombre o formato y filtra por formato; si eliminas un nodo, la isla dinámica ofrece **Deshacer** para restaurarlo al instante.
+- **Nodos:** ordena por fecha, nombre o formato y filtra por formato; selecciona varios para exportarlos o eliminarlos en bloque, usa **Buscar y reemplazar** para cambiar texto en todos los nodos a la vez y, si eliminas un nodo, la isla dinámica ofrece **Deshacer** para restaurarlo al instante.
+- **Plantillas:** exporta una plantilla propia como JSON portable e impórtala en otro navegador desde **Mis plantillas**.
 - **Importar arrastrando:** suelta un archivo `.json`, `.toml`, `.xml`, `.csv` o `.ts` sobre el workspace para crear un nodo con él.
 - **Nodos grandes:** Árbol y Tabla renderizan por bloques de 100 filas/elementos con **Mostrar más**, para que un nodo de varios MB siga siendo ágil.
 

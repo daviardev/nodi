@@ -11,6 +11,7 @@ La pantalla de **Ajustes** vive en [`/app/ajustes`](/app/ajustes) y reúne todas
 - **Vista inicial del editor:** Árbol, Tabla, Código o Grafo al abrir un nodo. Puedes cambiar de vista en cualquier momento dentro del editor.
 - **Tema del workspace:** Claro (por defecto), Oscuro o Sistema. El tema afecta a todo `/app` (incluido el editor Monaco y los paneles) y se recuerda entre recargas; la landing y las páginas públicas mantienen siempre su tono claro. También puedes alternar claro/oscuro con el botón de sol/luna de la barra superior.
 - **Idioma del workspace:** Español o English para toda la interfaz de `/app` (incluidos mensajes, atajos y ajustes); se guarda en `nodi:v1` y se aplica al instante. La landing pública y la documentación siguen en español.
+- **Versiones automáticas:** guarda una copia en el historial del nodo al salir del editor si hubo cambios.
 - **Reducir animaciones:** desactiva animaciones y transiciones del workspace; además se sigue respetando `prefers-reduced-motion` del sistema.
 - **Restablecer preferencias:** vuelve a JSON, vista Árbol, tema claro y animaciones normales sin tocar nodos, plantillas, peticiones ni APIs.
 

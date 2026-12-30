@@ -1,8 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Upload } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { useToast } from '@/components/ui/Toast'
 import type { CustomTemplate } from '@/domain/node/templates'
+import { createTemplateExport, parseTemplateExport } from '@/domain/node/template-export'
 import { es } from '@/i18n/es'
+import { localizeMessage } from '@/i18n/translate'
+import { downloadTextFile } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { EditTemplateDialog } from '../EditTemplateDialog'
 import { TemplateGallery } from '../TemplateGallery'
@@ -14,7 +19,9 @@ export function TemplatesScreen() {
   const customTemplates = useWorkspaceStore((state) => state.customTemplates)
   const deleteCustomTemplate = useWorkspaceStore((state) => state.deleteCustomTemplate)
   const duplicateCustomTemplate = useWorkspaceStore((state) => state.duplicateCustomTemplate)
+  const importCustomTemplate = useWorkspaceStore((state) => state.importCustomTemplate)
   const { toast } = useToast()
+  const fileInputRef = useRef<HTMLInputElement>(null)
   const [deleteTarget, setDeleteTarget] = useState<CustomTemplate | null>(null)
   const [editTarget, setEditTarget] = useState<CustomTemplate | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -27,6 +34,34 @@ export function TemplatesScreen() {
     const result = await duplicateCustomTemplate(template.id)
     if (result.ok) {
       toast(copy.duplicated, { tone: 'success' })
+    } else if (result.code === 'quota_exceeded') {
+      toast(copy.saveQuota, { tone: 'error' })
+    } else {
+      toast(copy.saveError, { tone: 'error' })
+    }
+  }
+
+  const handleExport = (template: CustomTemplate) => {
+    const ok = downloadTextFile(
+      `${template.id}.nodi-template.json`,
+      JSON.stringify(createTemplateExport(template), null, 2),
+      'application/json'
+    )
+    toast(ok ? copy.exportedTemplate : copy.exportTemplateError, {
+      tone: ok ? 'success' : 'error',
+      detail: template.name
+    })
+  }
+
+  const handleImportFile = async (file: File) => {
+    const parsed = parseTemplateExport(await file.text())
+    if (!parsed.ok) {
+      toast(`${copy.importTemplateError} ${localizeMessage(parsed.error)}`, { tone: 'error' })
+      return
+    }
+    const result = await importCustomTemplate(parsed.value)
+    if (result.ok) {
+      toast(copy.importedTemplate, { tone: 'success', detail: result.value.name })
     } else if (result.code === 'quota_exceeded') {
       toast(copy.saveQuota, { tone: 'error' })
     } else {
@@ -60,10 +95,32 @@ export function TemplatesScreen() {
       <section aria-labelledby="ws-custom-templates-title">
         <div className="ws-section-head">
           <h2 id="ws-custom-templates-title">{copy.customTitle}</h2>
-          <span className="ws-toolbar-count">
-            {customTemplates.length}{' '}
-            {customTemplates.length === 1 ? copy.customCountOne : copy.customCount}
-          </span>
+          <div className="ws-section-actions">
+            <span className="ws-toolbar-count">
+              {customTemplates.length}{' '}
+              {customTemplates.length === 1 ? copy.customCountOne : copy.customCount}
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Upload size={14} aria-hidden="true" />}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {copy.importTemplate}
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              aria-label={copy.importTemplateAria}
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                event.target.value = ''
+                if (file) void handleImportFile(file)
+              }}
+            />
+          </div>
         </div>
         {customTemplates.length === 0 ? (
           <p className="ws-muted">{copy.customEmpty}</p>
@@ -74,6 +131,7 @@ export function TemplatesScreen() {
             onEdit={(template) => setEditTarget(template)}
             onDuplicate={(template) => void handleDuplicate(template)}
             onDelete={(template) => setDeleteTarget(template)}
+            onExport={handleExport}
           />
         )}
       </section>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Copy, LayoutTemplate, Pencil, Trash2 } from 'lucide-react'
+import { Copy, Download, LayoutTemplate, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { useToast } from '@/components/ui/Toast'
@@ -15,6 +15,7 @@ interface TemplateGalleryProps {
   onEdit?: (template: CustomTemplate) => void
   onDuplicate?: (template: CustomTemplate) => void
   onDelete?: (template: CustomTemplate) => void
+  onExport?: (template: CustomTemplate) => void
 }
 
 const copy = es.app.workspace
@@ -25,7 +26,8 @@ export function TemplateGallery({
   custom,
   onEdit,
   onDuplicate,
-  onDelete
+  onDelete,
+  onExport
 }: TemplateGalleryProps) {
   const createFromTemplate = useWorkspaceStore((state) => state.createFromTemplate)
   const { toast } = useToast()
@@ -80,7 +82,7 @@ export function TemplateGallery({
             >
               {usingId === template.id ? copy.templates.using : copy.templates.use}
             </Button>
-            {custom && (onEdit || onDuplicate || onDelete) ? (
+            {custom && (onEdit || onDuplicate || onDelete || onExport) ? (
               <span className="ws-template-actions">
                 {onEdit ? (
                   <IconButton
@@ -89,6 +91,15 @@ export function TemplateGallery({
                     onClick={() => onEdit(template as CustomTemplate)}
                   >
                     <Pencil size={14} aria-hidden="true" />
+                  </IconButton>
+                ) : null}
+                {onExport ? (
+                  <IconButton
+                    label={`${copy.templates.exportTemplate}: ${template.name}`}
+                    size="sm"
+                    onClick={() => onExport(template as CustomTemplate)}
+                  >
+                    <Download size={14} aria-hidden="true" />
                   </IconButton>
                 ) : null}
                 {onDuplicate ? (

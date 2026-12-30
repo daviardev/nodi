@@ -13,6 +13,7 @@ import {
 } from 'react'
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
 import { es } from '@/i18n/es'
+import { localizeMessage } from '@/i18n/translate'
 import {
   ISLAND_DEFAULT_DURATION_MS,
   ISLAND_EXIT_MS,
@@ -74,7 +75,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     const id = `island-${counter.current}`
     const item: IslandNotice = {
       id,
-      message,
+      message: localizeMessage(message),
       tone: options.tone ?? 'info',
       durationMs: Math.max(600, options.durationMs ?? ISLAND_DEFAULT_DURATION_MS),
       ...(options.detail ? { detail: options.detail } : {}),

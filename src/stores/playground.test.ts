@@ -376,3 +376,63 @@ describe('playground store: variables de sesión y entornos importados', () => {
     expect(await adapter.listEnvironments()).toHaveLength(1)
   })
 })
+
+describe('playground store: historial persistente y favoritos', () => {
+  it('persiste el historial, permite favoritos y repetir la petición', async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse({ ok: true }))
+    const { store, adapter, storage } = makeSetup({
+      fetchImpl: fetchImpl as unknown as typeof fetch
+    })
+    await store.getState().init()
+    store.getState().updateCurrent({
+      name: 'Listar',
+      method: 'POST',
+      url: 'https://api.ejemplo.dev/lista',
+      params: [{ key: 'q', value: '1', enabled: true }],
+      body: { type: 'json', content: '{"a":1}' }
+    })
+    await store.getState().saveCurrent()
+    await store.getState().send()
+    expect(store.getState().history).toHaveLength(1)
+    const entry = store.getState().history[0]
+    expect(entry?.request?.url).toBe('https://api.ejemplo.dev/lista')
+    expect(await adapter.listRequestHistory()).toHaveLength(1)
+
+    store.getState().toggleHistoryFavorite(entry!.id)
+    expect(store.getState().history[0]?.favorite).toBe(true)
+
+    // Nueva instancia/recarga: historial y favorito persisten
+    const reloaded = createPlaygroundStore({ adapter })
+    await reloaded.getState().init()
+    expect(reloaded.getState().history).toHaveLength(1)
+    expect(reloaded.getState().history[0]?.favorite).toBe(true)
+
+    reloaded.getState().newRequest()
+    reloaded.getState().replayHistory(entry!.id)
+    const current = reloaded.getState().current
+    expect(current.name).toBe('Listar')
+    expect(current.method).toBe('POST')
+    expect(current.url).toBe('https://api.ejemplo.dev/lista')
+    expect(current.body.content).toBe('{"a":1}')
+    expect(current.id).toBe('')
+    expect(reloaded.getState().dirty).toBe(true)
+
+    reloaded.getState().clearHistory()
+    expect(reloaded.getState().history).toEqual([])
+    const fresh = createPlaygroundStore({ adapter: new LocalStorageAdapter({ storage }) })
+    await fresh.getState().init()
+    expect(fresh.getState().history).toEqual([])
+  })
+
+  it('el historial guarda un snapshot de la petición al fallar la red', async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new Error('offline')
+    })
+    const { store, adapter } = makeSetup({ fetchImpl: fetchImpl as unknown as typeof fetch })
+    await store.getState().init()
+    store.getState().updateCurrent({ name: 'Fallo', url: 'https://api.ejemplo.dev/x' })
+    await store.getState().send()
+    expect(store.getState().history[0]?.ok).toBe(false)
+    expect((await adapter.listRequestHistory())[0]?.request?.url).toBe('https://api.ejemplo.dev/x')
+  })
+})

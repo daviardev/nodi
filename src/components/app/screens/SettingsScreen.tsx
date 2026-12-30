@@ -23,6 +23,7 @@ import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
 import { es } from '@/i18n/es'
+import { localizeMessage } from '@/i18n/translate'
 import { formatDateTime } from '@/lib/format'
 import {
   THEME_PREFERENCES,
@@ -272,7 +273,7 @@ export function SettingsScreen() {
     }
     const parsed = parseLocalState(text)
     if (!parsed.ok) {
-      toast(`${localCopy.restoreInvalid} ${parsed.message}`, { tone: 'error' })
+      toast(`${localCopy.restoreInvalid} ${localizeMessage(parsed.message)}`, { tone: 'error' })
       return
     }
     const endpoints = parsed.state.apis.reduce((total, api) => total + api.endpoints.length, 0)
@@ -423,6 +424,19 @@ export function SettingsScreen() {
               }
             />
           </div>
+
+          <label className="st-toggle-row">
+            <span className="st-toggle-copy">
+              <strong>{prefsCopy.autoVersionsLabel}</strong>
+              <span>{prefsCopy.autoVersionsHint}</span>
+            </span>
+            <input
+              type="checkbox"
+              className="st-switch"
+              checked={settings.autoVersions}
+              onChange={(event) => void handlePreference({ autoVersions: event.target.checked })}
+            />
+          </label>
 
           <label className="st-toggle-row">
             <span className="st-toggle-copy">

@@ -6,7 +6,8 @@ import {
   getTemplateById,
   type CustomTemplate
 } from '@/domain/node/templates'
-import type { NodeDocument, NodeVersion } from '@/domain/node/types'
+import type { DataValue, FormatId, NodeDocument, NodeVersion } from '@/domain/node/types'
+import { replaceTreeStrings } from '@/domain/node/search'
 import { applyLanguage } from '@/i18n'
 import { applyMotionPreference } from '@/lib/motion'
 import { applyResolvedTheme, resolveThemePreference, type ResolvedTheme } from '@/lib/theme'
@@ -81,8 +82,14 @@ export interface WorkspaceState {
   ) => Promise<ActionResult<CustomTemplate>>
   duplicateCustomTemplate: (id: string) => Promise<ActionResult<CustomTemplate>>
   deleteCustomTemplate: (id: string) => Promise<ActionResult<void>>
+  importCustomTemplate: (input: {
+    name: string
+    description?: string
+    format: FormatId
+    data: DataValue
+  }) => Promise<ActionResult<CustomTemplate>>
   listNodeVersions: (nodeId: string) => Promise<ActionResult<NodeVersion[]>>
-  createNodeVersion: (nodeId: string) => Promise<ActionResult<NodeVersion>>
+  createNodeVersion: (nodeId: string, label?: string) => Promise<ActionResult<NodeVersion>>
   restoreNodeVersion: (versionId: string) => Promise<ActionResult<NodeDocument>>
   deleteNodeVersion: (versionId: string) => Promise<ActionResult<void>>
   renameNode: (id: string, name: string) => Promise<ActionResult<NodeDocument>>
@@ -90,6 +97,11 @@ export interface WorkspaceState {
   requestDelete: (node: NodeSummary) => void
   cancelDelete: () => void
   confirmDelete: () => Promise<ActionResult<void>>
+  deleteNodes: (ids: string[]) => Promise<ActionResult<number>>
+  replaceInNodes: (
+    query: string,
+    replacement: string
+  ) => Promise<ActionResult<{ nodes: number; replacements: number }>>
   dismissCorruptBackup: () => void
   exportBackup: () => ActionResult<string>
   markBackupExported: () => void
@@ -367,6 +379,21 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         }
       },
 
+      async importCustomTemplate(input) {
+        try {
+          const template = await getAdapter().createCustomTemplate({
+            name: input.name,
+            description: input.description,
+            format: input.format,
+            data: input.data
+          })
+          await reload()
+          return { ok: true, value: template }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
       async listNodeVersions(nodeId) {
         try {
           const versions = await getAdapter().listNodeVersions(nodeId)
@@ -376,9 +403,9 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         }
       },
 
-      async createNodeVersion(nodeId) {
+      async createNodeVersion(nodeId, label) {
         try {
-          const version = await getAdapter().createNodeVersion(nodeId)
+          const version = await getAdapter().createNodeVersion(nodeId, label)
           return { ok: true, value: version }
         } catch (error) {
           return handleError(error)
@@ -453,6 +480,41 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
           const result = await handleError(error)
           set({ deleteLoading: false })
           return result
+        }
+      },
+
+      async deleteNodes(ids) {
+        try {
+          const adapter = getAdapter()
+          for (const id of ids) await adapter.deleteNode(id)
+          await reload()
+          return { ok: true, value: ids.length }
+        } catch (error) {
+          await reload().catch(() => undefined)
+          return handleError(error)
+        }
+      },
+
+      async replaceInNodes(query, replacement) {
+        try {
+          const adapter = getAdapter()
+          const summaries = await adapter.listNodes()
+          let nodes = 0
+          let replacements = 0
+          for (const summary of summaries) {
+            const node = await adapter.getNode(summary.id)
+            if (!node) continue
+            const result = replaceTreeStrings(node.data, query, replacement)
+            if (result.count === 0) continue
+            await adapter.updateNode(node.id, { data: result.data })
+            nodes += 1
+            replacements += result.count
+          }
+          await reload()
+          return { ok: true, value: { nodes, replacements } }
+        } catch (error) {
+          await reload().catch(() => undefined)
+          return handleError(error)
         }
       },
 

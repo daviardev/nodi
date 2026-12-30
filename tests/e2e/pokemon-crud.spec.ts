@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
 const POKEMON_NODE_DATA = [
@@ -141,6 +142,18 @@ test('mini-API CRUD local: generar, persistir y probar todas las operaciones', a
   await expect(page.locator('.ap-endpoint-item')).toHaveCount(5)
   await expect(page.getByLabel('Nombre de la API')).toHaveValue('Pokemones API')
 
+  // Exportar servidor standalone Node
+  const [serverDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Servidor Node' }).click()
+  ])
+  expect(serverDownload.suggestedFilename()).toBe('pokemones-api-server.mjs')
+  const serverFile = test.info().outputPath('server.mjs')
+  await serverDownload.saveAs(serverFile)
+  const serverText = await readFile(serverFile, 'utf8')
+  expect(serverText).toContain('Servidor standalone')
+  expect(serverText).toContain('NODI_DATA_FILE')
+
   // Probar en el editor (con traza)
   await page.getByRole('tab', { name: 'Probar', exact: true }).click()
   await page.getByRole('button', { name: 'Ejecutar', exact: true }).click()
@@ -149,6 +162,16 @@ test('mini-API CRUD local: generar, persistir y probar todas las operaciones', a
   await page.getByRole('tab', { name: /Traza/ }).click()
   await expect(page.locator('.ap-trace-item')).toHaveCount(2)
   await expect(page.locator('.ap-trace')).toContainText('Listar Pokemones')
+
+  // Reproducir la traza paso a paso
+  await page.getByRole('button', { name: 'Reproducir', exact: true }).click()
+  await expect(page.locator('.ap-trace-item.is-current')).toHaveCount(1)
+
+  // Vista Mapa del flujo
+  await page.getByRole('tab', { name: 'Flujo', exact: true }).click()
+  await page.getByRole('button', { name: 'Mapa', exact: true }).click()
+  await expect(page.locator('.ap-flow-map')).toContainText('Listar Pokemones')
+  await page.getByRole('button', { name: 'Pila', exact: true }).click()
 
   // Desde el editor al Playground
   await page.getByRole('button', { name: 'Probar en Playground' }).click()

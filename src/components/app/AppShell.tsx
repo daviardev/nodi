@@ -20,6 +20,7 @@ import {
 } from 'lucide-react'
 import { useToast } from '@/components/ui/Toast'
 import { es } from '@/i18n/es'
+import { localizeMessage } from '@/i18n/translate'
 import { MAX_IMPORT_FILE_BYTES, parseImportedFile } from '@/lib/node-io'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { BrandLogo } from './BrandLogo'
@@ -151,7 +152,9 @@ export function AppShell({ children }: AppShellProps) {
         }
         const parsed = parseImportedFile(file.name, text)
         if (!parsed.ok) {
-          toast(`${importCopy.errorTitle}: ${parsed.error.message}`, { tone: 'error' })
+          toast(`${importCopy.errorTitle}: ${localizeMessage(parsed.error.message)}`, {
+            tone: 'error'
+          })
           return
         }
         const created = await useWorkspaceStore.getState().createNode({

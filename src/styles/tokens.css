@@ -83,6 +83,10 @@
   --nodi-type-null: #9ca3af;
   --nodi-type-object: #06b6d4;
   --nodi-type-array: #e8853a;
+  --nodi-type-string-ink: #147a52;
+  --nodi-type-object-ink: #0e7490;
+  --nodi-type-array-ink: #9a4a0f;
+  --nodi-type-null-ink: #5b6470;
 
   /* Métodos HTTP */
   --nodi-method-get: #2ebd7e;
@@ -212,6 +216,10 @@ html[data-app-theme='dark'] {
   --nodi-type-null: #9ca3af;
   --nodi-type-object: #67e8f9;
   --nodi-type-array: #ffb37a;
+  --nodi-type-string-ink: #5ee0a6;
+  --nodi-type-object-ink: #67e8f9;
+  --nodi-type-array-ink: #ffb37a;
+  --nodi-type-null-ink: #b8bcc9;
 
   --nodi-shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.32);
   --nodi-shadow-card: 0 6px 22px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.28);

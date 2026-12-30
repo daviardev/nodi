@@ -41,5 +41,7 @@ export interface NodeVersion {
   name: string
   format: FormatId
   data: DataValue
+  /** Etiqueta opcional para identificar la versión. */
+  label?: string
   createdAt: string
 }

@@ -5,6 +5,7 @@ import { parseFormat, serializeFormat } from '@/domain/formats'
 import { formatPath } from '@/domain/node/path'
 import type { Path } from '@/domain/node/types'
 import { es } from '@/i18n/es'
+import { localizeMessage } from '@/i18n/translate'
 import { loadMonaco, monacoLanguageFor, monacoThemeName } from '@/lib/monaco'
 import { useEditorStore } from '@/stores/editor'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -236,7 +237,7 @@ export function CodePanel({ onApplied }: CodePanelProps) {
             <strong>{es.app.editor.side.errorTitle}</strong>
             <p>{copy.notRepresentable}</p>
             <p>
-              <code>{preview.error.code}</code> · {preview.error.message}
+              <code>{preview.error.code}</code> · {localizeMessage(preview.error.message)}
             </p>
           </div>
         </div>
@@ -261,7 +262,7 @@ export function CodePanel({ onApplied }: CodePanelProps) {
         <div className="ct-code-error ws-error-banner" role="alert">
           <div>
             <strong>{copy.invalid}</strong>
-            <p>{error.message}</p>
+            <p>{localizeMessage(error.message)}</p>
             {error.path && error.path.length > 0 ? (
               <p>
                 {copy.invalid}: <code>{formatPath(error.path)}</code>

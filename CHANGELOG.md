@@ -8,6 +8,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- **i18n completo de errores:** capa de traducción al inglés para errores y avisos de dominio (formatos, storage, flujos, validaciones y respuesta del Playground), además de fechas con el locale activo; el diccionario inglés cubre también los nuevos textos.
+- **Nodos:** multiselección con exportación JSON y borrado en bloque, **buscar y reemplazar en todos los nodos**, **exportar el grafo** como SVG/PNG, **validación con JSON Schema** desde el editor (tipos, required, properties, items, enum, rangos, longitudes, pattern y additionalProperties) y exportar/importar plantillas individuales como `.nodi-template.json`.
+- **Versiones:** etiquetas opcionales al guardar versiones, comparación entre **dos versiones cualesquiera** además de versión vs actual y ajuste de **versiones automáticas** (copia al salir del editor si hubo cambios).
+- **Flujos:** conmutador **Pila / Mapa** con diagrama visual de solo lectura (ramas `then/else` y cuerpos de bucle) y **reproducción paso a paso de la traza** en Probar (reproducir/pausar, anterior/siguiente y paso actual).
+- **Playground:** historial persistente en `nodi:v1` con **favoritos** y **repetir petición** (guarda un snapshot completo de la petición), además de la extracción de variables ya existente.
+- **Servidor standalone:** exportación de una API local como `server.mjs` sin dependencias (Node 22+) con nodos embebidos, runtime de flujos, validación de entrada, CORS y persistencia opcional con `NODI_DATA_FILE`.
+- **Home con GIF reales:** nuevos GIF de producto en `public/gifs/` (editor, Playground, APIs y plantillas) generados con `pnpm gifs:record`, insertados en las secciones de demo, plantillas y APIs de la landing.
+- **Calidad y accesibilidad:** axe ampliado a editor (Árbol/Grafo/Historial), recordatorio de backup e isla dinámica; corregida la semántica del árbol/grafo y contrastes de tipos de dato; test de rendimiento con nodos de 4.000 registros; 5 E2E nuevos, total 52.
+
 - **Prueba E2E de integración real (`tests/e2e/pokemon-crud.spec.ts`):** ejercita el Playground contra la API pública de PokéAPI (lista con params, detalle de especie, extracción de variable, error 404, respuesta grande truncada y conversión en nodo) y crea una mini-API CRUD local desde un nodo de pokemones probando GET lista/detalle, 400/404/405, POST 201, PUT 200 y DELETE 204, persistencia de la API y sandbox sin mutar el nodo local.
 
 - **Rendimiento con nodos grandes:** Árbol y Tabla renderizan por bloques de 100 filas/elementos con **Mostrar más**, manteniendo búsqueda, edición y drag & drop sobre todo el contenido; evita colgar la UI con nodos de varios MB.

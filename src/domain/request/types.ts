@@ -41,6 +41,32 @@ export interface SavedRequest {
   updatedAt?: string
 }
 
+export interface HistoryRequestSnapshot {
+  method: RequestMethod
+  url: string
+  params: KeyValueEntry[]
+  headers: KeyValueEntry[]
+  body: RequestBody
+  auth: AuthConfig
+  folder?: string | null
+}
+
+export interface StoredHistoryEntry {
+  id: string
+  at: string
+  name: string
+  method: RequestMethod
+  url: string
+  status: number | null
+  statusText?: string
+  durationMs: number
+  ok: boolean
+  error?: string
+  local?: boolean
+  favorite?: boolean
+  request?: HistoryRequestSnapshot
+}
+
 export interface MockResponse {
   status: number
   statusText: string

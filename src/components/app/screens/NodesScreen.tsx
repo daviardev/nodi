@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react'
+import { Download, Replace, Trash2 } from 'lucide-react'
 import { Link } from 'react-router'
 import { AlertTriangle, FileText, Plus, Search } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { Dialog } from '@/components/ui/Dialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
+import { useToast } from '@/components/ui/Toast'
 import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
 import { es } from '@/i18n/es'
 import type { NodeSummary } from '@/storage'
+import { downloadTextFile } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { ImportFileButton } from '../ImportFileButton'
 import { NodeCard } from '../NodeCard'
@@ -27,10 +32,21 @@ export function NodesScreen() {
   const status = useWorkspaceStore((state) => state.status)
   const nodes = useWorkspaceStore((state) => state.nodes)
   const init = useWorkspaceStore((state) => state.init)
+  const loadNode = useWorkspaceStore((state) => state.loadNode)
+  const deleteNodes = useWorkspaceStore((state) => state.deleteNodes)
+  const replaceInNodes = useWorkspaceStore((state) => state.replaceInNodes)
   const openCreateSheet = useWorkspaceStore((state) => state.openCreateSheet)
+  const { toast } = useToast()
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<'recent' | 'name' | 'format'>('recent')
   const [formatFilter, setFormatFilter] = useState<'all' | FormatId>('all')
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false)
+  const [bulkBusy, setBulkBusy] = useState(false)
+  const [replaceOpen, setReplaceOpen] = useState(false)
+  const [replaceQuery, setReplaceQuery] = useState('')
+  const [replaceWith, setReplaceWith] = useState('')
+  const [replacing, setReplacing] = useState(false)
   const [renameTarget, setRenameTarget] = useState<NodeSummary | null>(null)
   const { duplicate, requestDelete } = useNodeActions()
 
@@ -54,6 +70,85 @@ export function NodesScreen() {
       }
       return b.updatedAt.localeCompare(a.updatedAt)
     })
+
+  const selectedVisible = filtered.filter((node) => selectedIds.has(node.id))
+  const allVisibleSelected = filtered.length > 0 && selectedVisible.length === filtered.length
+
+  const toggleSelected = (id: string, selected: boolean) => {
+    setSelectedIds((current) => {
+      const next = new Set(current)
+      if (selected) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }
+
+  const toggleSelectAll = () => {
+    setSelectedIds((current) => {
+      if (allVisibleSelected) {
+        const next = new Set(current)
+        for (const node of filtered) next.delete(node.id)
+        return next
+      }
+      const next = new Set(current)
+      for (const node of filtered) next.add(node.id)
+      return next
+    })
+  }
+
+  const handleBulkExport = async () => {
+    const nodesData = []
+    for (const id of selectedIds) {
+      const loaded = await loadNode(id)
+      if (loaded.ok && loaded.value) nodesData.push(loaded.value)
+    }
+    const ok = downloadTextFile(
+      'nodos-seleccionados.json',
+      JSON.stringify({ kind: 'nodi-nodes', version: 1, nodes: nodesData }, null, 2),
+      'application/json'
+    )
+    toast(ok ? copy.bulkExported : es.app.editor.export.error, {
+      tone: ok ? 'success' : 'error',
+      detail: `${nodesData.length}`
+    })
+  }
+
+  const handleBulkDelete = async () => {
+    if (bulkBusy) return
+    setBulkBusy(true)
+    const ids = Array.from(selectedIds)
+    const result = await deleteNodes(ids)
+    setBulkBusy(false)
+    setBulkDeleteOpen(false)
+    if (result.ok) {
+      setSelectedIds(new Set())
+      toast(copy.bulkDeleted, { tone: 'success', detail: `${result.value}` })
+    } else {
+      toast(es.app.workspace.delete.error, { tone: 'error' })
+    }
+  }
+
+  const handleReplaceAllNodes = async () => {
+    if (replacing || replaceQuery.trim().length === 0) return
+    setReplacing(true)
+    const result = await replaceInNodes(replaceQuery, replaceWith)
+    setReplacing(false)
+    if (!result.ok) {
+      toast(es.app.workspace.delete.error, { tone: 'error' })
+      return
+    }
+    setReplaceOpen(false)
+    if (result.value.replacements === 0) {
+      toast(copy.replaceNone, { tone: 'warning' })
+      return
+    }
+    toast(copy.replaceDone, {
+      tone: 'success',
+      detail: copy.replaceSummary
+        .replace('{replacements}', String(result.value.replacements))
+        .replace('{nodes}', String(result.value.nodes))
+    })
+  }
 
   const loading = status === 'idle' || status === 'loading'
 
@@ -150,9 +245,56 @@ export function NodesScreen() {
                 fieldClassName="ws-toolbar-select"
               />
             </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Replace size={14} aria-hidden="true" />}
+              onClick={() => {
+                setReplaceQuery('')
+                setReplaceWith('')
+                setReplaceOpen(true)
+              }}
+            >
+              {copy.replaceButton}
+            </Button>
             <span className="ws-toolbar-count" aria-live="polite">
               {filtered.length} {copy.results}
             </span>
+          </div>
+
+          <div className="ws-selection-bar">
+            <label className="ws-select-all">
+              <input
+                type="checkbox"
+                checked={allVisibleSelected}
+                onChange={toggleSelectAll}
+                aria-label={copy.selectAll}
+              />
+              <span>{allVisibleSelected ? copy.clearSelection : copy.selectAll}</span>
+            </label>
+            {selectedIds.size > 0 ? (
+              <>
+                <span className="ws-toolbar-count">
+                  {selectedIds.size} {copy.selectedCount}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<Download size={14} aria-hidden="true" />}
+                  onClick={() => void handleBulkExport()}
+                >
+                  {copy.bulkExport}
+                </Button>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  icon={<Trash2 size={14} aria-hidden="true" />}
+                  onClick={() => setBulkDeleteOpen(true)}
+                >
+                  {copy.bulkDelete}
+                </Button>
+              </>
+            ) : null}
           </div>
 
           {filtered.length === 0 ? (
@@ -175,6 +317,9 @@ export function NodesScreen() {
                   onRename={setRenameTarget}
                   onDuplicate={(item) => void duplicate(item)}
                   onDelete={requestDelete}
+                  selectable
+                  selected={selectedIds.has(node.id)}
+                  onSelectChange={(selected) => toggleSelected(node.id, selected)}
                 />
               ))}
             </div>
@@ -183,6 +328,55 @@ export function NodesScreen() {
       )}
 
       <RenameNodeDialog node={renameTarget} onClose={() => setRenameTarget(null)} />
+
+      <ConfirmDialog
+        open={bulkDeleteOpen}
+        title={copy.confirmBulkTitle}
+        text={copy.confirmBulkText}
+        confirmLabel={copy.confirmBulkConfirm}
+        cancelLabel={es.common.cancel}
+        loading={bulkBusy}
+        onCancel={() => {
+          if (!bulkBusy) setBulkDeleteOpen(false)
+        }}
+        onConfirm={() => void handleBulkDelete()}
+      />
+
+      <Dialog
+        open={replaceOpen}
+        onClose={() => setReplaceOpen(false)}
+        title={copy.replaceTitle}
+        description={copy.replaceDescription}
+        size="sm"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setReplaceOpen(false)}>
+              {es.common.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              loading={replacing}
+              disabled={replaceQuery.trim().length === 0}
+              onClick={() => void handleReplaceAllNodes()}
+            >
+              {copy.replaceSubmit}
+            </Button>
+          </>
+        }
+      >
+        <div className="ws-form">
+          <Input
+            label={copy.replaceFind}
+            value={replaceQuery}
+            onChange={(event) => setReplaceQuery(event.target.value)}
+          />
+          <Input
+            label={copy.replaceWith}
+            value={replaceWith}
+            onChange={(event) => setReplaceWith(event.target.value)}
+          />
+        </div>
+      </Dialog>
     </div>
   )
 }

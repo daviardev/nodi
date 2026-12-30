@@ -10,6 +10,7 @@ import { flattenFlowSteps, validateFlow, type FlowValidationIssue } from '@/doma
 import type { FlowStep, StepType } from '@/domain/flows/types'
 import type { NodeSummary } from '@/storage'
 import { es } from '@/i18n/es'
+import { localizeMessage } from '@/i18n/translate'
 import {
   FLOW_TEMPLATES,
   getStepGroups,
@@ -524,13 +525,70 @@ function StepCard({
           {issues.length > 0 ? (
             <ul className="ap-step-issues" role="alert">
               {issues.map((issue, index) => (
-                <li key={`${issue.code}-${index}`}>{issue.message}</li>
+                <li key={`${issue.code}-${index}`}>{localizeMessage(issue.message)}</li>
               ))}
             </ul>
           ) : null}
         </div>
       ) : null}
     </article>
+  )
+}
+
+function FlowMap({
+  steps,
+  nodes,
+  depth = 0
+}: {
+  steps: FlowStep[]
+  nodes: NodeSummary[]
+  depth?: number
+}) {
+  if (steps.length === 0) return null
+  return (
+    <ol className="ap-map-list" style={{ marginLeft: depth > 0 ? 18 : 0 }}>
+      {steps.map((step) => {
+        const thenSteps =
+          step.type === 'condition' && Array.isArray(step.config.then)
+            ? (step.config.then as FlowStep[])
+            : []
+        const elseSteps =
+          step.type === 'condition' && Array.isArray(step.config.else)
+            ? (step.config.else as FlowStep[])
+            : []
+        const loopSteps =
+          step.type === 'loop' && Array.isArray(step.config.steps)
+            ? (step.config.steps as FlowStep[])
+            : []
+        return (
+          <li key={step.id} className="ap-map-node">
+            <div className={`ap-map-step ap-map-step--${step.type.replace(/[^a-z]/g, '-')}`}>
+              <span className="ap-map-type">{copy.stepTypes[step.type]}</span>
+              <strong>{step.name || step.id}</strong>
+              <code>{describeStep(step, nodes) || step.id}</code>
+            </div>
+            {thenSteps.length > 0 ? (
+              <div className="ap-map-branch">
+                <span>{copy.condition.then}</span>
+                <FlowMap steps={thenSteps} nodes={nodes} depth={depth + 1} />
+              </div>
+            ) : null}
+            {elseSteps.length > 0 ? (
+              <div className="ap-map-branch">
+                <span>{copy.condition.else}</span>
+                <FlowMap steps={elseSteps} nodes={nodes} depth={depth + 1} />
+              </div>
+            ) : null}
+            {loopSteps.length > 0 ? (
+              <div className="ap-map-branch">
+                <span>{copy.loop.body}</span>
+                <FlowMap steps={loopSteps} nodes={nodes} depth={depth + 1} />
+              </div>
+            ) : null}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
@@ -543,6 +601,7 @@ export interface FlowEditorProps {
 
 export function FlowEditor({ steps, onChange, nodes, onDraftInvalidChange }: FlowEditorProps) {
   const [jsonErrors, setJsonErrors] = useState<Record<string, string>>({})
+  const [view, setView] = useState<'stack' | 'map'>('stack')
 
   const handleJsonError = useCallback((key: string, message: string | null) => {
     setJsonErrors((prev) => {
@@ -566,15 +625,44 @@ export function FlowEditor({ steps, onChange, nodes, onDraftInvalidChange }: Flo
 
   return (
     <div className="ap-flow">
-      <FlowList
-        steps={steps}
-        onChange={onChange}
-        rootSteps={steps}
-        nodes={nodes}
-        onJsonError={handleJsonError}
-        depth={0}
-        issues={validation.issues}
-      />
+      <div className="ap-flow-switch" role="group" aria-label={copy.mapTitle}>
+        <button
+          type="button"
+          className={`ap-flow-switch-btn${view === 'stack' ? ' is-active' : ''}`}
+          aria-pressed={view === 'stack'}
+          onClick={() => setView('stack')}
+        >
+          {copy.viewStack}
+        </button>
+        <button
+          type="button"
+          className={`ap-flow-switch-btn${view === 'map' ? ' is-active' : ''}`}
+          aria-pressed={view === 'map'}
+          onClick={() => setView('map')}
+        >
+          {copy.viewMap}
+        </button>
+      </div>
+      {view === 'stack' ? (
+        <FlowList
+          steps={steps}
+          onChange={onChange}
+          rootSteps={steps}
+          nodes={nodes}
+          onJsonError={handleJsonError}
+          depth={0}
+          issues={validation.issues}
+        />
+      ) : (
+        <div className="ap-flow-map" role="region" aria-label={copy.mapTitle}>
+          <p className="ap-field-hint">{copy.mapNotice}</p>
+          {steps.length === 0 ? (
+            <p className="ap-panel-empty">{copy.emptyText}</p>
+          ) : (
+            <FlowMap steps={steps} nodes={nodes} />
+          )}
+        </div>
+      )}
 
       {validation.ok && !hasJsonErrors ? (
         <p className="ap-validation ap-validation--ok" role="status">
@@ -586,7 +674,7 @@ export function FlowEditor({ steps, onChange, nodes, onDraftInvalidChange }: Flo
           <ul>
             {hasJsonErrors ? <li>{copy.invalidJson}</li> : null}
             {generalIssues.slice(0, 6).map((issue, index) => (
-              <li key={`${issue.code}-${index}`}>{issue.message}</li>
+              <li key={`${issue.code}-${index}`}>{localizeMessage(issue.message)}</li>
             ))}
           </ul>
         </div>
@@ -609,7 +697,7 @@ export function FlowValidationSummary({
       <strong>{editorCopy.flowInvalid}</strong>
       <ul>
         {validation.issues.slice(0, 6).map((issue, index) => (
-          <li key={`${issue.code}-${index}`}>{issue.message}</li>
+          <li key={`${issue.code}-${index}`}>{localizeMessage(issue.message)}</li>
         ))}
       </ul>
     </div>

@@ -10,18 +10,34 @@ export interface NodeCardProps {
   onRename: (node: NodeSummary) => void
   onDuplicate: (node: NodeSummary) => void
   onDelete: (node: NodeSummary) => void
+  selectable?: boolean
+  selected?: boolean
+  onSelectChange?: (selected: boolean) => void
 }
 
 const copy = es.app.workspace.node
 
-export function NodeCard({ node, onRename, onDuplicate, onDelete }: NodeCardProps) {
+export function NodeCard({
+  node,
+  onRename,
+  onDuplicate,
+  onDelete,
+  selectable = false,
+  selected = false,
+  onSelectChange
+}: NodeCardProps) {
   return (
-    <article className="ws-node-card">
-      <Link
-        to={`/app/nodos/${node.id}`}
-        className="ws-node-main"
-        aria-label={`${copy.open} ${node.name}`}
-      >
+    <article className={`ws-node-card${selected ? ' is-selected' : ''}`}>
+      {selectable ? (
+        <input
+          type="checkbox"
+          className="ws-node-select"
+          checked={selected}
+          aria-label={`${es.app.workspace.nodes.selectNode}: ${node.name}`}
+          onChange={(event) => onSelectChange?.(event.target.checked)}
+        />
+      ) : null}
+      <Link to={`/app/nodos/${node.id}`} className="ws-node-main">
         <span className="ws-node-icon" data-format={node.format}>
           <FileText size={17} aria-hidden="true" />
         </span>

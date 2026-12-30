@@ -26,7 +26,7 @@ La respuesta muestra estado, tiempo, tamaño, cabeceras y cuerpo con resaltado J
 - **Carpetas:** asigna una carpeta a cada petición (con sugerencias de las existentes) y el sidebar las agrupa por carpeta.
 - **Colecciones Postman y OpenAPI:** importa una colección Postman v2.0/v2.1 exportada como JSON (carpetas, método, URL, query, headers, body y auth bearer/basic/apiKey) o un documento **OpenAPI 3.x** (convierte paths, query, headers y body de ejemplo en peticiones guardadas con su URL base) y exporta tus peticiones guardadas como colección Postman (`nodi-coleccion.json`).
 - **Mocks:** guarda una respuesta recibida como **mock** en la petición y activa **Usar mock** para volver a probar sin red, incluso si la API no está disponible.
-- El historial guarda las últimas **20** ejecuciones en memoria de la sesión.
+- El historial guarda las últimas **20** ejecuciones en `nodi:v1`, sobrevive a recargas, permite **marcar favoritas**, **repetir la petición** con un clic y se limpia desde el propio historial.
 
 ## Extraer variables de la respuesta
 

@@ -5,12 +5,14 @@ import {
   type Environment,
   type EnvironmentPatch,
   type EnvironmentVariable,
+  type HistoryRequestSnapshot,
   type KeyValueEntry,
   type MockResponse,
   type NewSavedRequestInput,
   type RequestMethod,
   type SavedRequest,
-  type SavedRequestPatch
+  type SavedRequestPatch,
+  type StoredHistoryEntry
 } from '@/domain/request'
 import {
   getLocalAdapter,
@@ -47,19 +49,7 @@ export interface ResponseErrorState {
   code?: string
 }
 
-export interface HistoryEntry {
-  id: string
-  at: string
-  name: string
-  method: SavedRequest['method']
-  url: string
-  status: number | null
-  statusText?: string
-  durationMs: number
-  ok: boolean
-  error?: string
-  local?: boolean
-}
+export type HistoryEntry = StoredHistoryEntry
 
 export const HISTORY_LIMIT = 20
 
@@ -106,6 +96,8 @@ export interface PlaygroundState {
   send: () => Promise<void>
   cancel: () => void
   clearHistory: () => void
+  toggleHistoryFavorite: (id: string) => void
+  replayHistory: (id: string) => void
   clearResponse: () => void
 
   setMockEnabled: (enabled: boolean) => void
@@ -176,18 +168,44 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
       return { ok: false, code: 'unknown' }
     }
 
+    const persistHistory = (entries: HistoryEntry[]): void => {
+      void getAdapter()
+        .saveRequestHistory(entries)
+        .catch(() => undefined)
+    }
+
+    const snapshotRequest = (request: SavedRequest): HistoryRequestSnapshot =>
+      JSON.parse(
+        JSON.stringify({
+          method: request.method,
+          url: request.url,
+          params: request.params,
+          headers: request.headers,
+          body: request.body,
+          auth: request.auth,
+          folder: request.folder ?? null
+        })
+      ) as HistoryRequestSnapshot
+
+    const appendHistory = (entry: HistoryEntry): void => {
+      const next = [entry, ...get().history].slice(0, HISTORY_LIMIT)
+      set({ history: next })
+      persistHistory(next)
+    }
+
     const refreshCollections = async (): Promise<void> => {
       const adapter = getAdapter()
-      const [savedRequests, environments] = await Promise.all([
+      const [savedRequests, environments, history] = await Promise.all([
         adapter.listRequests(),
-        adapter.listEnvironments()
+        adapter.listEnvironments(),
+        adapter.listRequestHistory()
       ])
       const activeId = get().activeEnvironmentId
       const nextActive =
         activeId && environments.some((env) => env.id === activeId)
           ? activeId
           : (environments[0]?.id ?? null)
-      set({ savedRequests, environments, activeEnvironmentId: nextActive })
+      set({ savedRequests, environments, activeEnvironmentId: nextActive, history })
     }
 
     const loadLocalApis = async (): Promise<void> => {
@@ -548,14 +566,11 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
             status: mockResult.status,
             statusText: mockResult.statusText,
             durationMs: 0,
-            ok: mockResult.responseOk
+            ok: mockResult.responseOk,
+            request: snapshotRequest(requestSnapshot)
           }
-          set({
-            sending: false,
-            response: mockResult,
-            responseError: null,
-            history: [mockEntry, ...get().history].slice(0, HISTORY_LIMIT)
-          })
+          set({ sending: false, response: mockResult, responseError: null })
+          appendHistory(mockEntry)
           return
         }
 
@@ -577,14 +592,11 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
             statusText: localResult.statusText,
             durationMs: localResult.durationMs,
             ok: localResult.responseOk,
-            local: true
+            local: true,
+            request: snapshotRequest(requestSnapshot)
           }
-          set({
-            sending: false,
-            response: localResult,
-            responseError: null,
-            history: [localEntry, ...get().history].slice(0, HISTORY_LIMIT)
-          })
+          set({ sending: false, response: localResult, responseError: null })
+          appendHistory(localEntry)
           return
         }
 
@@ -606,14 +618,11 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
             status: result.status,
             statusText: result.statusText,
             durationMs: result.durationMs,
-            ok: result.responseOk
+            ok: result.responseOk,
+            request: snapshotRequest(requestSnapshot)
           }
-          set({
-            sending: false,
-            response: result,
-            responseError: null,
-            history: [entry, ...get().history].slice(0, HISTORY_LIMIT)
-          })
+          set({ sending: false, response: result, responseError: null })
+          appendHistory(entry)
           return
         }
 
@@ -626,7 +635,8 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
           status: null,
           durationMs: 0,
           ok: false,
-          error: outcome.error.kind === 'aborted' ? 'Cancelada' : outcome.error.message
+          error: outcome.error.kind === 'aborted' ? 'Cancelada' : outcome.error.message,
+          request: snapshotRequest(requestSnapshot)
         }
         set({
           sending: false,
@@ -634,9 +644,9 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
           responseError: {
             kind: outcome.error.kind,
             message: outcome.error.message
-          },
-          history: [entry, ...get().history].slice(0, HISTORY_LIMIT)
+          }
         })
+        appendHistory(entry)
       },
 
       cancel() {
@@ -645,6 +655,52 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
 
       clearHistory() {
         set({ history: [] })
+        persistHistory([])
+      },
+
+      toggleHistoryFavorite(id) {
+        const next = get().history.map((entry) =>
+          entry.id === id ? { ...entry, favorite: !entry.favorite } : entry
+        )
+        set({ history: next })
+        persistHistory(next)
+      },
+
+      replayHistory(id) {
+        const entry = get().history.find((item) => item.id === id)
+        if (!entry) return
+        const request = entry.request
+        if (request) {
+          set({
+            current: {
+              ...createDefaultRequest(entry.name),
+              ...JSON.parse(JSON.stringify(request)),
+              id: '',
+              name: entry.name.slice(0, 120),
+              mock: null
+            },
+            dirty: true,
+            mockEnabled: false,
+            response: null,
+            responseError: null,
+            lastMissing: []
+          })
+          return
+        }
+        set({
+          current: {
+            ...createDefaultRequest(entry.name),
+            id: '',
+            name: entry.name.slice(0, 120),
+            method: entry.method,
+            url: entry.url
+          },
+          dirty: true,
+          mockEnabled: false,
+          response: null,
+          responseError: null,
+          lastMissing: []
+        })
       },
 
       clearResponse() {

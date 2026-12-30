@@ -87,6 +87,7 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
       theme: string
       reduceMotion: boolean
       language: string
+      autoVersions: boolean
     }
   }
   expect(backup.nodes).toHaveLength(1)
@@ -99,7 +100,8 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
     defaultEditorView: 'code',
     theme: 'light',
     reduceMotion: true,
-    language: 'es'
+    language: 'es',
+    autoVersions: false
   })
 
   // Borrar todos los datos locales

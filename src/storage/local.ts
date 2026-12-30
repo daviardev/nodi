@@ -10,10 +10,15 @@ import { customTemplateSchema, type CustomTemplate } from '@/domain/node/templat
 import type { DataValue, FormatId, NodeDocument, NodeVersion } from '@/domain/node/types'
 import { deepCloneValue } from '@/domain/node/value'
 import { createDefaultEnvironment, createDefaultRequest } from '@/domain/request/types'
-import { environmentSchema, savedRequestSchema } from '@/domain/request/schema'
+import {
+  environmentSchema,
+  savedRequestSchema,
+  storedHistoryEntrySchema
+} from '@/domain/request/schema'
 import type {
   Environment,
   EnvironmentPatch,
+  StoredHistoryEntry,
   NewEnvironmentInput,
   NewSavedRequestInput,
   SavedRequest,
@@ -71,6 +76,7 @@ export interface LocalState {
   apis: StoredApiProject[]
   templates: CustomTemplate[]
   versions: NodeVersion[]
+  requestHistory: StoredHistoryEntry[]
   settings: Record<string, unknown>
   lastBackupAt?: string | null
   changesSinceBackup?: number
@@ -113,6 +119,7 @@ const stateSchema: z.ZodType<LocalState> = z.object({
   apis: z.array(storedApiProjectSchema).default([]),
   templates: z.array(customTemplateSchema).default([]),
   versions: z.array(nodeVersionSchema).default([]),
+  requestHistory: z.array(storedHistoryEntrySchema).default([]),
   settings: z.record(z.string(), z.unknown()).default({}),
   lastBackupAt: z.string().nullable().default(null),
   changesSinceBackup: z.number().int().nonnegative().default(0),
@@ -128,6 +135,7 @@ export function createEmptyLocalState(): LocalState {
     apis: [],
     templates: [],
     versions: [],
+    requestHistory: [],
     settings: {},
     lastBackupAt: null,
     changesSinceBackup: 0,
@@ -508,7 +516,8 @@ export class LocalStorageAdapter implements StorageAdapter {
 
   private pushNodeVersion(
     versions: NodeVersion[],
-    node: Pick<NodeDocument, 'id' | 'name' | 'format' | 'data'>
+    node: Pick<NodeDocument, 'id' | 'name' | 'format' | 'data'>,
+    label?: string
   ): NodeVersion[] {
     const version: NodeVersion = {
       id: this.newId(),
@@ -516,6 +525,7 @@ export class LocalStorageAdapter implements StorageAdapter {
       name: node.name,
       format: node.format,
       data: deepCloneValue(node.data),
+      ...(label && label.trim().length > 0 ? { label: label.trim().slice(0, 80) } : {}),
       createdAt: this.now().toISOString()
     }
     const forNode = versions.filter((item) => item.nodeId === node.id)
@@ -533,11 +543,11 @@ export class LocalStorageAdapter implements StorageAdapter {
   }
 
   /** Guarda una versión manual del estado actual del nodo (máx. 20 por nodo). */
-  async createNodeVersion(nodeId: string): Promise<NodeVersion> {
+  async createNodeVersion(nodeId: string, label?: string): Promise<NodeVersion> {
     this.ensureLoaded()
     const node = this.state.nodes.find((item) => item.id === nodeId)
     if (!node) throw new StorageError('node_not_found', 'El nodo no existe.')
-    const versions = this.pushNodeVersion(this.state.versions, node)
+    const versions = this.pushNodeVersion(this.state.versions, node, label)
     const latest = versions.filter((item) => item.nodeId === nodeId).at(-1)
     if (!latest) throw new StorageError('invalid_input', 'No se pudo guardar la versión.')
     this.commit({ ...this.state, versions })
@@ -660,6 +670,23 @@ export class LocalStorageAdapter implements StorageAdapter {
       ...this.state,
       requests: this.state.requests.filter((item) => item.id !== id)
     })
+  }
+
+  async listRequestHistory(): Promise<StoredHistoryEntry[]> {
+    this.ensureLoaded()
+    return this.state.requestHistory.map((entry) => cloneJson(entry))
+  }
+
+  async saveRequestHistory(entries: StoredHistoryEntry[]): Promise<void> {
+    this.ensureLoaded()
+    const parsed = entries.slice(0, 20).map((entry) => {
+      const result = storedHistoryEntrySchema.safeParse(entry)
+      if (!result.success) {
+        throw new StorageError('invalid_input', 'El historial no es válido.')
+      }
+      return result.data
+    })
+    this.commit({ ...this.state, requestHistory: parsed })
   }
 
   async listEnvironments(): Promise<Environment[]> {
@@ -1190,7 +1217,7 @@ export class LocalStorageAdapter implements StorageAdapter {
       return
     }
     if (scope === 'playground') {
-      this.commit({ ...this.state, requests: [], environments: [] })
+      this.commit({ ...this.state, requests: [], environments: [], requestHistory: [] })
       return
     }
     this.commit({ ...this.state, apis: [] })

@@ -46,5 +46,6 @@ export const nodeVersionSchema: z.ZodType<import('./types').NodeVersion> = z.obj
   name: nodeNameSchema,
   format: formatIdSchema,
   data: dataValueSchema,
+  label: z.string().trim().max(80).optional(),
   createdAt: z.string().min(1)
 })

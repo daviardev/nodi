@@ -25,6 +25,7 @@ import {
   type ResponseFormat
 } from '@/domain/request'
 import { es } from '@/i18n/es'
+import { localizeMessage, localizeWarning } from '@/i18n/translate'
 import { downloadTextFile, formatBytes } from '@/storage'
 import { usePlaygroundStore } from '@/stores/playground'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -224,7 +225,7 @@ export function ResponsePanel() {
       index: existing + 1
     })
     if (!result.ok) {
-      toast(`${copy.convertError}: ${result.error.message}`, { tone: 'error' })
+      toast(`${copy.convertError}: ${localizeMessage(result.error.message)}`, { tone: 'error' })
       return
     }
     setConverting(true)
@@ -296,7 +297,7 @@ export function ResponsePanel() {
                   : responseError.message}
             </p>
             {responseError.kind === 'network' && responseError.message ? (
-              <p className="pg-error-detail">{responseError.message}</p>
+              <p className="pg-error-detail">{localizeMessage(responseError.message)}</p>
             ) : null}
             {responseError.kind === 'network' ? (
               <p className="pg-tab-hint">{copy.proxyGuestHint}</p>
@@ -438,7 +439,7 @@ export function ResponsePanel() {
 
               {bodyView === 'tree' && !treeAvailable && parsed && !parsed.ok ? (
                 <p className="pg-tab-hint">
-                  {copy.parseError} {parsed.error.message}
+                  {copy.parseError} {localizeMessage(parsed.error.message)}
                 </p>
               ) : null}
 
@@ -517,7 +518,7 @@ export function ResponsePanel() {
                           </pre>
                         ) : null
                       ) : (
-                        <p className="pg-trace-error">{entry.error}</p>
+                        <p className="pg-trace-error">{localizeMessage(entry.error ?? '')}</p>
                       )}
                       {entry.warnings && entry.warnings.length > 0 ? (
                         <ul className="pg-trace-warnings">
@@ -535,7 +536,7 @@ export function ResponsePanel() {
                   <h3>{copy.logs}</h3>
                   <ul>
                     {response.local.logs.map((line, index) => (
-                      <li key={index}>{line}</li>
+                      <li key={index}>{localizeMessage(line)}</li>
                     ))}
                   </ul>
                 </div>
@@ -549,7 +550,7 @@ export function ResponsePanel() {
                 <li key={`${warning.code}-${index}`}>
                   <AlertTriangle size={13} aria-hidden="true" />
                   <span>
-                    {warning.message}
+                    {localizeWarning(warning)}
                     {warning.path && warning.path.length > 0 ? (
                       <code> ({formatPath(warning.path)})</code>
                     ) : null}
@@ -562,7 +563,7 @@ export function ResponsePanel() {
           <div className="pg-response-foot">
             {parsed && !parsed.ok && !response.truncated ? (
               <span className="pg-foot-hint">
-                {copy.parseError} {parsed.error.message}
+                {copy.parseError} {localizeMessage(parsed.error.message)}
               </span>
             ) : (
               <span className="pg-foot-hint">

@@ -13,6 +13,7 @@ import {
   Network,
   PanelRight,
   Redo2,
+  ShieldCheck,
   Table2,
   Trash2,
   Undo2
@@ -22,16 +23,20 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Dialog } from '@/components/ui/Dialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
+import { Input } from '@/components/ui/Input'
+import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { parseFormat, serializeFormat } from '@/domain/formats'
+import { validateJsonSchema, type JsonSchemaIssue } from '@/domain/node/json-schema'
 import { diffTrees, TREE_DIFF_LIMIT } from '@/domain/node/diff'
 import { formatGraphValue } from '@/domain/node/graph-layout'
 import { formatPath } from '@/domain/node/path'
 import { BUILT_IN_TEMPLATES } from '@/domain/node/templates'
-import { FORMAT_IDS, type FormatId, type NodeVersion } from '@/domain/node/types'
+import { FORMAT_IDS, type DataValue, type FormatId, type NodeVersion } from '@/domain/node/types'
 import { es } from '@/i18n/es'
+import { localizeMessage } from '@/i18n/translate'
 import { formatDateTime } from '@/lib/format'
 import { buildExportFile } from '@/lib/node-io'
 import { formatBytes, downloadTextFile, utf8ByteLength } from '@/storage'
@@ -71,6 +76,36 @@ function saveErrorMessage(saveError: string | null): string {
   return copy.save.unknown
 }
 
+function VersionDiff({ before, after }: { before: DataValue; after: DataValue }) {
+  const entries = diffTrees(before, after)
+  if (entries.length === 0) return <p>{editorCopy.history.diffEmpty}</p>
+  return (
+    <ul>
+      {entries.slice(0, 20).map((entry, index) => (
+        <li key={`${index}-${formatPath(entry.path)}`} data-kind={entry.kind}>
+          <span className="ed-diff-kind">
+            {entry.kind === 'added'
+              ? editorCopy.history.diffAdded
+              : entry.kind === 'removed'
+                ? editorCopy.history.diffRemoved
+                : editorCopy.history.diffChanged}
+          </span>
+          <code>{formatPath(entry.path) || editorCopy.tree.rootLabel}</code>
+          {entry.kind !== 'added' ? (
+            <span className="ed-diff-before">{formatGraphValue(entry.before ?? null)}</span>
+          ) : null}
+          {entry.kind !== 'removed' ? (
+            <span className="ed-diff-after">{formatGraphValue(entry.after ?? null)}</span>
+          ) : null}
+        </li>
+      ))}
+      {entries.length > 20 || entries.length >= TREE_DIFF_LIMIT ? (
+        <li className="ed-diff-more">{editorCopy.history.diffMore}</li>
+      ) : null}
+    </ul>
+  )
+}
+
 export function NodeEditorScreen() {
   const { id } = useParams<{ id: string }>()
   const status = useEditorStore((state) => state.status)
@@ -93,6 +128,7 @@ export function NodeEditorScreen() {
   const restoreNodeVersion = useWorkspaceStore((state) => state.restoreNodeVersion)
   const deleteNodeVersion = useWorkspaceStore((state) => state.deleteNodeVersion)
   const defaultEditorView = useWorkspaceStore((state) => state.settings.defaultEditorView)
+  const autoVersions = useWorkspaceStore((state) => state.settings.autoVersions)
   const { toast } = useToast()
   const prevSaveStatus = useRef(saveStatus)
 
@@ -108,6 +144,14 @@ export function NodeEditorScreen() {
   const [historyBusy, setHistoryBusy] = useState<string | null>(null)
   const [versionDeleteTarget, setVersionDeleteTarget] = useState<NodeVersion | null>(null)
   const [compareVersionId, setCompareVersionId] = useState<string | null>(null)
+  const [versionLabel, setVersionLabel] = useState('')
+  const [compareFromId, setCompareFromId] = useState<string | null>(null)
+  const [compareToId, setCompareToId] = useState<string | null>(null)
+  const [comparePairOpen, setComparePairOpen] = useState(false)
+  const [schemaOpen, setSchemaOpen] = useState(false)
+  const [schemaText, setSchemaText] = useState('')
+  const [schemaIssues, setSchemaIssues] = useState<JsonSchemaIssue[] | null>(null)
+  const [schemaError, setSchemaError] = useState<string | null>(null)
   const [pasteOpen, setPasteOpen] = useState(false)
   const [pasteText, setPasteText] = useState('')
   const [pasteError, setPasteError] = useState<string | null>(null)
@@ -117,6 +161,47 @@ export function NodeEditorScreen() {
 
   const nodeId = node?.id
   const nodeName = node?.name ?? ''
+  const autoVersionsRef = useRef(autoVersions)
+  autoVersionsRef.current = autoVersions
+  const autoSnapRef = useRef<{ id: string; signature: string } | null>(null)
+
+  useEffect(() => {
+    if (!node || node.id !== id) return
+    if (!autoSnapRef.current || autoSnapRef.current.id !== node.id) {
+      autoSnapRef.current = {
+        id: node.id,
+        signature: JSON.stringify({ name: node.name, format: node.format, data: node.data })
+      }
+    }
+  }, [node?.id, id])
+
+  useEffect(() => {
+    return () => {
+      const initial = autoSnapRef.current
+      const current = useEditorStore.getState().node
+      autoSnapRef.current = null
+      if (
+        !initial ||
+        initial.id !== id ||
+        !autoVersionsRef.current ||
+        !current ||
+        current.id !== id
+      ) {
+        return
+      }
+      const signature = JSON.stringify({
+        name: current.name,
+        format: current.format,
+        data: current.data
+      })
+      if (signature === initial.signature) return
+      const label = es.app.editor.history.autoLabel
+      void useEditorStore
+        .getState()
+        .flushSave()
+        .then(() => useWorkspaceStore.getState().createNodeVersion(id, label))
+    }
+  }, [id])
 
   useEffect(() => {
     if (!id) return
@@ -161,14 +246,32 @@ export function NodeEditorScreen() {
     await loadVersions(node.id)
   }, [node, flushSave, loadVersions])
 
+  useEffect(() => {
+    if (!historyOpen) return
+    if (
+      (!compareFromId ||
+        (compareFromId !== 'current' && !versions.some((item) => item.id === compareFromId))) &&
+      versions.length > 0
+    ) {
+      setCompareFromId(versions[0]?.id ?? null)
+    }
+    if (
+      !compareToId ||
+      (compareToId !== 'current' && !versions.some((item) => item.id === compareToId))
+    ) {
+      setCompareToId('current')
+    }
+  }, [versions, historyOpen, compareFromId, compareToId])
+
   const handleSaveVersion = async () => {
     if (!node || historyBusy) return
     setHistoryBusy('save')
     await flushSave()
-    const result = await createNodeVersion(node.id)
+    const result = await createNodeVersion(node.id, versionLabel.trim() || undefined)
     setHistoryBusy(null)
     if (result.ok) {
-      toast(editorCopy.history.saved, { tone: 'success' })
+      setVersionLabel('')
+      toast(editorCopy.history.saved, { tone: 'success', detail: result.value.label })
       await loadVersions(node.id)
     } else if (result.code === 'quota_exceeded') {
       toast(editorCopy.history.quotaError, { tone: 'error' })
@@ -208,6 +311,27 @@ export function NodeEditorScreen() {
     }
   }
 
+  const handleValidateSchema = () => {
+    if (!node) return
+    if (schemaText.trim().length === 0) {
+      setSchemaError(copy.schema.invalidJson)
+      setSchemaIssues(null)
+      return
+    }
+    let schema: unknown
+    try {
+      schema = JSON.parse(schemaText)
+    } catch (error) {
+      setSchemaError(
+        `${copy.schema.invalidJson} ${error instanceof Error ? localizeMessage(error.message) : ''}`.trim()
+      )
+      setSchemaIssues(null)
+      return
+    }
+    setSchemaError(null)
+    setSchemaIssues(validateJsonSchema(node.data, schema).issues)
+  }
+
   const handleApplyPaste = () => {
     if (!node) return
     if (pasteText.trim().length === 0) {
@@ -216,7 +340,7 @@ export function NodeEditorScreen() {
     }
     const parsed = parseFormat(node.format, pasteText)
     if (!parsed.ok) {
-      setPasteError(`${editorCopy.actions.pasteInvalid} ${parsed.error.message}`)
+      setPasteError(`${editorCopy.actions.pasteInvalid} ${localizeMessage(parsed.error.message)}`)
       return
     }
     updateData(parsed.data)
@@ -236,7 +360,7 @@ export function NodeEditorScreen() {
     if (!node) return
     const result = buildExportFile(node)
     if (!result.ok) {
-      toast(`${copy.export.error}: ${result.error.message}`, { tone: 'error' })
+      toast(`${copy.export.error}: ${localizeMessage(result.error.message)}`, { tone: 'error' })
       return
     }
     const ok = downloadTextFile(result.value.filename, result.value.text, result.value.mediaType)
@@ -480,6 +604,18 @@ export function NodeEditorScreen() {
           </Button>
           <Button
             variant="secondary"
+            icon={<ShieldCheck size={15} aria-hidden="true" />}
+            onClick={() => {
+              setSchemaError(null)
+              setSchemaIssues(null)
+              setSchemaOpen(true)
+            }}
+            title={copy.actions.validateSchema}
+          >
+            {copy.actions.validateSchema}
+          </Button>
+          <Button
+            variant="secondary"
             icon={<ClipboardPaste size={15} aria-hidden="true" />}
             onClick={() => {
               setPasteText('')
@@ -615,6 +751,64 @@ export function NodeEditorScreen() {
       <SaveTemplateDialog open={templateOpen} node={node} onClose={() => setTemplateOpen(false)} />
 
       <Dialog
+        open={schemaOpen}
+        onClose={() => setSchemaOpen(false)}
+        title={copy.schema.title}
+        description={copy.schema.description}
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setSchemaOpen(false)}>
+              {es.common.close}
+            </Button>
+            <Button variant="primary" onClick={handleValidateSchema}>
+              {copy.schema.validate}
+            </Button>
+          </>
+        }
+      >
+        <div className="ws-form">
+          <textarea
+            className="ui-input ws-template-textarea ed-schema-textarea"
+            aria-label={copy.schema.title}
+            placeholder={copy.schema.placeholder}
+            value={schemaText}
+            onChange={(event) => {
+              setSchemaText(event.target.value)
+              setSchemaError(null)
+              setSchemaIssues(null)
+            }}
+            rows={9}
+            spellCheck={false}
+          />
+          {schemaError ? (
+            <p className="ui-field__error" role="alert">
+              {schemaError}
+            </p>
+          ) : null}
+          {schemaIssues !== null ? (
+            schemaIssues.length === 0 ? (
+              <p className="ed-schema-valid" role="status">
+                ✓ {copy.schema.valid}
+              </p>
+            ) : (
+              <div className="ed-schema-invalid" role="alert">
+                <strong>{copy.schema.invalid}</strong>
+                <ul>
+                  {schemaIssues.map((issue, index) => (
+                    <li key={`${index}-${formatPath(issue.path)}`}>
+                      <code>{formatPath(issue.path) || copy.schema.root}</code>{' '}
+                      {localizeMessage(issue.message)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          ) : null}
+        </div>
+      </Dialog>
+
+      <Dialog
         open={pasteOpen}
         onClose={() => setPasteOpen(false)}
         title={editorCopy.actions.pasteTitle}
@@ -660,27 +854,24 @@ export function NodeEditorScreen() {
         side="right"
       >
         <div className="ed-history">
-          <Button
-            variant="secondary"
-            icon={<ClipboardPaste size={15} aria-hidden="true" />}
-            onClick={() => {
-              setPasteText('')
-              setPasteError(null)
-              setPasteOpen(true)
-            }}
-            title={copy.actions.pasteTitle}
-          >
-            {copy.actions.paste}
-          </Button>
-          <Button
-            variant="secondary"
-            icon={<History size={15} aria-hidden="true" />}
-            loading={historyBusy === 'save'}
-            disabled={historyBusy !== null}
-            onClick={() => void handleSaveVersion()}
-          >
-            {editorCopy.history.save}
-          </Button>
+          <div className="ed-history-save">
+            <Input
+              label={editorCopy.history.labelField}
+              placeholder={editorCopy.history.labelPlaceholder}
+              value={versionLabel}
+              maxLength={80}
+              onChange={(event) => setVersionLabel(event.target.value)}
+            />
+            <Button
+              variant="secondary"
+              icon={<History size={15} aria-hidden="true" />}
+              loading={historyBusy === 'save'}
+              disabled={historyBusy !== null}
+              onClick={() => void handleSaveVersion()}
+            >
+              {editorCopy.history.save}
+            </Button>
+          </div>
           {historyLoading ? (
             <p className="ws-muted" aria-live="polite">
               {editorCopy.loading}
@@ -688,96 +879,120 @@ export function NodeEditorScreen() {
           ) : versions.length === 0 ? (
             <EmptyState title={editorCopy.history.emptyTitle} text={editorCopy.history.emptyText} />
           ) : (
-            <ul className="ed-history-list">
-              {versions.map((version) => (
-                <li key={version.id} className="ed-history-item">
-                  <div className="ed-history-info">
-                    <strong>{version.name}</strong>
-                    <span className="ed-history-meta">
-                      <span className="ws-format-pill" data-format={version.format}>
-                        <span className="ws-format-dot" aria-hidden="true" />
-                        {es.common.formats[version.format]}
+            <>
+              <div className="ed-history-pair">
+                <h3>{editorCopy.history.comparePairTitle}</h3>
+                <div className="ed-history-pair-grid">
+                  <Select
+                    label={editorCopy.history.compareFrom}
+                    value={compareFromId ?? 'current'}
+                    options={[
+                      { value: 'current', label: editorCopy.history.compareCurrent },
+                      ...versions.map((version) => ({
+                        value: version.id,
+                        label: `${version.label ? `${version.label} · ` : ''}${formatDateTime(version.createdAt)}`
+                      }))
+                    ]}
+                    onChange={(event) => setCompareFromId(event.target.value)}
+                  />
+                  <Select
+                    label={editorCopy.history.compareTo}
+                    value={compareToId ?? 'current'}
+                    options={[
+                      { value: 'current', label: editorCopy.history.compareCurrent },
+                      ...versions.map((version) => ({
+                        value: version.id,
+                        label: `${version.label ? `${version.label} · ` : ''}${formatDateTime(version.createdAt)}`
+                      }))
+                    ]}
+                    onChange={(event) => setCompareToId(event.target.value)}
+                  />
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setComparePairOpen((open) => !open)}
+                >
+                  {comparePairOpen
+                    ? editorCopy.history.compareHide
+                    : editorCopy.history.compareAction}
+                </Button>
+                {comparePairOpen
+                  ? (() => {
+                      const fromVersion = versions.find((item) => item.id === compareFromId)
+                      const toVersion = versions.find((item) => item.id === compareToId)
+                      const before = compareFromId === 'current' ? node.data : fromVersion?.data
+                      const after = compareToId === 'current' ? node.data : toVersion?.data
+                      if (before === undefined || after === undefined) return null
+                      return (
+                        <div className="ed-history-diff">
+                          <strong>{editorCopy.history.comparePairDiff}</strong>
+                          <VersionDiff before={before} after={after} />
+                        </div>
+                      )
+                    })()
+                  : null}
+              </div>
+              <ul className="ed-history-list">
+                {versions.map((version) => (
+                  <li key={version.id} className="ed-history-item">
+                    <div className="ed-history-info">
+                      <strong>{version.label || version.name}</strong>
+                      <span className="ed-history-meta">
+                        {version.label ? <span>{version.name} · </span> : null}
+                        <span className="ws-format-pill" data-format={version.format}>
+                          <span className="ws-format-dot" aria-hidden="true" />
+                          {es.common.formats[version.format]}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <time dateTime={version.createdAt}>
+                          {formatDateTime(version.createdAt)}
+                        </time>
                       </span>
-                      <span aria-hidden="true">·</span>
-                      <time dateTime={version.createdAt}>{formatDateTime(version.createdAt)}</time>
-                    </span>
-                  </div>
-                  <div className="ed-history-actions">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() =>
-                        setCompareVersionId((current) =>
-                          current === version.id ? null : version.id
-                        )
-                      }
-                    >
-                      {compareVersionId === version.id
-                        ? editorCopy.history.hideCompare
-                        : editorCopy.history.compare}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      loading={historyBusy === version.id}
-                      disabled={historyBusy !== null}
-                      onClick={() => void handleRestoreVersion(version)}
-                    >
-                      {editorCopy.history.restore}
-                    </Button>
-                    <IconButton
-                      label={editorCopy.history.delete}
-                      size="sm"
-                      variant="danger"
-                      disabled={historyBusy !== null}
-                      onClick={() => setVersionDeleteTarget(version)}
-                    >
-                      <Trash2 size={14} aria-hidden="true" />
-                    </IconButton>
-                  </div>
-                  {compareVersionId === version.id ? (
-                    <div className="ed-history-diff">
-                      <strong>{editorCopy.history.diffTitle}</strong>
-                      {(() => {
-                        const entries = diffTrees(version.data, node.data)
-                        if (entries.length === 0) {
-                          return <p>{editorCopy.history.diffEmpty}</p>
-                        }
-                        return (
-                          <ul>
-                            {entries.slice(0, 20).map((entry, index) => (
-                              <li key={`${index}-${formatPath(entry.path)}`} data-kind={entry.kind}>
-                                <span className="ed-diff-kind">
-                                  {entry.kind === 'added'
-                                    ? editorCopy.history.diffAdded
-                                    : entry.kind === 'removed'
-                                      ? editorCopy.history.diffRemoved
-                                      : editorCopy.history.diffChanged}
-                                </span>
-                                <code>{formatPath(entry.path) || editorCopy.tree.rootLabel}</code>
-                                {entry.kind !== 'added' ? (
-                                  <span className="ed-diff-before">
-                                    {formatGraphValue(entry.before ?? null)}
-                                  </span>
-                                ) : null}
-                                {entry.kind !== 'removed' ? (
-                                  <span className="ed-diff-after">
-                                    {formatGraphValue(entry.after ?? null)}
-                                  </span>
-                                ) : null}
-                              </li>
-                            ))}
-                            {entries.length > 20 || entries.length >= TREE_DIFF_LIMIT ? (
-                              <li className="ed-diff-more">{editorCopy.history.diffMore}</li>
-                            ) : null}
-                          </ul>
-                        )
-                      })()}
                     </div>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+                    <div className="ed-history-actions">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          setCompareVersionId((current) =>
+                            current === version.id ? null : version.id
+                          )
+                        }
+                      >
+                        {compareVersionId === version.id
+                          ? editorCopy.history.hideCompare
+                          : editorCopy.history.compare}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        loading={historyBusy === version.id}
+                        disabled={historyBusy !== null}
+                        onClick={() => void handleRestoreVersion(version)}
+                      >
+                        {editorCopy.history.restore}
+                      </Button>
+                      <IconButton
+                        label={editorCopy.history.delete}
+                        size="sm"
+                        variant="danger"
+                        disabled={historyBusy !== null}
+                        onClick={() => setVersionDeleteTarget(version)}
+                      >
+                        <Trash2 size={14} aria-hidden="true" />
+                      </IconButton>
+                    </div>
+                    {compareVersionId === version.id ? (
+                      <div className="ed-history-diff">
+                        <strong>{editorCopy.history.diffTitle}</strong>
+                        <VersionDiff before={version.data} after={node.data} />
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </div>
       </Sheet>
