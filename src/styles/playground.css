@@ -1273,3 +1273,89 @@
 .pg-curl-import .pg-body-textarea {
   min-height: 150px;
 }
+
+/* ─── Carpetas, importación y mocks ───────────────── */
+.pg-sidebar-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.pg-saved-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pg-folder-title {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--nodi-text-muted);
+}
+
+.pg-saved-mock {
+  padding: 1px 6px;
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-tint-violet);
+  color: var(--nodi-type-boolean-ink);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.pg-folder-field {
+  min-width: 150px;
+}
+
+.pg-mock-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-surface);
+  color: var(--nodi-text-soft);
+  font-family: var(--nodi-font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color var(--nodi-duration-hover) var(--nodi-ease),
+    color var(--nodi-duration-hover) var(--nodi-ease),
+    background var(--nodi-duration-hover) var(--nodi-ease);
+}
+
+.pg-mock-toggle:hover:not(:disabled) {
+  border-color: var(--nodi-brand-ring-soft);
+  color: var(--nodi-brand);
+}
+
+.pg-mock-toggle.is-active {
+  border-color: var(--nodi-brand);
+  background: var(--nodi-brand-soft);
+  color: var(--nodi-brand-ink, var(--nodi-brand));
+}
+
+.pg-mock-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pg-mock-toggle:focus-visible {
+  outline: 2px solid var(--nodi-brand-ring-soft);
+  outline-offset: 2px;
+}
+
+.pg-mock-badge {
+  padding: 2px 7px;
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-tint-violet);
+  color: var(--nodi-type-boolean-ink);
+  font-size: 10.5px;
+  font-weight: 600;
+}

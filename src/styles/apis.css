@@ -1299,3 +1299,51 @@
 .ap-test-history li .ui-btn {
   margin-left: auto;
 }
+
+/* ─── Comprobaciones de respuesta (Probar) ────────── */
+.ap-test-expect {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--nodi-border-soft);
+}
+
+.ap-test-expect h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nodi-text-soft);
+}
+
+.ap-expect-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+
+.ap-expect-list .is-ok {
+  color: var(--nodi-success-ink);
+}
+
+.ap-expect-list .is-error {
+  color: var(--nodi-error-ink);
+}
+
+/* ─── Cabeceras por filas en la respuesta ─────────── */
+.ap-response-headers {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ap-response-headers .ui-field__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--nodi-text-soft);
+}

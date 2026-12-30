@@ -66,6 +66,10 @@ export const stepConfigSchemas = {
     id: requiredUnknown,
     idField: z.string().min(1).optional()
   }),
+  'data.count': z.object({
+    nodeId: z.string().min(1),
+    path: pathSchema.optional()
+  }),
   'transform.set': z.object({
     map: stringRecordSchema
   }),
@@ -79,6 +83,16 @@ export const stepConfigSchemas = {
     array: z.unknown(),
     field: z.string().min(1),
     dir: z.enum(['asc', 'desc'])
+  }),
+  'transform.find': z.object({
+    array: z.unknown(),
+    field: z.string().min(1).optional(),
+    op: z.enum(FILTER_OPS),
+    value: z.unknown().optional()
+  }),
+  'transform.map': z.object({
+    array: z.unknown(),
+    map: stringRecordSchema
   }),
   loop: z.object({
     items: requiredUnknown,

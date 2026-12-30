@@ -30,9 +30,9 @@ Los endpoints generados son editables después.
 Cada endpoint tiene cuatro pestañas:
 
 - **Entrada:** campos declarativos `{ name, in: path|query|header|body, type, required, default? }`. Se validan antes de ejecutar el flujo y generan la petición de ejemplo.
-- **Flujo:** pila vertical de pasos con selector agrupado, tarjetas expandibles, drag & drop y botones de subir/bajar, chips de variables usadas, `condition` con ramas `then`/`else` indentadas y `loop` con su cuerpo de pasos indentado.
-- **Respuesta:** configuración fallback (estado, formato y headers) por si el flujo no termina en un paso `response`.
-- **Probar:** ejecuta el endpoint en local con una petición de ejemplo editable y muestra estado, cuerpo serializado, cabeceras, traza paso a paso y logs.
+- **Flujo:** pila vertical de pasos con selector agrupado, **plantillas de flujo** insertables con un clic (leer y filtrar, llamar API y transformar, recorrer y transformar, condición con dos ramas), tarjetas expandibles, drag & drop y botones de subir/bajar, chips de variables usadas, `condition` con ramas `then`/`else` indentadas y `loop` con su cuerpo de pasos indentado.
+- **Respuesta:** configuración fallback (estado, formato y cabeceras editables por filas) por si el flujo no termina en un paso `response`.
+- **Probar:** ejecuta el endpoint en local con una petición de ejemplo editable y muestra estado, cuerpo serializado, cabeceras, traza paso a paso y logs. Incluye **comprobaciones de la respuesta** (estado esperado y texto contenido) y el historial de las últimas pruebas.
 
 Guarda los cambios del endpoint con **Guardar endpoint** (`⌘S` / `Ctrl+S`). El flujo debe tener al menos un paso `response` y referencias válidas a pasos existentes.
 
@@ -44,9 +44,12 @@ Guarda los cambios del endpoint con **Guardar endpoint** (`⌘S` / `Ctrl+S`). El
 | `data.create` | `nodeId`, `path?`, `record`, `idField?` | Registro creado (asigna `id` si falta) |
 | `data.update` | `nodeId`, `path?`, `id`, `patch`, `idField?` | Registro actualizado o error `not_found` |
 | `data.delete` | `nodeId`, `path?`, `id`, `idField?` | `{ deleted: true, id }` o `not_found` |
+| `data.count` | `nodeId`, `path?` | Número de elementos del arreglo o claves del objeto |
 | `transform.set` | `map` | Objeto construido con valores/expresiones |
 | `transform.filter` | `array`, `field?`, `op`, `value?` | Arreglo filtrado |
 | `transform.sort` | `array`, `field`, `dir` | Arreglo ordenado |
+| `transform.find` | `array`, `field?`, `op`, `value?` | Primer elemento que cumple o `null` |
+| `transform.map` | `array`, `map` | Arreglo transformado con `{{loop.item}}` y `{{loop.index}}` |
 | `loop` | `items` (expresión a arreglo), `itemName?`, `indexName?`, `steps`, `maxIterations?` | Arreglo con la salida del cuerpo en cada iteración |
 | `condition` | `left`, `op`, `right?`, `then`, `else?` | Salida de la rama ejecutada |
 | `http.request` | `method`, `url`, `headers?`, `query?`, `body?`, `timeoutMs?`, `failOnHttpError?` | `{ status, headers, body, durationMs }` |
@@ -75,6 +78,7 @@ Si una cadena es exactamente una expresión, devuelve el valor tipado (número, 
 ## Exportar, importar y OpenAPI
 
 - **Exportar API:** descarga un backup JSON portable (`<slug>.nodi-api.json`) con la configuración de la API y todos sus endpoints (entrada, flujos y respuesta), sin ids ni fechas.
-- **Importar API:** en `/app/apis`, el botón **Importar API** carga un backup `.nodi-api.json`. Si el slug ya existe se crea con un sufijo único (`-2`, `-3`…) y los endpoints se validan igual que al crearlos a mano.
-- **Exportar OpenAPI:** genera `<slug>.openapi.json` (OpenAPI 3.0.3) con rutas, parámetros de path/query/header, `requestBody` y respuestas, listo para Postman, Swagger UI u otros generadores. Las rutas usan `{param}` en OpenAPI; en Nodi se escriben como `:param`.
+- **Importar API:** en `/app/apis`, el botón **Importar API** carga un backup `.nodi-api.json` **o un documento OpenAPI 3.x en JSON** (convierte paths, parámetros, requestBody y respuestas de ejemplo en endpoints con su paso `response`). Si el slug ya existe se crea con un sufijo único (`-2`, `-3`…) y los endpoints se validan igual que al crearlos a mano.
+- **Exportar OpenAPI:** genera `<slug>.openapi.json` (OpenAPI 3.0.3) con rutas, parámetros de path/query/header, `requestBody` y respuestas, listo para Swagger UI u otros generadores. Las rutas usan `{param}` en OpenAPI; en Nodi se escriben como `:param`.
+- **Exportar Postman:** genera una colección Postman 2.1 (`<slug>.postman_collection.json`) con variable `baseUrl`, headers, query y cuerpo de ejemplo por endpoint.
 - **Historial de pruebas:** la pestaña **Probar** guarda en memoria las últimas 5 ejecuciones por endpoint (hora, estado, duración y resultado) para volver a ver cualquiera de ellas.

@@ -8,7 +8,7 @@ El editor mantiene sincronizadas cuatro vistas sobre el mismo árbol canónico:
 - **Árbol:** filas clave → valor con tipos coloreados, guías de anidación, colapsar/expandir, añadir campos al final o entre filas, cambiar tipo, duplicar, eliminar, envolver en objeto/arreglo, menú contextual, navegación por teclado y **drag & drop**.
 - **Tabla:** para raíces que son arreglos de objetos. Edita celdas, añade o elimina filas. Si la raíz no es tabular se muestra un estado vacío con acceso al árbol.
 - **Código:** editor **Monaco** con carga diferida, tema claro u oscuro de marca (fondo claro/oscuro suave, claves moradas, textos verdes, números naranjas) que sigue el tema del workspace; vista previa de solo lectura por defecto y modo **Editar como código** validado; los errores indican mensaje y ruta.
-- **Grafo:** representación visual del árbol como red de nodos conectados con los colores de tipo de Nodi. Los nodos internos se pliegan/despliegan con clic o teclado (Enter/Espacio), se puede arrastrar el lienzo para moverlo, hacer zoom con los botones y usar **Ajustar vista**; al seleccionar un nodo se muestra su ruta y su valor.
+- **Grafo:** representación visual del árbol como red de nodos conectados con los colores de tipo de Nodi. Los nodos internos se pliegan/despliegan con clic o teclado (Enter/Espacio), se navega entre nodos con las flechas del teclado, se puede arrastrar el lienzo para moverlo, hacer zoom con los botones o pinza táctil, volver a la raíz y usar **Ajustar vista**; al seleccionar un nodo se muestra su ruta y su valor.
 
 ## Undo / redo y guardado
 
@@ -16,6 +16,12 @@ El editor mantiene sincronizadas cuatro vistas sobre el mismo árbol canónico:
 - Autosave con debounce de **600 ms** y guardado forzado al salir o cambiar de nodo.
 - Estados de guardado visibles: `Guardando…`, `Guardado` o error (conflicto/cuota).
 - `⌘Z` / `Ctrl+Z` deshace; `⇧⌘Z` / `Ctrl+Y` rehace.
+
+## Buscar, reemplazar y pegar contenido
+
+- **Búsqueda en el nodo:** el Árbol y la Tabla tienen una barra para buscar claves y valores escalares (sin distinguir mayúsculas), ver el número de coincidencias, saltar entre ellas y mantener visibles sus ancestros. En Tabla se filtran las filas que contienen la búsqueda.
+- **Reemplazar todo:** sustituye todas las apariciones del texto en valores de tipo texto (no toca claves ni cambia tipos) y muestra cuántos reemplazos hizo.
+- **Pegar contenido:** el botón **Pegar** del editor abre un diálogo para pegar texto en el formato actual del nodo (JSON, TOML, XML, CSV o TS); se valida, se muestran los avisos de pérdida si existen y se reemplaza el árbol.
 
 ## Formato y pérdida de datos
 
@@ -31,7 +37,7 @@ En pantallas grandes hay un panel lateral con la vista previa serializada y los 
 - **Importar archivo:** crea un nodo nuevo en el formato detectado por la extensión y muestra avisos si hubo pérdidas.
 - **Desde plantilla:** crea un nodo nuevo a partir de una plantilla sin salir del editor.
 - **Guardar plantilla:** guarda el nodo actual como plantilla local reutilizable (con nombre y descripción) en **Plantillas → Mis plantillas**.
-- **Historial:** guarda versiones del nodo en `nodi:v1` (se conservan las últimas 20), restaura una versión anterior (antes guarda una copia de seguridad automática del estado actual) o elimina versiones. Las versiones se incluyen en el backup y cuentan para el límite de 5 MB.
+- **Historial:** guarda versiones del nodo en `nodi:v1` (se conservan las últimas 20), restaura una versión anterior (antes guarda una copia de seguridad automática del estado actual), elimina versiones con confirmación y **compara** cualquier versión con el nodo actual (añadidos, eliminados y cambios por ruta). Las versiones se incluyen en el backup y cuentan para el límite de 5 MB.
 
 ## Huella de almacenamiento
 

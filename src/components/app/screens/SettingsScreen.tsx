@@ -31,6 +31,8 @@ import {
   parseLocalState,
   type ClearDataScope,
   type ThemePreference,
+  type AppLanguage,
+  LANGUAGES,
   type WorkspaceEditorView
 } from '@/storage'
 import { useApisStore, resetApisStore } from '@/stores/apis'
@@ -44,20 +46,23 @@ const localCopy = copy.local
 const accountCopy = copy.account
 const apisCopy = copy.apis
 
-const DEFAULT_FORMATS = FORMAT_IDS.map((format) => ({
-  value: format,
-  label: es.common.formats[format]
-}))
-
 const EDITOR_VIEWS: WorkspaceEditorView[] = ['tree', 'table', 'code', 'graph']
-const VIEW_OPTIONS = EDITOR_VIEWS.map((view) => ({
-  value: view,
-  label: prefsCopy.views[view]
-}))
-const THEME_OPTIONS = THEME_PREFERENCES.map((theme) => ({
-  value: theme,
-  label: prefsCopy.themes[theme]
-}))
+
+function getDefaultFormats() {
+  return FORMAT_IDS.map((format) => ({ value: format, label: es.common.formats[format] }))
+}
+
+function getViewOptions() {
+  return EDITOR_VIEWS.map((view) => ({ value: view, label: prefsCopy.views[view] }))
+}
+
+function getThemeOptions() {
+  return THEME_PREFERENCES.map((theme) => ({ value: theme, label: prefsCopy.themes[theme] }))
+}
+
+function getLanguageOptions() {
+  return LANGUAGES.map((language) => ({ value: language, label: prefsCopy.languages[language] }))
+}
 
 interface RestorePending {
   text: string
@@ -78,30 +83,38 @@ interface ClearConfirmCopy {
   done: string
 }
 
-const CLEAR_COPY: Record<ClearDataScope, ClearConfirmCopy> = {
-  nodes: {
-    title: localCopy.confirmNodesTitle,
-    text: localCopy.confirmNodesText,
-    confirm: localCopy.confirmNodesConfirm,
-    done: localCopy.deletedNodes
-  },
-  playground: {
-    title: localCopy.confirmPlaygroundTitle,
-    text: localCopy.confirmPlaygroundText,
-    confirm: localCopy.confirmPlaygroundConfirm,
-    done: localCopy.deletedPlayground
-  },
-  apis: {
-    title: localCopy.confirmApisTitle,
-    text: localCopy.confirmApisText,
-    confirm: localCopy.confirmApisConfirm,
-    done: localCopy.deletedApis
-  },
-  all: {
-    title: localCopy.confirmAllTitle,
-    text: localCopy.confirmAllText,
-    confirm: localCopy.confirmAllConfirm,
-    done: localCopy.clearedAll
+function getClearCopy(): Record<ClearDataScope, ClearConfirmCopy> {
+  return {
+    nodes: {
+      title: localCopy.confirmNodesTitle,
+      text: localCopy.confirmNodesText,
+      confirm: localCopy.confirmNodesConfirm,
+      done: localCopy.deletedNodes
+    },
+    versions: {
+      title: localCopy.confirmVersionsTitle,
+      text: localCopy.confirmVersionsText,
+      confirm: localCopy.confirmVersionsConfirm,
+      done: localCopy.deletedVersions
+    },
+    playground: {
+      title: localCopy.confirmPlaygroundTitle,
+      text: localCopy.confirmPlaygroundText,
+      confirm: localCopy.confirmPlaygroundConfirm,
+      done: localCopy.deletedPlayground
+    },
+    apis: {
+      title: localCopy.confirmApisTitle,
+      text: localCopy.confirmApisText,
+      confirm: localCopy.confirmApisConfirm,
+      done: localCopy.deletedApis
+    },
+    all: {
+      title: localCopy.confirmAllTitle,
+      text: localCopy.confirmAllText,
+      confirm: localCopy.confirmAllConfirm,
+      done: localCopy.clearedAll
+    }
   }
 }
 
@@ -134,9 +147,14 @@ function formatRunTime(iso: string): string {
 }
 
 export function SettingsScreen() {
+  const DEFAULT_FORMATS = getDefaultFormats()
+  const VIEW_OPTIONS = getViewOptions()
+  const THEME_OPTIONS = getThemeOptions()
+  const LANGUAGE_OPTIONS = getLanguageOptions()
   const status = useWorkspaceStore((state) => state.status)
   const settings = useWorkspaceStore((state) => state.settings)
   const summary = useWorkspaceStore((state) => state.summary)
+  const breakdown = useWorkspaceStore((state) => state.breakdown)
   const corrupt = useWorkspaceStore((state) => state.corrupt)
   const initWorkspace = useWorkspaceStore((state) => state.init)
   const updateSettings = useWorkspaceStore((state) => state.updateSettings)
@@ -304,7 +322,7 @@ export function SettingsScreen() {
     }
     setClearing(false)
     setConfirmClear(null)
-    if (result.ok) toast(CLEAR_COPY[scope].done, { tone: 'success' })
+    if (result.ok) toast(getClearCopy()[scope].done, { tone: 'success' })
     else toast(localCopy.deleteError, { tone: 'error' })
   }
 
@@ -334,7 +352,7 @@ export function SettingsScreen() {
     )
   }
 
-  const clearCopy = confirmClear ? CLEAR_COPY[confirmClear] : null
+  const clearCopy = confirmClear ? getClearCopy()[confirmClear] : null
 
   return (
     <div className="ws-page st-page">
@@ -387,6 +405,15 @@ export function SettingsScreen() {
               options={THEME_OPTIONS}
               onChange={(event) =>
                 void handlePreference({ theme: event.target.value as ThemePreference })
+              }
+            />
+            <Select
+              label={prefsCopy.languageLabel}
+              hint={prefsCopy.languageHint}
+              value={settings.language}
+              options={LANGUAGE_OPTIONS}
+              onChange={(event) =>
+                void handlePreference({ language: event.target.value as AppLanguage })
               }
             />
           </div>
@@ -468,12 +495,18 @@ export function SettingsScreen() {
             </div>
             <span className="st-usage-percent">{percent}%</span>
           </div>
+          {percent >= 80 ? (
+            <p className="st-usage-warn" role="status">
+              {localCopy.usageWarn}
+            </p>
+          ) : null}
 
           <div className="st-metrics" aria-label={localCopy.summaryTitle}>
             {(
               [
                 ['nodes', summary.nodes],
                 ['templates', summary.templates],
+                ['versions', summary.versions],
                 ['requests', summary.requests],
                 ['environments', summary.environments],
                 ['apis', summary.apis],
@@ -485,6 +518,28 @@ export function SettingsScreen() {
                 <span>{localCopy[key]}</span>
               </div>
             ))}
+          </div>
+
+          <div className="st-breakdown">
+            <h3>{localCopy.breakdownTitle}</h3>
+            <ul>
+              {(
+                [
+                  'nodes',
+                  'templates',
+                  'versions',
+                  'requests',
+                  'environments',
+                  'apis',
+                  'settings'
+                ] as const
+              ).map((key) => (
+                <li key={key}>
+                  <span>{localCopy.breakdown[key]}</span>
+                  <strong>{formatBytes(breakdown[key])}</strong>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="st-guest-note">
@@ -583,6 +638,22 @@ export function SettingsScreen() {
                   icon={<Trash2 size={14} aria-hidden="true" />}
                   disabled={summary.nodes === 0}
                   onClick={() => setConfirmClear('nodes')}
+                >
+                  {localCopy.delete}
+                </Button>
+              </li>
+              <li className="st-data-row">
+                <div>
+                  <strong>{localCopy.versionsTitle}</strong>
+                  <p>{localCopy.versionsText}</p>
+                  <span className="st-data-count">{countText(summary.versions, 'versions')}</span>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<Trash2 size={14} aria-hidden="true" />}
+                  disabled={summary.versions === 0}
+                  onClick={() => setConfirmClear('versions')}
                 >
                   {localCopy.delete}
                 </Button>

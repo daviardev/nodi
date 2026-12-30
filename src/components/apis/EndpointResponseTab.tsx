@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import type { ResponseConfig } from '@/domain/api/types'
 import { FLOW_RESPONSE_FORMATS, type FlowResponseFormat } from '@/domain/flows/types'
+import type { KeyValueEntry } from '@/domain/request'
 import { es } from '@/i18n/es'
+import { KeyValueEditor } from '../playground/KeyValueEditor'
 import { JsonTextarea } from './JsonTextarea'
 
 const copy = es.app.apis.responseSection
@@ -14,17 +16,42 @@ export interface EndpointResponseTabProps {
   onDraftInvalidChange?: (invalid: boolean) => void
 }
 
+function toEntries(headers: Record<string, string> | undefined): KeyValueEntry[] {
+  return Object.entries(headers ?? {}).map(([key, value]) => ({ key, value, enabled: true }))
+}
+
+function toRecord(entries: KeyValueEntry[]): Record<string, string> {
+  const record: Record<string, string> = {}
+  for (const entry of entries) {
+    const key = entry.key.trim()
+    if (key.length > 0) record[key] = entry.value
+  }
+  return record
+}
+
 export function EndpointResponseTab({
   response,
   onChange,
   onDraftInvalidChange
 }: EndpointResponseTabProps) {
-  const [headerError, setHeaderError] = useState(false)
+  const headersKey = JSON.stringify(response.headers ?? {})
+  const [entries, setEntries] = useState<KeyValueEntry[]>(() => toEntries(response.headers))
 
-  const setHeadersError = (message: string | null) => {
-    const invalid = message !== null
-    setHeaderError(invalid)
-    onDraftInvalidChange?.(invalid)
+  useEffect(() => {
+    const current = toRecord(entries)
+    if (JSON.stringify(current) !== JSON.stringify(response.headers ?? {})) {
+      setEntries(toEntries(response.headers))
+    }
+    // Solo resincroniza cuando las cabeceras externas cambian.
+  }, [headersKey])
+
+  useEffect(() => {
+    onDraftInvalidChange?.(false)
+  }, [onDraftInvalidChange])
+
+  const updateEntries = (next: KeyValueEntry[]) => {
+    setEntries(next)
+    onChange({ ...response, headers: toRecord(next) })
   }
 
   return (
@@ -62,18 +89,16 @@ export function EndpointResponseTab({
             onChange({ ...response, format: event.target.value as FlowResponseFormat })
           }
         />
-        <JsonTextarea
-          label={copy.headersLabel}
-          value={response.headers ?? {}}
-          onChange={(value) =>
-            onChange({
-              ...response,
-              headers: value as Record<string, string>
-            })
-          }
-          onError={setHeadersError}
-          rows={3}
-        />
+        <div className="ap-response-headers">
+          <span className="ui-field__label">{copy.headersLabel}</span>
+          <KeyValueEditor
+            entries={entries}
+            onChange={updateEntries}
+            sectionLabel={copy.headersLabel}
+            addLabel={copy.addHeader}
+            showEnabled={false}
+          />
+        </div>
         <JsonTextarea
           label={copy.bodyLabel}
           value={response.body ?? ''}
@@ -88,11 +113,6 @@ export function EndpointResponseTab({
         />
       </div>
       <p className="ap-field-hint">{copy.bodyTextHint}</p>
-      {headerError ? (
-        <p className="ap-form-error" role="alert">
-          {copy.invalidJson} {copy.headersLabel}.
-        </p>
-      ) : null}
     </section>
   )
 }

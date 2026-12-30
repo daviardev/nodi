@@ -28,6 +28,14 @@ export const authConfigSchema = z.discriminatedUnion('type', [
 
 export const authTypeSchema = z.enum(AUTH_TYPES)
 
+export const mockResponseSchema = z.object({
+  status: z.number().int().min(100).max(599),
+  statusText: z.string(),
+  headers: z.array(keyValueEntrySchema),
+  body: z.string(),
+  savedAt: z.string()
+})
+
 export const savedRequestSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(120),
@@ -38,6 +46,7 @@ export const savedRequestSchema = z.object({
   body: requestBodySchema,
   auth: authConfigSchema,
   folder: z.string().nullable().optional(),
+  mock: mockResponseSchema.nullable().optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional()
 })

@@ -5,6 +5,8 @@ import {
   type Environment,
   type EnvironmentPatch,
   type KeyValueEntry,
+  type MockResponse,
+  type NewSavedRequestInput,
   type RequestMethod,
   type SavedRequest,
   type SavedRequestPatch
@@ -76,6 +78,7 @@ export interface PlaygroundState {
   lastMissing: string[]
   history: HistoryEntry[]
   localApis: LocalApiEntry[]
+  mockEnabled: boolean
 
   init: () => Promise<void>
   newRequest: () => void
@@ -98,6 +101,11 @@ export interface PlaygroundState {
   cancel: () => void
   clearHistory: () => void
   clearResponse: () => void
+
+  setMockEnabled: (enabled: boolean) => void
+  saveMockFromResponse: () => boolean
+  clearMock: () => void
+  importRequests: (requests: NewSavedRequestInput[]) => Promise<PlaygroundResult<number>>
 }
 
 export interface PlaygroundStoreDeps {
@@ -132,7 +140,8 @@ function initialData() {
     responseError: null as ResponseErrorState | null,
     lastMissing: [] as string[],
     history: [] as HistoryEntry[],
-    localApis: [] as LocalApiEntry[]
+    localApis: [] as LocalApiEntry[],
+    mockEnabled: false
   }
 }
 
@@ -210,6 +219,7 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
         set({
           current: draftRequest(),
           dirty: false,
+          mockEnabled: false,
           response: null,
           responseError: null,
           lastMissing: []
@@ -223,6 +233,7 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
           set({
             current: request,
             dirty: false,
+            mockEnabled: false,
             response: null,
             responseError: null,
             lastMissing: []
@@ -258,7 +269,8 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
           headers: current.headers,
           body: current.body,
           auth: current.auth,
-          folder: current.folder ?? null
+          folder: current.folder ?? null,
+          mock: current.mock ?? null
         }
         try {
           const adapter = getAdapter()
@@ -272,7 +284,8 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
                 headers: current.headers,
                 body: current.body,
                 auth: current.auth,
-                folder: current.folder ?? null
+                folder: current.folder ?? null,
+                mock: current.mock ?? null
               })
           set({ current: cloneRequest(saved), dirty: false })
           await refreshCollections()
@@ -299,7 +312,8 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
             headers: current.headers,
             body: current.body,
             auth: current.auth,
-            folder: current.folder ?? null
+            folder: current.folder ?? null,
+            mock: current.mock ?? null
           })
           set({ current: cloneRequest(created), dirty: false })
           await refreshCollections()
@@ -454,6 +468,53 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
           lastMissing: prepared.value.missing
         })
 
+        const mock = state.mockEnabled ? state.current.mock : null
+        if (mock) {
+          if (abortController === controller) abortController = null
+          const contentType =
+            mock.headers.find((header) => header.key.toLowerCase() === 'content-type')?.value ??
+            null
+          const mockResult: ExecutionResult = {
+            status: mock.status,
+            statusText: mock.statusText,
+            responseOk: mock.status >= 200 && mock.status < 400,
+            headers: mock.headers
+              .filter((header) => header.key.trim().length > 0)
+              .map((header) => ({ key: header.key, value: header.value })),
+            headersRecord: Object.fromEntries(
+              mock.headers
+                .filter((header) => header.key.trim().length > 0)
+                .map((header) => [header.key, header.value])
+            ),
+            bodyText: mock.body,
+            bodyBytes: new TextEncoder().encode(mock.body).length,
+            truncated: false,
+            contentType,
+            durationMs: 0,
+            url: prepared.value.url,
+            method: prepared.value.method,
+            mock: true
+          }
+          const mockEntry: HistoryEntry = {
+            id: nextHistoryId(),
+            at: startedAt,
+            name: requestSnapshot.name,
+            method: mockResult.method,
+            url: mockResult.url,
+            status: mockResult.status,
+            statusText: mockResult.statusText,
+            durationMs: 0,
+            ok: mockResult.responseOk
+          }
+          set({
+            sending: false,
+            response: mockResult,
+            responseError: null,
+            history: [mockEntry, ...get().history].slice(0, HISTORY_LIMIT)
+          })
+          return
+        }
+
         const localResult = isLocalApiCandidate(prepared.value.url, deps.origin)
           ? await resolveLocalApiCall(prepared.value, {
               adapter: getAdapter(),
@@ -544,6 +605,60 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
 
       clearResponse() {
         set({ response: null, responseError: null, lastMissing: [] })
+      },
+
+      setMockEnabled(enabled) {
+        set({ mockEnabled: enabled && Boolean(get().current.mock) })
+      },
+
+      saveMockFromResponse() {
+        const state = get()
+        if (!state.response) return false
+        const response = state.response
+        const mock: MockResponse = {
+          status: response.status,
+          statusText: response.statusText,
+          headers: response.headers.map((header) => ({
+            key: header.key,
+            value: header.value,
+            enabled: true
+          })),
+          body: response.bodyText,
+          savedAt: new Date().toISOString()
+        }
+        set({
+          current: { ...state.current, mock },
+          dirty: true
+        })
+        return true
+      },
+
+      clearMock() {
+        const state = get()
+        set({
+          current: { ...state.current, mock: null },
+          dirty: true,
+          mockEnabled: false
+        })
+      },
+
+      async importRequests(requests) {
+        const adapter = getAdapter()
+        let imported = 0
+        try {
+          for (const request of requests) {
+            await adapter.createRequest(request)
+            imported += 1
+          }
+          await refreshCollections()
+          return { ok: true, value: imported }
+        } catch (error) {
+          if (imported > 0) await refreshCollections()
+          if (isStorageError(error)) {
+            return { ok: false, code: error.code }
+          }
+          return { ok: false, code: 'unknown' }
+        }
       }
     }
   })

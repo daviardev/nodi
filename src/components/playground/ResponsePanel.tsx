@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import {
   AlertTriangle,
+  BookmarkPlus,
   Check,
   Copy,
   Download,
@@ -95,6 +96,7 @@ export function ResponsePanel() {
   const sending = usePlaygroundStore((state) => state.sending)
   const lastMissing = usePlaygroundStore((state) => state.lastMissing)
   const send = usePlaygroundStore((state) => state.send)
+  const saveMockFromResponse = usePlaygroundStore((state) => state.saveMockFromResponse)
   const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
   const createNode = useWorkspaceStore((state) => state.createNode)
   const workspaceNodes = useWorkspaceStore((state) => state.nodes)
@@ -151,6 +153,11 @@ export function ResponsePanel() {
     }
     return { text: response.bodyText, isJson: false }
   }, [response, effectiveFormat])
+
+  const handleSaveMock = () => {
+    const saved = saveMockFromResponse()
+    toast(saved ? copy.mockSaved : copy.mockNoResponse, { tone: saved ? 'success' : 'error' })
+  }
 
   const handleCopyBody = async () => {
     if (!response) return
@@ -308,8 +315,18 @@ export function ResponsePanel() {
               >
                 {response.status} {response.statusText}
               </span>
+              {response.mock ? <span className="pg-mock-badge">{copy.mockBadge}</span> : null}
               <span className="pg-meta-item">{response.durationMs} ms</span>
               <span className="pg-meta-item">{formatBytes(response.bodyBytes)}</span>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<BookmarkPlus size={14} aria-hidden="true" />}
+                disabled={Boolean(response.mock)}
+                onClick={handleSaveMock}
+              >
+                {copy.saveMock}
+              </Button>
             </div>
             <Tabs
               label={copy.title}

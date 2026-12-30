@@ -7,7 +7,7 @@ import {
   type KeyboardEvent,
   type PointerEvent
 } from 'react'
-import { Maximize2, Minus, Plus } from 'lucide-react'
+import { LocateFixed, Maximize2, Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import {
   formatGraphPath,
@@ -16,6 +16,7 @@ import {
   type GraphNode
 } from '@/domain/node/graph-layout'
 import { getAtPath } from '@/domain/node/tree-ops'
+import { pathKey } from './tree-utils'
 import type { Path } from '@/domain/node/types'
 import { es } from '@/i18n/es'
 import { useEditorStore } from '@/stores/editor'
@@ -54,6 +55,15 @@ export function GraphView() {
     y: number
     startX: number
     startY: number
+  } | null>(null)
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map())
+  const pinchRef = useRef<{
+    distance: number
+    scale: number
+    midX: number
+    midY: number
+    viewX: number
+    viewY: number
   } | null>(null)
   const [dragging, setDragging] = useState(false)
 
@@ -135,13 +145,91 @@ export function GraphView() {
     })
   }
 
+  const findNeighbor = (from: GraphNode, key: string): GraphNode | null => {
+    let best: GraphNode | null = null
+    let bestScore = Number.POSITIVE_INFINITY
+    for (const candidate of layout.nodes) {
+      if (candidate.id === from.id) continue
+      const dx = candidate.x - from.x
+      const dy = candidate.y - from.y
+      if (key === 'ArrowRight' && dx <= 12) continue
+      if (key === 'ArrowLeft' && dx >= -12) continue
+      if (key === 'ArrowDown' && dy <= 8) continue
+      if (key === 'ArrowUp' && dy >= -8) continue
+      const horizontal = key === 'ArrowLeft' || key === 'ArrowRight'
+      const primary = horizontal ? Math.abs(dx) : Math.abs(dy)
+      const perpendicular = horizontal ? Math.abs(dy) : Math.abs(dx)
+      const score = primary + perpendicular * 2.2
+      if (score < bestScore) {
+        bestScore = score
+        best = candidate
+      }
+    }
+    return best
+  }
+
   const onNodeKeyDown = (event: KeyboardEvent<SVGGElement>, graphNode: GraphNode) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return
-    event.preventDefault()
-    toggleNode(graphNode)
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      toggleNode(graphNode)
+      return
+    }
+    if (
+      event.key === 'ArrowRight' ||
+      event.key === 'ArrowLeft' ||
+      event.key === 'ArrowUp' ||
+      event.key === 'ArrowDown'
+    ) {
+      event.preventDefault()
+      const neighbor = findNeighbor(graphNode, event.key)
+      if (!neighbor) return
+      setSelected(neighbor.path)
+      const host = event.currentTarget.closest('.graph-canvas')
+      if (host) {
+        const targetKey = pathKey(neighbor.path)
+        const nodes = host.querySelectorAll<SVGGElement>('.gr-node')
+        for (const element of nodes) {
+          if (element.dataset.graphPath === targetKey) {
+            element.focus()
+            break
+          }
+        }
+      }
+    }
+  }
+
+  const goRoot = () => {
+    const root = layout.nodes[0]
+    setSelected([])
+    if (!root) return
+    setView((current) => ({
+      ...current,
+      x: size.width / 2 - root.x * current.scale,
+      y: size.height / 2 - root.y * current.scale
+    }))
   }
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    if (pointersRef.current.size === 2) {
+      const points = Array.from(pointersRef.current.values())
+      const rect = event.currentTarget.getBoundingClientRect()
+      const first = points[0]
+      const second = points[1]
+      if (first && second) {
+        pinchRef.current = {
+          distance: Math.max(1, Math.hypot(second.x - first.x, second.y - first.y)),
+          scale: view.scale,
+          midX: (first.x + second.x) / 2 - rect.left,
+          midY: (first.y + second.y) / 2 - rect.top,
+          viewX: view.x,
+          viewY: view.y
+        }
+        dragRef.current = null
+        setDragging(false)
+      }
+      return
+    }
     const target = event.target
     if (target instanceof Element && target.closest('.gr-node')) return
     if (event.button !== 0) return
@@ -157,6 +245,29 @@ export function GraphView() {
   }
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (pointersRef.current.has(event.pointerId)) {
+      pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    }
+    if (pointersRef.current.size >= 2 && pinchRef.current) {
+      const points = Array.from(pointersRef.current.values())
+      const first = points[0]
+      const second = points[1]
+      if (!first || !second) return
+      const pinch = pinchRef.current
+      const rect = event.currentTarget.getBoundingClientRect()
+      const currentDistance = Math.max(1, Math.hypot(second.x - first.x, second.y - first.y))
+      const nextScale = clampScale(pinch.scale * (currentDistance / pinch.distance))
+      const midX = (first.x + second.x) / 2 - rect.left
+      const midY = (first.y + second.y) / 2 - rect.top
+      const worldX = (pinch.midX - pinch.viewX) / pinch.scale
+      const worldY = (pinch.midY - pinch.viewY) / pinch.scale
+      setView({
+        scale: nextScale,
+        x: midX - worldX * nextScale,
+        y: midY - worldY * nextScale
+      })
+      return
+    }
     const drag = dragRef.current
     if (!drag || drag.pointerId !== event.pointerId) return
     setView((current) => ({
@@ -167,12 +278,15 @@ export function GraphView() {
   }
 
   const endDrag = (event: PointerEvent<HTMLDivElement>) => {
-    if (!dragRef.current) return
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
+    pointersRef.current.delete(event.pointerId)
+    if (pointersRef.current.size < 2) pinchRef.current = null
+    if (dragRef.current && dragRef.current.pointerId === event.pointerId) {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId)
+      }
+      dragRef.current = null
+      setDragging(false)
     }
-    dragRef.current = null
-    setDragging(false)
   }
 
   if (!node) return null
@@ -211,6 +325,16 @@ export function GraphView() {
             title={copy.zoomIn}
           >
             <span className="sr-only">{copy.zoomIn}</span>
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<LocateFixed size={14} aria-hidden="true" />}
+            onClick={goRoot}
+            aria-label={copy.goRoot}
+            title={copy.goRoot}
+          >
+            <span className="sr-only">{copy.goRoot}</span>
           </Button>
           <Button
             variant="secondary"
@@ -283,6 +407,7 @@ export function GraphView() {
                   data-type={graphNode.type}
                   data-collapsed={graphNode.collapsed ? 'true' : undefined}
                   data-depth={graphNode.depth}
+                  data-graph-path={pathKey(graphNode.path)}
                   transform={`translate(${graphNode.x} ${graphNode.y})`}
                   role="button"
                   tabIndex={0}

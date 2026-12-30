@@ -10,6 +10,7 @@ La pantalla de **Ajustes** vive en [`/app/ajustes`](/app/ajustes) y reúne todas
 - **Formato para nodos nuevos:** formato inicial al crear un nodo en blanco (JSON, TOML, XML, CSV o TS).
 - **Vista inicial del editor:** Árbol, Tabla, Código o Grafo al abrir un nodo. Puedes cambiar de vista en cualquier momento dentro del editor.
 - **Tema del workspace:** Claro (por defecto), Oscuro o Sistema. El tema afecta a todo `/app` (incluido el editor Monaco y los paneles) y se recuerda entre recargas; la landing y las páginas públicas mantienen siempre su tono claro. También puedes alternar claro/oscuro con el botón de sol/luna de la barra superior.
+- **Idioma del workspace:** Español o English para toda la interfaz de `/app` (incluidos mensajes, atajos y ajustes); se guarda en `nodi:v1` y se aplica al instante. La landing pública y la documentación siguen en español.
 - **Reducir animaciones:** desactiva animaciones y transiciones del workspace; además se sigue respetando `prefers-reduced-motion` del sistema.
 - **Restablecer preferencias:** vuelve a JSON, vista Árbol, tema claro y animaciones normales sin tocar nodos, plantillas, peticiones ni APIs.
 
@@ -17,8 +18,8 @@ Los cambios se guardan al instante en `nodi:v1.settings` y se aplican también t
 
 ## Almacenamiento local
 
-- **Uso:** medidor de bytes usados sobre el límite de 5 MB y porcentaje.
-- **Contenido guardado:** contadores de nodos, plantillas propias, peticiones, entornos, APIs y endpoints.
+- **Uso:** medidor de bytes usados sobre el límite de 5 MB y porcentaje, con aviso al superar el 80 %.
+- **Contenido guardado:** contadores de nodos, plantillas propias, versiones, peticiones, entornos, APIs y endpoints, más un **desglose por tipo** en bytes (incluidos los ajustes).
 - **Copia de recuperación:** si `nodi:v1` estaba corrupto o era de una versión futura, puedes descargar el texto original o descartar la copia.
 
 ### Backup y restauración
@@ -31,6 +32,7 @@ Los cambios se guardan al instante en `nodi:v1.settings` y se aplican también t
 Puedes borrar por ámbitos (con confirmación y sin tocar el resto):
 
 - Todos los **nodos** y su historial de versiones (las plantillas propias se conservan).
+- Solo el **historial de versiones** de todos los nodos, sin tocar los nodos actuales.
 - Los datos del **Playground** (peticiones y entornos).
 - Todas las **APIs locales** y sus endpoints.
 - **Todos los datos locales**, incluidas plantillas propias y preferencias (deja el workspace como recién abierto).

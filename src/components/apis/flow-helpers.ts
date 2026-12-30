@@ -6,34 +6,45 @@ import { es } from '@/i18n/es'
 
 const copy = es.app.apis.flow
 
-export const STEP_GROUPS: Array<{
+export function getStepGroups(): Array<{
   id: 'data' | 'transform' | 'logic' | 'http' | 'response'
   label: string
   types: StepType[]
-}> = [
-  {
-    id: 'data',
-    label: copy.groups.data,
-    types: ['data.read', 'data.create', 'data.update', 'data.delete']
-  },
-  {
-    id: 'transform',
-    label: copy.groups.transform,
-    types: ['transform.set', 'transform.filter', 'transform.sort']
-  },
-  { id: 'logic', label: copy.groups.logic, types: ['loop', 'condition'] },
-  { id: 'http', label: copy.groups.http, types: ['http.request'] },
-  { id: 'response', label: copy.groups.response, types: ['response'] }
-]
+}> {
+  return [
+    {
+      id: 'data',
+      label: copy.groups.data,
+      types: ['data.read', 'data.create', 'data.update', 'data.delete', 'data.count']
+    },
+    {
+      id: 'transform',
+      label: copy.groups.transform,
+      types: [
+        'transform.set',
+        'transform.filter',
+        'transform.sort',
+        'transform.find',
+        'transform.map'
+      ]
+    },
+    { id: 'logic', label: copy.groups.logic, types: ['loop', 'condition'] },
+    { id: 'http', label: copy.groups.http, types: ['http.request'] },
+    { id: 'response', label: copy.groups.response, types: ['response'] }
+  ]
+}
 
 const ID_BASE: Record<StepType, string> = {
   'data.read': 'leer',
   'data.create': 'crear',
   'data.update': 'actualizar',
   'data.delete': 'borrar',
+  'data.count': 'contar',
   'transform.set': 'armar',
   'transform.filter': 'filtrar',
   'transform.sort': 'ordenar',
+  'transform.find': 'buscar',
+  'transform.map': 'mapear',
   loop: 'bucle',
   condition: 'condicion',
   'http.request': 'http',
@@ -75,10 +86,15 @@ export function createDefaultStep(type: StepType, allSteps: FlowStep[] = []): Fl
         name,
         config: { nodeId: '', id: '{{request.params.id}}' }
       }
+    case 'data.count':
+      return { id, type, name, config: { nodeId: '' } }
     case 'transform.set':
       return { id, type, name, config: { map: {} } }
     case 'transform.filter':
+    case 'transform.find':
       return { id, type, name, config: { array: '', op: 'eq' } }
+    case 'transform.map':
+      return { id, type, name, config: { array: '', map: {} } }
     case 'transform.sort':
       return { id, type, name, config: { array: '', field: '', dir: 'asc' } }
     case 'loop':
@@ -175,6 +191,7 @@ export function describeStep(step: FlowStep, nodes: Array<{ id: string; name: st
       const filter = config.filter as { field?: string; op?: string } | undefined
       return filter?.field ? `${target} · ${filter.field} ${filter.op ?? ''}` : target
     }
+    case 'data.count':
     case 'data.create':
     case 'data.update':
     case 'data.delete': {
@@ -188,7 +205,14 @@ export function describeStep(step: FlowStep, nodes: Array<{ id: string; name: st
       return keys.length > 0 ? keys.slice(0, 4).join(', ') : '—'
     }
     case 'transform.filter':
+    case 'transform.find':
       return `${stringOrEmpty(config.field) || 'elemento'} ${stringOrEmpty(config.op) || 'eq'} ${stringOrEmpty(config.value)}`.trim()
+    case 'transform.map': {
+      const keys = Object.keys((config.map as Record<string, unknown>) ?? {})
+      return keys.length > 0
+        ? `${keys.slice(0, 4).join(', ')} · ${stringOrEmpty(config.array) || '—'}`
+        : '—'
+    }
     case 'transform.sort':
       return `${stringOrEmpty(config.field) || '—'} · ${stringOrEmpty(config.dir) || 'asc'}`
     case 'loop': {
@@ -204,4 +228,77 @@ export function describeStep(step: FlowStep, nodes: Array<{ id: string; name: st
     default:
       return ''
   }
+}
+
+export type FlowTemplateId = 'readFilter' | 'proxySet' | 'loopSet' | 'conditionBranches'
+
+export const FLOW_TEMPLATES: Array<{ id: FlowTemplateId; label: string; description: string }> = [
+  {
+    id: 'readFilter',
+    label: copy.templates.readFilter.label,
+    description: copy.templates.readFilter.description
+  },
+  {
+    id: 'proxySet',
+    label: copy.templates.proxySet.label,
+    description: copy.templates.proxySet.description
+  },
+  {
+    id: 'loopSet',
+    label: copy.templates.loopSet.label,
+    description: copy.templates.loopSet.description
+  },
+  {
+    id: 'conditionBranches',
+    label: copy.templates.conditionBranches.label,
+    description: copy.templates.conditionBranches.description
+  }
+]
+
+/** Construye los pasos de una plantilla de flujo con ids únicos respecto a `allSteps`. */
+export function createTemplateSteps(templateId: FlowTemplateId, allSteps: FlowStep[]): FlowStep[] {
+  const created: FlowStep[] = []
+  const next = (type: StepType): FlowStep => {
+    const step = createDefaultStep(type, [...allSteps, ...created])
+    created.push(step)
+    return step
+  }
+  if (templateId === 'readFilter') {
+    next('data.read')
+    const filter = next('transform.filter')
+    filter.config = { ...filter.config, array: '{{steps.leer.output}}' }
+    return created
+  }
+  if (templateId === 'proxySet') {
+    const http = next('http.request')
+    http.config = { ...http.config, url: 'https://api.ejemplo.dev/items' }
+    const set = next('transform.set')
+    set.config = { map: { respuesta: '{{steps.http.output.body}}' } }
+    return created
+  }
+  if (templateId === 'loopSet') {
+    next('data.read')
+    const loop = next('loop')
+    const inner = createDefaultStep('transform.set', [...allSteps, ...created])
+    inner.config = { map: { item: '{{loop.item}}', indice: '{{loop.index}}' } }
+    loop.config = {
+      ...loop.config,
+      items: '{{steps.leer.output}}',
+      steps: [inner]
+    }
+    return created
+  }
+  const condition = next('condition')
+  const thenStep = createDefaultStep('transform.set', [...allSteps, ...created])
+  const elseStep = createDefaultStep('transform.set', [...allSteps, ...created, thenStep])
+  thenStep.config = { map: { resultado: 'cumple' } }
+  elseStep.config = { map: { resultado: 'no_cumple' } }
+  condition.config = {
+    ...condition.config,
+    left: '{{request.query.tipo}}',
+    right: 'vip',
+    then: [thenStep],
+    else: [elseStep]
+  }
+  return created
 }

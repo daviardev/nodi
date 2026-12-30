@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   DndContext,
   KeyboardSensor,
@@ -13,7 +13,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy
 } from '@dnd-kit/sortable'
-import { Plus } from 'lucide-react'
+import { ChevronDown, ChevronUp, Plus } from 'lucide-react'
 import { useToast } from '@/components/ui/Toast'
 import type { Result } from '@/domain/node/errors'
 import { parentPath, pathEquals } from '@/domain/node/path'
@@ -27,6 +27,12 @@ import {
   wrapInArray,
   wrapInObject
 } from '@/domain/node/tree-ops'
+import {
+  replaceTreeStrings,
+  searchMatchKeys,
+  searchTree,
+  searchVisibleKeys
+} from '@/domain/node/search'
 import type { DataObject, DataValue, Path } from '@/domain/node/types'
 import { hasOwnKey, isDataObject } from '@/domain/node/value'
 import { es } from '@/i18n/es'
@@ -43,6 +49,7 @@ interface RootEntry {
 
 const copy = es.app.editor.tree
 const actions = es.app.editor.actions
+const searchCopy = es.app.editor.search
 
 export function TreeView() {
   const node = useEditorStore((state) => state.node)
@@ -52,6 +59,9 @@ export function TreeView() {
   const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set())
   const [autoEditPath, setAutoEditPath] = useState<string | null>(null)
   const [menu, setMenu] = useState<RowMenuState | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [replacement, setReplacement] = useState('')
+  const [currentMatch, setCurrentMatch] = useState(0)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -62,13 +72,80 @@ export function TreeView() {
     setCollapsed(new Set())
     setAutoEditPath(null)
     setMenu(null)
+    setSearchQuery('')
+    setReplacement('')
+    setCurrentMatch(0)
   }, [nodeId])
+
+  const data = node?.data ?? null
+  const matches = useMemo(
+    () => (data === null ? [] : searchTree(data, searchQuery)),
+    [data, searchQuery]
+  )
+  const searchActive = searchQuery.trim().length > 0
+  const visibleKeys = useMemo(
+    () => (searchActive ? searchVisibleKeys(matches) : null),
+    [searchActive, matches]
+  )
+  const matchedKeys = useMemo(() => searchMatchKeys(matches), [matches])
+  const currentMatchPath =
+    matches.length > 0
+      ? pathKey(matches[Math.min(currentMatch, matches.length - 1)]?.path ?? [])
+      : null
+
+  useEffect(() => {
+    setCurrentMatch(0)
+  }, [searchQuery])
+
+  useEffect(() => {
+    if (currentMatch >= matches.length && matches.length > 0) setCurrentMatch(0)
+  }, [currentMatch, matches.length])
+
+  useEffect(() => {
+    if (!currentMatchPath) return
+    const rows = document.querySelectorAll<HTMLElement>('[data-tree-row]')
+    for (const row of rows) {
+      if (row.dataset.treePath === currentMatchPath) {
+        row.scrollIntoView({ block: 'nearest' })
+        break
+      }
+    }
+  }, [currentMatchPath])
 
   const closeMenu = useCallback(() => setMenu(null), [])
   const consumeAutoEdit = useCallback(() => setAutoEditPath(null), [])
 
-  if (!node) return null
-  const data = node.data
+  if (!node || data === null) return null
+
+  const handleReplaceAll = () => {
+    const result = replaceTreeStrings(data, searchQuery, replacement)
+    if (result.count === 0) {
+      toast(searchCopy.noMatches, { tone: 'warning' })
+      return
+    }
+    updateData(result.data)
+    toast(`${searchCopy.replaced}: ${result.count}`, { tone: 'success' })
+  }
+
+  const moveMatch = (delta: number) => {
+    if (matches.length === 0) return
+    setCurrentMatch((index) => (index + delta + matches.length) % matches.length)
+  }
+
+  const allContainerPaths = (): string[] => {
+    const result: string[] = []
+    const walk = (value: DataValue, path: Path) => {
+      if (Array.isArray(value)) {
+        result.push(pathKey(path))
+        value.forEach((item, index) => walk(item, [...path, index]))
+      } else if (isDataObject(value)) {
+        result.push(pathKey(path))
+        for (const key of Object.keys(value)) walk(value[key] as DataValue, [...path, key])
+      }
+    }
+    walk(data, [])
+    return result
+  }
 
   const toggleCollapse = (key: string) => {
     setCollapsed((previous) => {
@@ -178,12 +255,15 @@ export function TreeView() {
     wrap,
     renameKey: handleRenameKey,
     setValue,
-    changeType
+    changeType,
+    searchVisible: visibleKeys,
+    searchMatched: matchedKeys,
+    searchCurrent: currentMatchPath
   }
 
   const rootIsObject = isDataObject(data)
   const rootIsArray = Array.isArray(data)
-  const rootEntries: RootEntry[] = rootIsObject
+  const rootEntriesAll: RootEntry[] = rootIsObject
     ? Object.keys(data).map((key) => ({
         key,
         value: data[key] as DataValue,
@@ -196,6 +276,9 @@ export function TreeView() {
           path: [index] as Path
         }))
       : []
+  const rootEntries = visibleKeys
+    ? rootEntriesAll.filter((entry) => visibleKeys.has(pathKey(entry.path)))
+    : rootEntriesAll
 
   const onDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
@@ -223,11 +306,89 @@ export function TreeView() {
   return (
     <>
       <div className="tree-view" data-tree-root="" role="tree" aria-label={copy.ariaLabel}>
+        <div className="tree-toolbar">
+          {rootIsObject || rootIsArray ? (
+            <>
+              <button
+                type="button"
+                className="tree-tool-btn"
+                onClick={() => setCollapsed(new Set(allContainerPaths()))}
+              >
+                {actions.collapseAll}
+              </button>
+              <button
+                type="button"
+                className="tree-tool-btn"
+                onClick={() => setCollapsed(new Set())}
+              >
+                {actions.expandAll}
+              </button>
+            </>
+          ) : null}
+          <div className="tree-search" role="search">
+            <input
+              type="search"
+              className="ui-input tree-search-input"
+              aria-label={searchCopy.label}
+              placeholder={searchCopy.placeholder}
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
+            {searchActive ? (
+              <span className="tree-search-count" aria-live="polite">
+                {matches.length === 0
+                  ? searchCopy.noMatches
+                  : `${matches.length} ${searchCopy.matches} (${Math.min(currentMatch, matches.length - 1) + 1})`}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              className="tree-tool-btn tree-nav-btn"
+              aria-label={searchCopy.previous}
+              title={searchCopy.previous}
+              disabled={matches.length === 0}
+              onClick={() => moveMatch(-1)}
+            >
+              <ChevronUp size={13} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="tree-tool-btn tree-nav-btn"
+              aria-label={searchCopy.next}
+              title={searchCopy.next}
+              disabled={matches.length === 0}
+              onClick={() => moveMatch(1)}
+            >
+              <ChevronDown size={13} aria-hidden="true" />
+            </button>
+            <input
+              className="ui-input tree-search-replace"
+              aria-label={searchCopy.replacePlaceholder}
+              placeholder={searchCopy.replacePlaceholder}
+              value={replacement}
+              onChange={(event) => setReplacement(event.target.value)}
+            />
+            <button
+              type="button"
+              className="tree-tool-btn"
+              disabled={!searchActive || matches.length === 0}
+              onClick={handleReplaceAll}
+            >
+              {searchCopy.replaceAll}
+            </button>
+          </div>
+        </div>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           {rootIsObject || rootIsArray ? (
             <>
               {rootEntries.length === 0 ? (
-                <p className="tree-empty">{rootIsArray ? copy.emptyArray : copy.emptyObject}</p>
+                <p className="tree-empty">
+                  {searchActive
+                    ? searchCopy.noMatches
+                    : rootIsArray
+                      ? copy.emptyArray
+                      : copy.emptyObject}
+                </p>
               ) : (
                 <div className="tree-children tree-root-children" role="group">
                   <SortableContext
@@ -248,14 +409,16 @@ export function TreeView() {
                   </SortableContext>
                 </div>
               )}
-              <button
-                type="button"
-                className="tree-add-inline tree-add-root"
-                onClick={() => addToContainer([])}
-              >
-                <Plus size={13} aria-hidden="true" />
-                {rootIsArray ? actions.addItem : actions.addField}
-              </button>
+              {!searchActive ? (
+                <button
+                  type="button"
+                  className="tree-add-inline tree-add-root"
+                  onClick={() => addToContainer([])}
+                >
+                  <Plus size={13} aria-hidden="true" />
+                  {rootIsArray ? actions.addItem : actions.addField}
+                </button>
+              ) : null}
             </>
           ) : (
             <div className="tree-root-primitive">

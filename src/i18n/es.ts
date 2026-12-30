@@ -10,6 +10,13 @@ export const es = {
       description:
         'Workspace visual de Nodi: crea, edita y exporta nodos de datos. Modo invitado sin cuenta.'
     },
+    pwa: {
+      offline: 'Sin conexión · tus datos locales siguen disponibles',
+      updateAvailable: 'Nueva versión de Nodi disponible',
+      update: 'Actualizar',
+      install: 'Instalar app',
+      installHint: 'Instala Nodi como app'
+    },
     errors: {
       title: 'Algo se rompió en esta pantalla',
       text: 'Puedes recargar el workspace o volver al inicio. Tus datos locales siguen guardados en este navegador.',
@@ -314,6 +321,22 @@ export const es = {
         js: 'JavaScript'
       },
       importCurl: 'Importar cURL',
+      folderLabel: 'Carpeta',
+      folderPlaceholder: 'Sin carpeta',
+      noFolder: 'Sin carpeta',
+      importCollection: 'Importar colección',
+      importCollectionAria: 'Importar colección Postman (JSON)',
+      importedCollection: 'Peticiones importadas',
+      importCollectionError: 'No se pudo importar la colección:',
+      exportCollection: 'Exportar colección',
+      exportedCollection: 'Colección Postman exportada',
+      exportCollectionError: 'No se pudo exportar la colección.',
+      mockToggle: 'Usar mock',
+      mockToggleTitle: 'Responder con la respuesta de ejemplo guardada, sin red',
+      saveMock: 'Guardar como mock',
+      mockSaved: 'Respuesta guardada como mock',
+      mockNoResponse: 'No hay respuesta para guardar',
+      mockBadge: 'Mock',
       importCurlTitle: 'Importar desde cURL',
       importCurlDescription:
         'Pega un comando curl con -X, -H, -d, --url o -u y se cargará en la petición actual.',
@@ -407,6 +430,10 @@ export const es = {
         deleteEnvCancel: 'Cancelar'
       },
       response: {
+        mockBadge: 'Mock',
+        saveMock: 'Guardar como mock',
+        mockSaved: 'Respuesta guardada como mock',
+        mockNoResponse: 'No hay respuesta para guardar',
         title: 'Respuesta',
         idleTitle: 'Lista para probar',
         idleText: 'Configura tu petición y pulsa Enviar. Los resultados no se guardan.',
@@ -460,6 +487,17 @@ export const es = {
       }
     },
     editor: {
+      search: {
+        label: 'Buscar en el nodo',
+        placeholder: 'Buscar clave o valor…',
+        replacePlaceholder: 'Reemplazar por…',
+        replaceAll: 'Reemplazar todo',
+        matches: 'coincidencias',
+        noMatches: 'Sin coincidencias',
+        replaced: 'Texto reemplazado',
+        previous: 'Coincidencia anterior',
+        next: 'Coincidencia siguiente'
+      },
       loading: 'Cargando nodo…',
       loadError: 'No se pudo cargar el nodo.',
       notFoundTitle: 'No encontramos ese nodo',
@@ -490,6 +528,16 @@ export const es = {
         saveTemplateTitle: 'Guardar este nodo como plantilla personalizada',
         history: 'Historial',
         historyTitle: 'Historial de versiones del nodo',
+        paste: 'Pegar',
+        pasteTitle: 'Pegar contenido',
+        pasteDescription:
+          'Pega el texto en el formato actual del nodo (JSON, TOML, XML, CSV o TS) y reemplaza su árbol.',
+        pastePlaceholder: 'Pega aquí el contenido…',
+        pasteSubmit: 'Reemplazar árbol',
+        pasteInvalid: 'No se pudo interpretar el contenido pegado.',
+        pasted: 'Contenido pegado en el nodo',
+        collapseAll: 'Contraer todo',
+        expandAll: 'Expandir todo',
         retrySave: 'Reintentar guardado',
         sidePanel: 'Vista previa y problemas',
         addField: 'Añadir campo',
@@ -629,6 +677,18 @@ export const es = {
         delete: 'Eliminar versión',
         deleted: 'Versión eliminada',
         deleteError: 'No se pudo eliminar la versión.',
+        compare: 'Comparar con el actual',
+        hideCompare: 'Ocultar cambios',
+        diffTitle: 'Cambios frente al nodo actual',
+        diffEmpty: 'Sin cambios frente al nodo actual',
+        diffAdded: 'Añadido',
+        diffRemoved: 'Eliminado',
+        diffChanged: 'Cambiado',
+        diffMore: '…y más cambios',
+        deleteTitle: '¿Eliminar esta versión?',
+        deleteText: 'Se borrará esta copia del historial. El nodo actual no cambia.',
+        deleteConfirm: 'Eliminar versión',
+        deleteCancel: 'Cancelar',
         versionLabel: 'Versión'
       },
       graph: {
@@ -640,6 +700,7 @@ export const es = {
         hidden: 'ocultos',
         zoomIn: 'Acercar',
         zoomOut: 'Alejar',
+        goRoot: 'Volver a la raíz',
         fit: 'Ajustar vista',
         collapse: 'Plegar hijos',
         expand: 'Desplegar hijos',
@@ -703,6 +764,8 @@ export const es = {
       exported: 'API exportada como JSON',
       exportOpenApi: 'Exportar OpenAPI',
       exportedOpenApi: 'OpenAPI exportado',
+      exportPostman: 'Postman',
+      exportedPostman: 'Colección Postman exportada',
       exportError: 'No se pudo exportar la API.',
       loading: 'Cargando APIs…',
       loadError: 'No se pudieron cargar las APIs.',
@@ -834,7 +897,8 @@ export const es = {
         hint: 'Se usa si el flujo termina sin un paso response.',
         statusLabel: 'Estado HTTP',
         formatLabel: 'Formato',
-        headersLabel: 'Headers (JSON)',
+        headersLabel: 'Cabeceras',
+        addHeader: 'Añadir cabecera',
         bodyLabel: 'Cuerpo (JSON o texto)',
         invalidJson: 'JSON no válido en',
         bodyTextHint: 'Para texto plano escribe el contenido tal cual.'
@@ -863,9 +927,12 @@ export const es = {
           'data.create': 'Crear registro',
           'data.update': 'Actualizar registro',
           'data.delete': 'Eliminar registro',
+          'data.count': 'Contar registros',
           'transform.set': 'Construir objeto',
           'transform.filter': 'Filtrar arreglo',
           'transform.sort': 'Ordenar arreglo',
+          'transform.find': 'Buscar primer elemento',
+          'transform.map': 'Transformar cada elemento',
           loop: 'Bucle por elemento',
           condition: 'Condición if/else',
           'http.request': 'Petición HTTP',
@@ -875,7 +942,27 @@ export const es = {
         noVariables: 'Sin expresiones',
         pickerTitle: 'Añadir paso',
         pickerSearch: 'Buscar paso…',
+        templatesTitle: 'Plantillas de flujo',
+        templates: {
+          readFilter: {
+            label: 'Leer y filtrar',
+            description: 'data.read + transform.filter'
+          },
+          proxySet: {
+            label: 'Llamar API y transformar',
+            description: 'http.request + transform.set'
+          },
+          loopSet: {
+            label: 'Recorrer y transformar',
+            description: 'data.read + loop con transform.set'
+          },
+          conditionBranches: {
+            label: 'Condición con dos ramas',
+            description: 'condition con transform.set en then y else'
+          }
+        },
         pickerEmpty: 'Sin pasos disponibles',
+        mapHint: 'Cada valor puede usar {{loop.item}} y {{loop.index}}.',
         loop: {
           body: 'Pasos por cada elemento',
           itemsHint: 'Usa una expresión que devuelva un arreglo, por ejemplo {{steps.leer.output}}.'
@@ -981,6 +1068,17 @@ export const es = {
         error: 'El flujo terminó con error',
         historyTitle: 'Últimas pruebas',
         historyShow: 'Ver resultado',
+        expectTitle: 'Comprobaciones de la respuesta',
+        expectStatus: 'Estado esperado',
+        expectStatusPlaceholder: '200',
+        expectContains: 'Contiene en la respuesta',
+        expectContainsPlaceholder: 'texto o campo',
+        expectPass: 'Cumple',
+        expectFail: 'No cumple',
+        expectStatusOk: 'Estado correcto',
+        expectStatusFail: 'Estado inesperado',
+        expectContainsOk: 'Contiene el texto',
+        expectContainsFail: 'No contiene el texto',
         historyAt: 'Hora',
         historyEmpty: 'Sin pruebas todavía'
       },
@@ -1006,6 +1104,10 @@ export const es = {
         themeHint:
           'Claro, oscuro o según la preferencia del sistema. La landing pública no cambia.',
         themes: { light: 'Claro', dark: 'Oscuro', system: 'Sistema' },
+        languageLabel: 'Idioma del workspace',
+        languageHint:
+          'Cambia el idioma de la interfaz del workspace. La landing y la documentación siguen en español.',
+        languages: { es: 'Español', en: 'English' },
         reduceMotionLabel: 'Reducir animaciones',
         reduceMotionHint:
           'Desactiva animaciones y transiciones del workspace. También se respeta la preferencia del sistema.',
@@ -1034,6 +1136,7 @@ export const es = {
         summaryTitle: 'Contenido guardado',
         nodes: 'Nodos',
         templates: 'Plantillas propias',
+        versions: 'Versiones',
         requests: 'Peticiones',
         environments: 'Entornos',
         apis: 'APIs',
@@ -1093,6 +1196,25 @@ export const es = {
         confirmApisTitle: '¿Borrar todas las APIs locales?',
         confirmApisText: 'Se eliminarán todas las APIs y sus endpoints. Los nodos no se borran.',
         confirmApisConfirm: 'Borrar APIs',
+        usageWarn:
+          'Has usado más del 80 % del almacenamiento local. Exporta un backup o limpia datos para seguir guardando.',
+        breakdownTitle: 'Desglose por tipo',
+        breakdown: {
+          nodes: 'Nodos',
+          templates: 'Plantillas',
+          versions: 'Versiones',
+          requests: 'Peticiones',
+          environments: 'Entornos',
+          apis: 'APIs',
+          settings: 'Ajustes'
+        },
+        versionsTitle: 'Historial de versiones',
+        versionsText: 'Copias guardadas de tus nodos para restaurar cuando quieras.',
+        confirmVersionsTitle: '¿Borrar todo el historial de versiones?',
+        confirmVersionsText:
+          'Se eliminarán todas las versiones guardadas de todos los nodos. Los nodos actuales no cambian.',
+        confirmVersionsConfirm: 'Borrar versiones',
+        deletedVersions: 'Historial de versiones borrado',
         deletedNodes: 'Nodos borrados',
         deletedPlayground: 'Datos del Playground borrados',
         deletedApis: 'APIs locales borradas',
@@ -1109,6 +1231,7 @@ export const es = {
         counts: {
           nodes: 'nodos',
           templates: 'plantillas propias',
+          versions: 'versiones',
           requests: 'peticiones',
           environments: 'entornos',
           apis: 'APIs',
@@ -1117,6 +1240,7 @@ export const es = {
         countsOne: {
           nodes: 'nodo',
           templates: 'plantilla propia',
+          versions: 'versión',
           requests: 'petición',
           environments: 'entorno',
           apis: 'API',

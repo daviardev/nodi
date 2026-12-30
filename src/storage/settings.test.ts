@@ -48,7 +48,8 @@ describe('ajustes y gestión de datos locales', () => {
       defaultFormat: 'csv',
       defaultEditorView: 'tree',
       theme: 'light',
-      reduceMotion: false
+      reduceMotion: false,
+      language: 'es'
     })
 
     const { adapter, storage } = makeAdapter()
@@ -58,13 +59,15 @@ describe('ajustes y gestión de datos locales', () => {
       defaultFormat: 'toml',
       defaultEditorView: 'code',
       theme: 'dark',
-      reduceMotion: true
+      reduceMotion: true,
+      language: 'es'
     })
     expect(updated).toEqual({
       defaultFormat: 'toml',
       defaultEditorView: 'code',
       theme: 'dark',
-      reduceMotion: true
+      reduceMotion: true,
+      language: 'es'
     })
     expect(await adapter.getSettings()).toEqual(updated)
     await expect(adapter.updateSettings({ defaultFormat: 'yaml' as never })).rejects.toMatchObject({
@@ -154,7 +157,8 @@ describe('ajustes y gestión de datos locales', () => {
       defaultFormat: 'xml',
       defaultEditorView: 'tree',
       theme: 'light',
-      reduceMotion: true
+      reduceMotion: true,
+      language: 'es'
     })
 
     await expect(adapter.restoreBackup('{no es json')).rejects.toMatchObject({

@@ -44,6 +44,9 @@ jobs:
       - name: Tests
         run: pnpm test
 
+      - name: Cobertura del dominio
+        run: pnpm test:coverage
+
       - name: Build sin variables de Supabase
         run: pnpm build
         env:

@@ -52,6 +52,7 @@ import {
   workspaceSettingsSchema,
   type ClearDataScope,
   type LocalDataSummary,
+  type LocalStorageBreakdown,
   type WorkspaceSettings
 } from './settings'
 
@@ -578,6 +579,7 @@ export class LocalStorageAdapter implements StorageAdapter {
       body: input.body ?? defaults.body,
       auth: input.auth ?? defaults.auth,
       folder: input.folder ?? null,
+      mock: input.mock ?? null,
       id: this.newId(),
       name: input.name.trim(),
       createdAt: timestamp,
@@ -1071,12 +1073,27 @@ export class LocalStorageAdapter implements StorageAdapter {
     return {
       nodes: this.state.nodes.length,
       templates: this.state.templates.length,
+      versions: this.state.versions.length,
       requests: this.state.requests.length,
       environments: this.state.environments.length,
       apis: this.state.apis.length,
       endpoints,
       usedBytes: utf8ByteLength(this.serialize(this.state)),
       limitBytes: this.limitBytes
+    }
+  }
+
+  async getStorageBreakdown(): Promise<LocalStorageBreakdown> {
+    this.ensureLoaded()
+    const bytes = (value: unknown) => utf8ByteLength(JSON.stringify(value))
+    return {
+      nodes: bytes(this.state.nodes),
+      templates: bytes(this.state.templates),
+      versions: bytes(this.state.versions),
+      requests: bytes(this.state.requests),
+      environments: bytes(this.state.environments),
+      apis: bytes(this.state.apis),
+      settings: bytes(this.state.settings)
     }
   }
 
@@ -1136,6 +1153,10 @@ export class LocalStorageAdapter implements StorageAdapter {
     }
     if (scope === 'nodes') {
       this.commit({ ...this.state, nodes: [], versions: [] })
+      return
+    }
+    if (scope === 'versions') {
+      this.commit({ ...this.state, versions: [] })
       return
     }
     if (scope === 'playground') {

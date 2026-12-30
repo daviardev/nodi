@@ -50,6 +50,7 @@ export function KeyValueEditor({
                   className="ui-input pg-kv-input pg-kv-key"
                   aria-label={`${copy.keyAria} ${sectionLabel} ${number}`}
                   placeholder={copy.keyPlaceholder}
+                  list="pg-variable-options"
                   value={entry.key}
                   onChange={(event) => update(index, { key: event.target.value })}
                   spellCheck={false}
@@ -58,6 +59,7 @@ export function KeyValueEditor({
                   className="ui-input pg-kv-input pg-kv-value"
                   aria-label={`${copy.valueAria} ${sectionLabel} ${number}`}
                   placeholder={copy.valuePlaceholder}
+                  list="pg-variable-options"
                   value={entry.value}
                   onChange={(event) => update(index, { value: event.target.value })}
                   spellCheck={false}

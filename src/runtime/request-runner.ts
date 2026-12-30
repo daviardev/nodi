@@ -55,6 +55,8 @@ export interface ExecutionResult {
   method: RequestMethod
   /** Presente cuando la petición se ejecutó contra una API local (sandbox). */
   local?: LocalExecutionMeta
+  /** Presente cuando la respuesta proviene de un mock guardado. */
+  mock?: boolean
 }
 
 export type ExecutionErrorKind = 'aborted' | 'network'

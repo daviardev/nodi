@@ -10,7 +10,15 @@ import { flattenFlowSteps, validateFlow, type FlowValidationIssue } from '@/doma
 import type { FlowStep, StepType } from '@/domain/flows/types'
 import type { NodeSummary } from '@/storage'
 import { es } from '@/i18n/es'
-import { STEP_GROUPS, createDefaultStep, describeStep, extractStepVariables } from './flow-helpers'
+import {
+  FLOW_TEMPLATES,
+  getStepGroups,
+  createDefaultStep,
+  createTemplateSteps,
+  describeStep,
+  extractStepVariables,
+  type FlowTemplateId
+} from './flow-helpers'
 import { StepConfigFields } from './StepConfigFields'
 
 const copy = es.app.apis.flow
@@ -27,9 +35,10 @@ interface StepPickerProps {
   open: boolean
   onClose: () => void
   onSelect: (type: StepType) => void
+  onTemplate: (templateId: FlowTemplateId) => void
 }
 
-function StepPicker({ open, onClose, onSelect }: StepPickerProps) {
+function StepPicker({ open, onClose, onSelect, onTemplate }: StepPickerProps) {
   const [query, setQuery] = useState('')
 
   useEffect(() => {
@@ -37,13 +46,15 @@ function StepPicker({ open, onClose, onSelect }: StepPickerProps) {
   }, [open])
 
   const needle = normalize(query.trim())
-  const groups = STEP_GROUPS.map((group) => ({
-    ...group,
-    types: group.types.filter((type) => {
-      if (needle.length === 0) return true
-      return normalize(copy.stepTypes[type]).includes(needle) || normalize(type).includes(needle)
-    })
-  })).filter((group) => group.types.length > 0)
+  const groups = getStepGroups()
+    .map((group) => ({
+      ...group,
+      types: group.types.filter((type) => {
+        if (needle.length === 0) return true
+        return normalize(copy.stepTypes[type]).includes(needle) || normalize(type).includes(needle)
+      })
+    }))
+    .filter((group) => group.types.length > 0)
 
   return (
     <Dialog open={open} onClose={onClose} title={copy.pickerTitle} size="md">
@@ -56,6 +67,24 @@ function StepPicker({ open, onClose, onSelect }: StepPickerProps) {
           autoFocus
           onChange={(event) => setQuery(event.target.value)}
         />
+        {needle.length === 0 ? (
+          <section className="ap-picker-group">
+            <h3>{copy.templatesTitle}</h3>
+            <div className="ap-picker-grid">
+              {FLOW_TEMPLATES.map((template) => (
+                <button
+                  key={template.id}
+                  type="button"
+                  className="ap-picker-item"
+                  onClick={() => onTemplate(template.id)}
+                >
+                  <span className="ap-picker-label">{template.label}</span>
+                  <code>{template.description}</code>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : null}
         {groups.length === 0 ? (
           <p className="ap-picker-empty">{copy.pickerEmpty}</p>
         ) : (
@@ -129,6 +158,14 @@ function FlowList({
   const [pickerIndex, setPickerIndex] = useState<number | null>(null)
   const [dragId, setDragId] = useState<string | null>(null)
   const [overId, setOverId] = useState<string | null>(null)
+
+  const handleTemplate = (templateId: FlowTemplateId) => {
+    const index = pickerIndex ?? steps.length
+    const newSteps = createTemplateSteps(templateId, rootSteps)
+    const next = [...steps.slice(0, index), ...newSteps, ...steps.slice(index)]
+    setPickerIndex(null)
+    onChange(next)
+  }
 
   const handlePick = (type: StepType) => {
     const index = pickerIndex ?? steps.length
@@ -274,6 +311,7 @@ function FlowList({
         open={pickerIndex !== null}
         onClose={() => setPickerIndex(null)}
         onSelect={handlePick}
+        onTemplate={handleTemplate}
       />
     </div>
   )

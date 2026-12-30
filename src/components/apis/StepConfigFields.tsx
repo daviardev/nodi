@@ -13,7 +13,6 @@ const FILTER_OPS = ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'contains', 'exists',
 const FORMATS = ['json', 'toml', 'xml', 'csv', 'text'] as const
 const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
 
-const opOptions = FILTER_OPS.map((op) => ({ value: op, label: copy.ops[op] }))
 const formatOptions = FORMATS.map((format) => ({ value: format, label: format.toUpperCase() }))
 
 export interface StepConfigFieldsProps {
@@ -24,6 +23,7 @@ export interface StepConfigFieldsProps {
 }
 
 export function StepConfigFields({ step, nodes, onChange, onJsonError }: StepConfigFieldsProps) {
+  const opOptions = FILTER_OPS.map((op) => ({ value: op, label: copy.ops[op] }))
   const config = step.config
   const setConfig = (patch: Record<string, unknown>) => {
     onChange({ ...step, config: { ...config, ...patch } })
@@ -253,6 +253,14 @@ export function StepConfigFields({ step, nodes, onChange, onJsonError }: StepCon
         </div>
       )
 
+    case 'data.count':
+      return (
+        <div className="ap-config-grid">
+          {nodeSelect}
+          {pathInput}
+        </div>
+      )
+
     case 'transform.set':
       return (
         <div className="ap-config-grid">
@@ -266,6 +274,7 @@ export function StepConfigFields({ step, nodes, onChange, onJsonError }: StepCon
       )
 
     case 'transform.filter':
+    case 'transform.find':
       return (
         <div className="ap-config-grid">
           <Input
@@ -322,6 +331,25 @@ export function StepConfigFields({ step, nodes, onChange, onJsonError }: StepCon
             ]}
             onChange={(event) => setConfig({ dir: event.target.value })}
           />
+        </div>
+      )
+
+    case 'transform.map':
+      return (
+        <div className="ap-config-grid">
+          <Input
+            label={fieldsCopy.array}
+            placeholder="{{steps.leer.output}}"
+            value={typeof config.array === 'string' ? config.array : ''}
+            onChange={(event) => setConfig({ array: event.target.value })}
+          />
+          <JsonTextarea
+            label={fieldsCopy.map}
+            value={config.map ?? {}}
+            onChange={(value) => setConfig({ map: value })}
+            onError={jsonError('map')}
+          />
+          <p className="ap-field-hint">{copy.mapHint}</p>
         </div>
       )
 

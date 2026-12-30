@@ -36,8 +36,17 @@ export interface SavedRequest {
   body: RequestBody
   auth: AuthConfig
   folder?: string | null
+  mock?: MockResponse | null
   createdAt?: string
   updatedAt?: string
+}
+
+export interface MockResponse {
+  status: number
+  statusText: string
+  headers: KeyValueEntry[]
+  body: string
+  savedAt: string
 }
 
 export type SavedRequestPatch = Partial<Omit<SavedRequest, 'id' | 'createdAt' | 'updatedAt'>>
@@ -51,6 +60,7 @@ export interface NewSavedRequestInput {
   body?: RequestBody
   auth?: AuthConfig
   folder?: string | null
+  mock?: MockResponse | null
 }
 
 export interface EnvironmentVariable {
@@ -90,7 +100,8 @@ export function createDefaultRequest(name = 'Nueva petición'): SavedRequest {
     params: [],
     headers: [],
     body: { type: 'none', content: '' },
-    auth: { type: 'none' }
+    auth: { type: 'none' },
+    mock: null
   }
 }
 

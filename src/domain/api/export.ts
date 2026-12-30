@@ -9,7 +9,8 @@ import {
   responseConfigSchema
 } from './schema'
 import type { ApiEndpoint, ApiProject, EndpointInputField, ResponseConfig } from './types'
-import type { FlowResponseFormat } from '@/domain/flows/types'
+import type { FlowResponseFormat, FlowStep } from '@/domain/flows/types'
+import { slugifyResource } from './crud'
 
 export const API_BUNDLE_KIND = 'nodi-api'
 export const API_BUNDLE_VERSION = 1
@@ -206,4 +207,257 @@ export function buildOpenApiDocument(
     tags: [{ name: 'Nodi API', description: 'Endpoints definidos en Nodi' }],
     paths
   }
+}
+
+type UnknownRecord = Record<string, unknown>
+
+function isRecord(value: unknown): value is UnknownRecord {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function readString(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function openApiType(schema: unknown): EndpointInputField['type'] {
+  if (!isRecord(schema)) return 'string'
+  const raw = Array.isArray(schema.type)
+    ? readString(schema.type.find((item) => typeof item === 'string' && item !== 'null'))
+    : readString(schema.type)
+  if (raw === 'number' || raw === 'integer') return 'number'
+  if (raw === 'boolean') return 'boolean'
+  if (raw === 'array') return 'array'
+  if (raw === 'object') return 'object'
+  return 'string'
+}
+
+function formatFromMediaType(mediaType: string): FlowResponseFormat {
+  const normalized = mediaType.toLowerCase()
+  if (normalized.includes('json')) return 'json'
+  if (normalized.includes('toml')) return 'toml'
+  if (normalized.includes('xml')) return 'xml'
+  if (normalized.includes('csv')) return 'csv'
+  return 'text'
+}
+
+function validFieldName(name: string): boolean {
+  return /^[A-Za-z_][A-Za-z0-9_-]*$/.test(name)
+}
+
+function parseOpenApiParameters(raw: unknown, fields: EndpointInputField[]): void {
+  if (!Array.isArray(raw)) return
+  for (const item of raw) {
+    if (!isRecord(item)) continue
+    const name = readString(item.name).trim()
+    const location = readString(item.in)
+    if (name.length === 0 || !validFieldName(name)) continue
+    if (location !== 'path' && location !== 'query' && location !== 'header') continue
+    const field: EndpointInputField = {
+      name,
+      in: location,
+      type: openApiType(item.schema),
+      required: item.required === true || location === 'path'
+    }
+    const example = item.example ?? (isRecord(item.schema) ? item.schema.default : undefined)
+    if (
+      typeof example === 'string' ||
+      typeof example === 'number' ||
+      typeof example === 'boolean' ||
+      example === null ||
+      Array.isArray(example) ||
+      isRecord(example)
+    ) {
+      field.default = example as EndpointInputField['default']
+    }
+    fields.push(field)
+  }
+}
+
+function parseOpenApiBody(raw: unknown, fields: EndpointInputField[]): void {
+  if (!isRecord(raw)) return
+  const content = isRecord(raw.content) ? raw.content : null
+  if (!content) return
+  const jsonMedia = Object.keys(content).find((key) => key.toLowerCase().includes('json'))
+  const media = jsonMedia ? content[jsonMedia] : Object.values(content)[0]
+  if (!isRecord(media) || !isRecord(media.schema)) return
+  const schema = media.schema
+  const properties = isRecord(schema.properties) ? schema.properties : null
+  if (!properties) return
+  const required = Array.isArray(schema.required)
+    ? new Set(schema.required.filter((item): item is string => typeof item === 'string'))
+    : new Set<string>()
+  for (const [name, property] of Object.entries(properties)) {
+    if (!validFieldName(name)) continue
+    fields.push({
+      name,
+      in: 'body',
+      type: openApiType(property),
+      required: required.has(name)
+    })
+  }
+}
+
+function parseOpenApiOperation(
+  operation: UnknownRecord,
+  method: string,
+  rawPath: string
+): {
+  name: string
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  path: string
+  input: { fields: EndpointInputField[] }
+  steps: FlowStep[]
+  response: ResponseConfig
+} | null {
+  const upper = method.toUpperCase()
+  if (upper === 'HEAD' || upper === 'OPTIONS' || upper === 'TRACE') return null
+  const fields: EndpointInputField[] = []
+  parseOpenApiParameters(operation.parameters, fields)
+  parseOpenApiBody(operation.requestBody, fields)
+
+  let status = 200
+  let format: FlowResponseFormat = 'json'
+  let body: ResponseConfig['body'] = null
+  const responses = isRecord(operation.responses) ? operation.responses : null
+  if (responses) {
+    const keys = Object.keys(responses)
+    const statusKey =
+      keys.find((key) => /^2\d\d$/.test(key)) ?? keys.find((key) => /^\d{3}$/.test(key))
+    if (statusKey) {
+      const parsedStatus = Number(statusKey)
+      if (Number.isFinite(parsedStatus) && parsedStatus >= 100 && parsedStatus <= 599) {
+        status = parsedStatus
+        const responseRecord = responses[statusKey]
+        if (isRecord(responseRecord) && isRecord(responseRecord.content)) {
+          const mediaKeys = Object.keys(responseRecord.content)
+          const mediaKey = mediaKeys[0]
+          if (mediaKey) {
+            format = formatFromMediaType(mediaKey)
+            const media = responseRecord.content[mediaKey]
+            if (isRecord(media)) {
+              const example =
+                media.example ?? (isRecord(media.schema) ? media.schema.example : undefined)
+              if (
+                example !== undefined &&
+                (typeof example === 'string' ||
+                  typeof example === 'number' ||
+                  typeof example === 'boolean' ||
+                  example === null ||
+                  Array.isArray(example) ||
+                  isRecord(example))
+              ) {
+                body = example as ResponseConfig['body']
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  const path = rawPath.replace(/\{([^}]+)\}/g, ':$1')
+  const response: ResponseConfig = { status, body, format }
+  const steps: FlowStep[] = [
+    {
+      id: 'respuesta',
+      name: 'Responder',
+      type: 'response',
+      config: { status, body, format }
+    }
+  ]
+  return {
+    name: (
+      readString(operation.summary) ||
+      readString(operation.operationId) ||
+      `${upper} ${path}`
+    ).slice(0, 120),
+    method: upper as 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+    path,
+    input: { fields },
+    steps,
+    response
+  }
+}
+
+/** Convierte un documento OpenAPI 3.x (JSON) en un bundle de API importable. */
+export function parseOpenApiDocument(text: string): ParseApiBundleResult {
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    return { ok: false, error: 'El archivo no es un JSON válido.' }
+  }
+  if (!isRecord(raw) || typeof raw.openapi !== 'string' || !raw.openapi.startsWith('3.')) {
+    return { ok: false, error: 'El documento no es OpenAPI 3.x.' }
+  }
+  const info = isRecord(raw.info) ? raw.info : {}
+  const title = readString(info.title).trim() || 'API importada'
+  const servers = Array.isArray(raw.servers) ? raw.servers : []
+  let slug = ''
+  const firstServer = servers[0]
+  if (isRecord(firstServer)) {
+    const serverUrl = readString(firstServer.url)
+    const match = /\/api\/d\/([a-z0-9][a-z0-9-]{2,39})/.exec(serverUrl)
+    if (match?.[1]) slug = match[1]
+  }
+  if (slug.length === 0) slug = slugifyResource(title).slice(0, 40)
+  if (slug.length < 3) slug = `${slug || 'api'}-api`.slice(0, 40)
+
+  const endpoints: Array<{
+    name: string
+    method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+    path: string
+    input: { fields: EndpointInputField[] }
+    steps: FlowStep[]
+    response: ResponseConfig
+  }> = []
+  const paths = isRecord(raw.paths) ? raw.paths : {}
+  const methods = ['get', 'post', 'put', 'patch', 'delete']
+  for (const [rawPath, pathItem] of Object.entries(paths)) {
+    if (!isRecord(pathItem) || !rawPath.startsWith('/')) continue
+    for (const method of methods) {
+      const operation = pathItem[method]
+      if (!isRecord(operation)) continue
+      const parsed = parseOpenApiOperation(operation, method, rawPath)
+      if (parsed) endpoints.push(parsed)
+    }
+  }
+  if (endpoints.length === 0) {
+    return { ok: false, error: 'El documento OpenAPI no contiene operaciones compatibles.' }
+  }
+  const bundle = {
+    kind: API_BUNDLE_KIND,
+    version: API_BUNDLE_VERSION,
+    api: {
+      name: title.slice(0, 80),
+      slug,
+      description: readString(info.description).slice(0, 240),
+      corsOrigins: ['*'],
+      rateLimitPerMin: 60
+    },
+    endpoints
+  }
+  const parsed = apiExportBundleSchema.safeParse(bundle)
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0]
+    return {
+      ok: false,
+      error: `OpenAPI no compatible: ${issue?.message ?? 'estructura incorrecta'}.`
+    }
+  }
+  return { ok: true, value: parsed.data }
+}
+
+/** Detecta si el texto es un backup de Nodi o un documento OpenAPI 3.x. */
+export function parseApiDocument(text: string): ParseApiBundleResult {
+  let raw: unknown
+  try {
+    raw = JSON.parse(text)
+  } catch {
+    return { ok: false, error: 'El archivo no es un JSON válido.' }
+  }
+  if (isRecord(raw) && typeof raw.openapi === 'string') {
+    return parseOpenApiDocument(text)
+  }
+  return parseApiExportBundle(text)
 }

@@ -643,3 +643,53 @@
     flex-direction: column;
   }
 }
+
+/* ─── Aviso de uso y desglose de almacenamiento ───── */
+.st-usage-warn {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-tint-amber);
+  color: var(--nodi-warning-ink);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.st-breakdown {
+  padding: 12px;
+  border: 1px solid var(--nodi-border-soft);
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-bg);
+}
+
+.st-breakdown h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nodi-text-soft);
+}
+
+.st-breakdown ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  color: var(--nodi-text-muted);
+}
+
+.st-breakdown li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.st-breakdown strong {
+  font-family: var(--nodi-font-mono);
+  font-size: 11px;
+  color: var(--nodi-text-soft);
+  font-weight: 500;
+}

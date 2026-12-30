@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Code2, Save, Send, SlidersHorizontal, Square, Terminal } from 'lucide-react'
+import { Code2, Database, Save, Send, SlidersHorizontal, Square, Terminal } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -31,6 +31,9 @@ export function PlaygroundScreen() {
   const status = usePlaygroundStore((state) => state.status)
   const loadError = usePlaygroundStore((state) => state.loadError)
   const current = usePlaygroundStore((state) => state.current)
+  const savedRequests = usePlaygroundStore((state) => state.savedRequests)
+  const mockEnabled = usePlaygroundStore((state) => state.mockEnabled)
+  const setMockEnabled = usePlaygroundStore((state) => state.setMockEnabled)
   const dirty = usePlaygroundStore((state) => state.dirty)
   const sending = usePlaygroundStore((state) => state.sending)
   const environments = usePlaygroundStore((state) => state.environments)
@@ -173,6 +176,30 @@ export function PlaygroundScreen() {
     toast(copy.importCurlDone, { tone: 'success' })
   }
 
+  const variableNames = useMemo(() => {
+    const names = new Set<string>()
+    const active = environments.find((environment) => environment.id === activeEnvironmentId)
+    for (const variable of active?.variables ?? []) {
+      if (variable.enabled && variable.key.trim().length > 0) names.add(variable.key.trim())
+    }
+    for (const variable of sessionVariables) {
+      if (variable.enabled && variable.key.trim().length > 0) names.add(variable.key.trim())
+    }
+    return Array.from(names)
+  }, [environments, activeEnvironmentId, sessionVariables])
+
+  const folderNames = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          savedRequests
+            .map((request) => request.folder?.trim() ?? '')
+            .filter((folder) => folder.length > 0)
+        )
+      ),
+    [savedRequests]
+  )
+
   const environmentOptions = [
     { value: '', label: copy.envNone },
     ...environments.map((environment) => ({ value: environment.id, label: environment.name }))
@@ -268,6 +295,18 @@ export function PlaygroundScreen() {
                 >
                   {copy.variablesButton}
                 </Button>
+                <Input
+                  label={copy.folderLabel}
+                  placeholder={copy.folderPlaceholder}
+                  value={current.folder ?? ''}
+                  list="pg-folder-options"
+                  onChange={(event) => {
+                    const value = event.target.value
+                    updateCurrent({ folder: value.trim().length > 0 ? value : null })
+                  }}
+                  fieldClassName="pg-folder-field"
+                  spellCheck={false}
+                />
                 <span className="pg-shortcut-hint">
                   {copy.shortcuts.sendHint} · {copy.shortcuts.saveHint}
                 </span>
@@ -293,10 +332,22 @@ export function PlaygroundScreen() {
                   className="ui-input pg-url-input"
                   aria-label={copy.urlLabel}
                   placeholder={copy.urlPlaceholder}
+                  list="pg-variable-options"
                   value={current.url}
                   onChange={(event) => updateCurrent({ url: event.target.value })}
                   spellCheck={false}
                 />
+                <button
+                  type="button"
+                  className={`pg-mock-toggle${mockEnabled ? ' is-active' : ''}`}
+                  aria-pressed={mockEnabled}
+                  disabled={!current.mock}
+                  title={current.mock ? copy.mockToggleTitle : copy.mockNoResponse}
+                  onClick={() => setMockEnabled(!mockEnabled)}
+                >
+                  <Database size={14} aria-hidden="true" />
+                  {copy.mockToggle}
+                </button>
                 {sending ? (
                   <Button
                     variant="secondary"
@@ -323,6 +374,17 @@ export function PlaygroundScreen() {
           </div>
         </div>
       )}
+
+      <datalist id="pg-variable-options">
+        {variableNames.map((name) => (
+          <option key={name} value={`{{${name}}}`} />
+        ))}
+      </datalist>
+      <datalist id="pg-folder-options">
+        {folderNames.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
 
       <VariablesSheet open={variablesOpen} onClose={() => setVariablesOpen(false)} />
 

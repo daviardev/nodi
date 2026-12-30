@@ -291,3 +291,49 @@ describe('playground store: ejecución, historial y cancelación', () => {
     expect(fakeFetch).toHaveBeenCalledTimes(HISTORY_LIMIT + 3)
   })
 })
+
+describe('playground store: mocks y colecciones', () => {
+  it('guarda una respuesta como mock y responde con ella sin importar la red', async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse({ hola: 'mundo' }))
+    const { store } = makeSetup({ fetchImpl: fetchImpl as unknown as typeof fetch })
+    await store.getState().init()
+    store.getState().setMockEnabled(true)
+    expect(store.getState().mockEnabled).toBe(false)
+    store.getState().updateCurrent({ name: 'Mock', url: 'https://api.ejemplo.dev/datos' })
+    expect(store.getState().saveMockFromResponse()).toBe(false)
+    await store.getState().send()
+    expect(store.getState().response?.status).toBe(200)
+    expect(store.getState().saveMockFromResponse()).toBe(true)
+    expect(store.getState().current.mock?.body).toContain('mundo')
+    store.getState().setMockEnabled(true)
+    expect(store.getState().mockEnabled).toBe(true)
+    const calls = fetchImpl.mock.calls.length
+    await store.getState().send()
+    expect(store.getState().response?.mock).toBe(true)
+    expect(store.getState().response?.bodyText).toContain('mundo')
+    expect(fetchImpl.mock.calls.length).toBe(calls)
+    store.getState().clearMock()
+    expect(store.getState().current.mock).toBeNull()
+    expect(store.getState().mockEnabled).toBe(false)
+  })
+
+  it('importa peticiones de una colección y las persiste con su carpeta', async () => {
+    const { store, adapter } = makeSetup()
+    await store.getState().init()
+    const result = await store.getState().importRequests([
+      {
+        name: 'Uno',
+        method: 'GET',
+        url: 'https://api.ejemplo.dev/uno',
+        folder: 'Remota'
+      },
+      { name: 'Dos', method: 'POST', url: 'https://api.ejemplo.dev/dos', folder: null }
+    ])
+    expect(result).toEqual({ ok: true, value: 2 })
+    expect(store.getState().savedRequests).toHaveLength(2)
+    expect(store.getState().savedRequests.map((item) => item.folder)).toEqual(
+      expect.arrayContaining(['Remota', null])
+    )
+    expect(await adapter.listRequests()).toHaveLength(2)
+  })
+})

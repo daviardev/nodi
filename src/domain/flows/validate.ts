@@ -163,6 +163,11 @@ export function validateFlow(steps: FlowStep[], limits = DEFAULT_RUN_LIMITS): Fl
       if (scope === 'loop') {
         const variable = parsed.path[1]
         const names = loopScopes.get(step.id)
+        const implicitMap =
+          step.type === 'transform.map' &&
+          typeof variable === 'string' &&
+          (variable === 'item' || variable === 'index')
+        if (implicitMap) continue
         if (typeof variable !== 'string' || !names?.has(variable)) {
           issues.push({
             code: 'unknown_loop_var',

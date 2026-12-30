@@ -27,14 +27,17 @@ import { useNodeActions } from '../use-node-actions'
 
 const copy = es.app.workspace.home
 
-const quickLinks = [
-  { to: '/app/playground', label: copy.quick.playground, icon: Send },
-  { to: '/app/apis', label: copy.quick.apis, icon: Braces },
-  { to: '/app/github', label: copy.quick.github, icon: GitBranch },
-  { to: '/app/ajustes', label: copy.quick.settings, icon: Settings }
-]
+function getQuickLinks() {
+  return [
+    { to: '/app/playground', label: copy.quick.playground, icon: Send },
+    { to: '/app/apis', label: copy.quick.apis, icon: Braces },
+    { to: '/app/github', label: copy.quick.github, icon: GitBranch },
+    { to: '/app/ajustes', label: copy.quick.settings, icon: Settings }
+  ]
+}
 
 export function HomeScreen() {
+  const quickLinks = getQuickLinks()
   const status = useWorkspaceStore((state) => state.status)
   const nodes = useWorkspaceStore((state) => state.nodes)
   const lastError = useWorkspaceStore((state) => state.lastError)

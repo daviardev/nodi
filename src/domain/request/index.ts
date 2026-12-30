@@ -1,6 +1,12 @@
 export * from './types'
 export * from './schema'
 export {
+  parsePostmanCollection,
+  buildPostmanRequestsCollection,
+  type ParsedCollection,
+  type PostmanParseResult
+} from './postman'
+export {
   buildVariables,
   interpolateRequest,
   interpolateString,

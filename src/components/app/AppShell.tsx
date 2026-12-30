@@ -31,15 +31,17 @@ interface AppShellProps {
 
 const { shell, nav, breadcrumb } = es.app
 
-const navItems = [
-  { to: '/app', label: nav.home, icon: Home, end: true },
-  { to: '/app/nodos', label: nav.nodes, icon: FileText, end: false },
-  { to: '/app/plantillas', label: nav.templates, icon: LayoutTemplate, end: false },
-  { to: '/app/playground', label: nav.playground, icon: Send, end: false },
-  { to: '/app/apis', label: nav.apis, icon: Braces, end: false },
-  { to: '/app/github', label: nav.github, icon: GitBranch, end: false },
-  { to: '/app/ajustes', label: nav.settings, icon: Settings, end: false }
-]
+function getNavItems() {
+  return [
+    { to: '/app', label: nav.home, icon: Home, end: true },
+    { to: '/app/nodos', label: nav.nodes, icon: FileText, end: false },
+    { to: '/app/plantillas', label: nav.templates, icon: LayoutTemplate, end: false },
+    { to: '/app/playground', label: nav.playground, icon: Send, end: false },
+    { to: '/app/apis', label: nav.apis, icon: Braces, end: false },
+    { to: '/app/github', label: nav.github, icon: GitBranch, end: false },
+    { to: '/app/ajustes', label: nav.settings, icon: Settings, end: false }
+  ]
+}
 
 function getBreadcrumb(pathname: string): { section: string; crumb: string } {
   if (pathname.startsWith('/app/nodos/'))
@@ -68,6 +70,7 @@ function getBreadcrumb(pathname: string): { section: string; crumb: string } {
 }
 
 export function AppShell({ children }: AppShellProps) {
+  const navItems = getNavItems()
   const location = useLocation()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)

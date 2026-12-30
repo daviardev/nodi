@@ -2967,3 +2967,238 @@ a.app-breadcrumb-link:hover {
   flex-wrap: wrap;
   margin-top: 4px;
 }
+
+/* ─── Herramientas del árbol ──────────────────────── */
+.tree-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.tree-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-surface);
+  color: var(--nodi-text-soft);
+  font-family: var(--nodi-font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-color var(--nodi-duration-hover) var(--nodi-ease),
+    color var(--nodi-duration-hover) var(--nodi-ease);
+}
+
+.tree-tool-btn:hover {
+  border-color: var(--nodi-brand-ring-soft);
+  color: var(--nodi-brand);
+}
+
+.tree-tool-btn:focus-visible {
+  outline: 2px solid var(--nodi-brand-ring-soft);
+  outline-offset: 2px;
+}
+
+/* ─── Carga de rutas y avisos PWA ─────────────────── */
+.app-route-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 220px;
+  font-size: 13px;
+  color: var(--nodi-text-muted);
+}
+
+.app-pwa-prompts {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 32px));
+}
+
+.app-pwa-prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-surface-glass-dialog);
+  box-shadow: var(--nodi-shadow-card);
+  color: var(--nodi-text-soft);
+  font-size: 12px;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.app-pwa-prompt--offline {
+  border-color: var(--nodi-warning);
+  color: var(--nodi-warning-ink);
+}
+
+.app-pwa-action {
+  padding: 4px 10px;
+  border: 0;
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-brand-solid);
+  color: var(--nodi-on-solid);
+  font-family: var(--nodi-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-pwa-dismiss {
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--nodi-text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* ─── Búsqueda y reemplazo en Árbol/Tabla ─────────── */
+.tree-toolbar {
+  flex-wrap: wrap;
+}
+
+.tree-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.tree-search-input,
+.tree-search-replace {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+  min-width: 0;
+  flex: 1 1 130px;
+  max-width: 220px;
+}
+
+.tree-search-count {
+  font-size: 11px;
+  color: var(--nodi-text-muted);
+  white-space: nowrap;
+}
+
+.tree-nav-btn {
+  padding: 0 7px;
+}
+
+.tree-tool-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tree-row.is-match {
+  background: var(--nodi-brand-soft);
+}
+
+.tree-row.is-current-match {
+  box-shadow: inset 3px 0 0 var(--nodi-brand);
+}
+
+.ct-table-tools {
+  margin-bottom: 4px;
+}
+
+/* ─── Diff en el historial de versiones ───────────── */
+.ed-history-item {
+  flex-wrap: wrap;
+}
+
+.ed-history-diff {
+  flex: 1 0 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 1px solid var(--nodi-border-soft);
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-bg);
+  font-size: 11.5px;
+}
+
+.ed-history-diff strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  color: var(--nodi-text-soft);
+}
+
+.ed-history-diff p {
+  margin: 0;
+  color: var(--nodi-text-muted);
+}
+
+.ed-history-diff ul {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ed-history-diff li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--nodi-text-soft);
+}
+
+.ed-diff-kind {
+  padding: 1px 6px;
+  border-radius: var(--nodi-radius-pill);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.ed-history-diff li[data-kind='added'] .ed-diff-kind {
+  background: var(--nodi-tint-green);
+  color: var(--nodi-success-ink);
+}
+
+.ed-history-diff li[data-kind='removed'] .ed-diff-kind {
+  background: var(--nodi-error-soft, var(--nodi-tint-amber));
+  color: var(--nodi-error-ink);
+}
+
+.ed-history-diff li[data-kind='changed'] .ed-diff-kind {
+  background: var(--nodi-tint-amber);
+  color: var(--nodi-warning-ink);
+}
+
+.ed-diff-before {
+  color: var(--nodi-error-ink);
+  text-decoration: line-through;
+  font-family: var(--nodi-font-mono);
+  font-size: 10.5px;
+}
+
+.ed-diff-after {
+  color: var(--nodi-success-ink);
+  font-family: var(--nodi-font-mono);
+  font-size: 10.5px;
+}
+
+.ed-diff-more {
+  color: var(--nodi-text-muted);
+  font-style: italic;
+}

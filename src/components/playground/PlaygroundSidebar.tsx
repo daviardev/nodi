@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Copy, Plus, Trash2 } from 'lucide-react'
+import { Copy, Download, Plus, Trash2, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -9,7 +9,12 @@ import { Input } from '@/components/ui/Input'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { es } from '@/i18n/es'
-import type { SavedRequest } from '@/domain/request'
+import {
+  buildPostmanRequestsCollection,
+  parsePostmanCollection,
+  type SavedRequest
+} from '@/domain/request'
+import { downloadTextFile } from '@/storage'
 import { usePlaygroundStore } from '@/stores/playground'
 
 const copy = es.app.playground
@@ -38,7 +43,9 @@ export function PlaygroundSidebar() {
   const clearHistory = usePlaygroundStore((state) => state.clearHistory)
   const localApis = usePlaygroundStore((state) => state.localApis)
   const useLocalEndpoint = usePlaygroundStore((state) => state.useLocalEndpoint)
+  const importRequests = usePlaygroundStore((state) => state.importRequests)
   const { toast } = useToast()
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [tab, setTab] = useState<'saved' | 'history' | 'local'>('saved')
   const [query, setQuery] = useState('')
@@ -53,9 +60,53 @@ export function PlaygroundSidebar() {
       (request) =>
         normalize(request.name).includes(needle) ||
         normalize(request.url).includes(needle) ||
-        normalize(request.method).includes(needle)
+        normalize(request.method).includes(needle) ||
+        normalize(request.folder ?? '').includes(needle)
     )
   }, [savedRequests, needle])
+
+  const grouped = useMemo(() => {
+    const groups: Array<{ name: string; items: SavedRequest[] }> = []
+    const byFolder = new Map<string, SavedRequest[]>()
+    for (const request of filtered) {
+      const name = request.folder?.trim() || copy.noFolder
+      let list = byFolder.get(name)
+      if (!list) {
+        list = []
+        byFolder.set(name, list)
+        groups.push({ name, items: list })
+      }
+      list.push(request)
+    }
+    return groups
+  }, [filtered])
+
+  const handleImportFile = async (file: File) => {
+    const text = await file.text()
+    const parsed = parsePostmanCollection(text)
+    if (!parsed.ok) {
+      toast(`${copy.importCollectionError} ${parsed.error}`, { tone: 'error' })
+      return
+    }
+    const result = await importRequests(parsed.value.requests)
+    if (result.ok) {
+      toast(`${copy.importedCollection}: ${result.value}`, { tone: 'success' })
+    } else {
+      toast(quotaMessage(result.code), { tone: 'error' })
+    }
+  }
+
+  const handleExport = () => {
+    if (savedRequests.length === 0) return
+    const ok = downloadTextFile(
+      'nodi-coleccion.json',
+      JSON.stringify(buildPostmanRequestsCollection(savedRequests, 'Nodi'), null, 2),
+      'application/json'
+    )
+    toast(ok ? copy.exportedCollection : copy.exportCollectionError, {
+      tone: ok ? 'success' : 'error'
+    })
+  }
 
   const handleDuplicate = async () => {
     const result = await duplicateCurrent()
@@ -109,6 +160,37 @@ export function PlaygroundSidebar() {
               {copy.duplicate}
             </Button>
           </div>
+          <div className="pg-sidebar-tools">
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Upload size={14} aria-hidden="true" />}
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {copy.importCollection}
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Download size={14} aria-hidden="true" />}
+              disabled={savedRequests.length === 0}
+              onClick={handleExport}
+            >
+              {copy.exportCollection}
+            </Button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              aria-label={copy.importCollectionAria}
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                event.target.value = ''
+                if (file) void handleImportFile(file)
+              }}
+            />
+          </div>
           <Input
             type="search"
             aria-label={copy.searchLabel}
@@ -129,36 +211,48 @@ export function PlaygroundSidebar() {
               text={copy.noResultsText}
             />
           ) : (
-            <ul className="pg-saved-list">
-              {filtered.map((request) => (
-                <li key={request.id}>
-                  <div className={`pg-saved-row${request.id === currentId ? ' is-active' : ''}`}>
-                    <button
-                      type="button"
-                      className="pg-saved-main"
-                      aria-label={`${request.method} ${request.name}`}
-                      onClick={() => void selectRequest(request.id)}
-                    >
-                      <span className="pg-method-badge" data-method={request.method}>
-                        {request.method}
-                      </span>
-                      <span className="pg-saved-info">
-                        <span className="pg-saved-name">{request.name}</span>
-                        <span className="pg-saved-url">{request.url || '—'}</span>
-                      </span>
-                    </button>
-                    <IconButton
-                      label={`${copy.delete} ${request.name}`}
-                      size="sm"
-                      variant="danger"
-                      onClick={() => setDeleteTarget(request)}
-                    >
-                      <Trash2 size={14} aria-hidden="true" />
-                    </IconButton>
-                  </div>
-                </li>
+            <div className="pg-saved-groups">
+              {grouped.map((group) => (
+                <section key={group.name} className="pg-folder">
+                  <h3 className="pg-folder-title">{group.name}</h3>
+                  <ul className="pg-saved-list">
+                    {group.items.map((request) => (
+                      <li key={request.id}>
+                        <div
+                          className={`pg-saved-row${request.id === currentId ? ' is-active' : ''}`}
+                        >
+                          <button
+                            type="button"
+                            className="pg-saved-main"
+                            aria-label={`${request.method} ${request.name}`}
+                            onClick={() => void selectRequest(request.id)}
+                          >
+                            <span className="pg-method-badge" data-method={request.method}>
+                              {request.method}
+                            </span>
+                            <span className="pg-saved-info">
+                              <span className="pg-saved-name">{request.name}</span>
+                              <span className="pg-saved-url">{request.url || '—'}</span>
+                            </span>
+                            {request.mock ? (
+                              <span className="pg-saved-mock">{copy.mockBadge}</span>
+                            ) : null}
+                          </button>
+                          <IconButton
+                            label={`${copy.delete} ${request.name}`}
+                            size="sm"
+                            variant="danger"
+                            onClick={() => setDeleteTarget(request)}
+                          >
+                            <Trash2 size={14} aria-hidden="true" />
+                          </IconButton>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           )}
         </>
       ) : tab === 'history' ? (

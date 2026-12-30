@@ -16,6 +16,7 @@ import {
   API_METHODS,
   apiSlugSchema,
   buildOpenApiDocument,
+  buildPostmanCollection,
   createApiExportBundle,
   type ApiEndpoint,
   type ApiMethod,
@@ -321,6 +322,21 @@ export function ApiEditorScreen() {
     }
   }
 
+  const handleExportPostman = () => {
+    if (!currentApi) return
+    try {
+      const collection = buildPostmanCollection(currentApi, currentApi.endpoints)
+      const ok = downloadTextFile(
+        `${currentApi.slug}.postman_collection.json`,
+        JSON.stringify(collection, null, 2),
+        'application/json'
+      )
+      toast(ok ? copy.exportedPostman : copy.exportError, { tone: ok ? 'success' : 'error' })
+    } catch {
+      toast(copy.exportError, { tone: 'error' })
+    }
+  }
+
   const handlePublishClick = () => setPublishOpen(true)
 
   const handleTestInPlayground = () => {
@@ -431,6 +447,14 @@ export function ApiEditorScreen() {
             onClick={handleExportOpenApi}
           >
             {copy.exportOpenApi}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Download size={14} aria-hidden="true" />}
+            onClick={handleExportPostman}
+          >
+            {copy.exportPostman}
           </Button>
           <Button
             variant="secondary"

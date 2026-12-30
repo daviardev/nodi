@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import {
   generateCrudEndpoints,
-  parseApiExportBundle,
+  parseApiDocument,
   slugifyResource,
   type ApiEndpoint,
   type ApiEndpointPatch,
@@ -268,7 +268,7 @@ export function createApisStore(deps: ApisStoreDeps = {}) {
       },
 
       async importApi(text) {
-        const parsed = parseApiExportBundle(text)
+        const parsed = parseApiDocument(text)
         if (!parsed.ok) {
           return { ok: false, code: 'invalid_input', message: parsed.error }
         }

@@ -7,6 +7,7 @@ import {
   type CustomTemplate
 } from '@/domain/node/templates'
 import type { NodeDocument, NodeVersion } from '@/domain/node/types'
+import { applyLanguage } from '@/i18n'
 import { applyMotionPreference } from '@/lib/motion'
 import { applyResolvedTheme, resolveThemePreference, type ResolvedTheme } from '@/lib/theme'
 import {
@@ -20,6 +21,7 @@ import {
   type ClearDataScope,
   type CorruptBackup,
   type LocalDataSummary,
+  type LocalStorageBreakdown,
   type NewNodeInput,
   type NodeSummary,
   type StorageErrorCode,
@@ -56,6 +58,7 @@ export interface WorkspaceState {
   settings: WorkspaceSettings
   resolvedTheme: ResolvedTheme
   summary: LocalDataSummary
+  breakdown: LocalStorageBreakdown
 
   init: () => Promise<void>
   refreshTheme: () => void
@@ -116,18 +119,29 @@ function initialState() {
     summary: {
       nodes: 0,
       templates: 0,
+      versions: 0,
       requests: 0,
       environments: 0,
       apis: 0,
       endpoints: 0,
       usedBytes: 0,
       limitBytes: LOCAL_STORAGE_LIMIT_BYTES
-    } as LocalDataSummary
+    } as LocalDataSummary,
+    breakdown: {
+      nodes: 0,
+      templates: 0,
+      versions: 0,
+      requests: 0,
+      environments: 0,
+      apis: 0,
+      settings: 0
+    } as LocalStorageBreakdown
   }
 }
 
 function applyAppearance(settings: WorkspaceSettings): ResolvedTheme {
   applyMotionPreference(settings.reduceMotion)
+  applyLanguage(settings.language)
   const resolved = resolveThemePreference(settings.theme)
   applyResolvedTheme(resolved)
   return resolved
@@ -170,15 +184,17 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
 
     const reload = async (): Promise<void> => {
       const adapter = getAdapter()
-      const [nodes, summary, customTemplates] = await Promise.all([
+      const [nodes, summary, customTemplates, breakdown] = await Promise.all([
         adapter.listNodes(),
         adapter.getDataSummary(),
-        adapter.listCustomTemplates()
+        adapter.listCustomTemplates(),
+        adapter.getStorageBreakdown()
       ])
       set({
         nodes,
         customTemplates,
         summary,
+        breakdown,
         usage: { usedBytes: summary.usedBytes, limitBytes: summary.limitBytes }
       })
     }
@@ -191,17 +207,19 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         set({ status: 'loading', lastError: null })
         try {
           const adapter = getAdapter()
-          const [nodes, summary, settings, customTemplates] = await Promise.all([
+          const [nodes, summary, settings, customTemplates, breakdown] = await Promise.all([
             adapter.listNodes(),
             adapter.getDataSummary(),
             adapter.getSettings(),
-            adapter.listCustomTemplates()
+            adapter.listCustomTemplates(),
+            adapter.getStorageBreakdown()
           ])
           const resolvedTheme = applyAppearance(settings)
           set({
             nodes,
             customTemplates,
             summary,
+            breakdown,
             usage: { usedBytes: summary.usedBytes, limitBytes: summary.limitBytes },
             settings,
             resolvedTheme,

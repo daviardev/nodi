@@ -11,17 +11,12 @@ type RequestTab = 'params' | 'headers' | 'body' | 'auth'
 
 const copy = es.app.playground
 
-const tabs = [
-  { id: 'params', label: copy.requestTabs.params },
-  { id: 'headers', label: copy.requestTabs.headers },
-  { id: 'body', label: copy.requestTabs.body },
-  { id: 'auth', label: copy.requestTabs.auth }
-]
-
-const bodyOptions = BODY_TYPES.map((type) => ({ value: type, label: copy.body[type] }))
-const authOptions = AUTH_TYPES.map((type) => ({ value: type, label: copy.auth[type] }))
+const TAB_IDS = ['params', 'headers', 'body', 'auth'] as const
 
 export function RequestConfig() {
+  const tabs = TAB_IDS.map((id) => ({ id, label: copy.requestTabs[id] }))
+  const bodyOptions = BODY_TYPES.map((type) => ({ value: type, label: copy.body[type] }))
+  const authOptions = AUTH_TYPES.map((type) => ({ value: type, label: copy.auth[type] }))
   const current = usePlaygroundStore((state) => state.current)
   const updateCurrent = usePlaygroundStore((state) => state.updateCurrent)
   const [tab, setTab] = useState<RequestTab>('params')
@@ -117,6 +112,7 @@ export function RequestConfig() {
                 updateCurrent({ auth: { type: 'bearer', token: event.target.value } })
               }
               placeholder="{{token}}"
+              list="pg-variable-options"
               spellCheck={false}
             />
           ) : null}
@@ -175,6 +171,7 @@ export function RequestConfig() {
                   })
                 }
                 placeholder="{{apiKey}}"
+                list="pg-variable-options"
                 spellCheck={false}
               />
               <Select

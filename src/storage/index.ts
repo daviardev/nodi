@@ -35,12 +35,15 @@ export { createBackupFilename, corruptBackupText, downloadTextFile } from './bac
 export {
   DEFAULT_WORKSPACE_SETTINGS,
   EDITOR_VIEW_IDS,
+  LANGUAGES,
   THEME_PREFERENCES,
   parseWorkspaceSettings,
   workspaceSettingsSchema,
   type ClearDataScope,
   type LocalDataSummary,
+  type LocalStorageBreakdown,
   type ThemePreference,
+  type AppLanguage,
   type WorkspaceEditorView,
   type WorkspaceSettings
 } from './settings'

@@ -18,24 +18,26 @@ interface PaletteAction {
 
 const { palette } = es.app
 
-const baseActions: PaletteAction[] = [
-  { id: 'create', label: palette.actions.create, path: '/app?nuevo=1' },
-  { id: 'home', label: palette.actions.home, path: '/app' },
-  { id: 'nodes', label: palette.actions.nodes, path: '/app/nodos' },
-  { id: 'templates', label: palette.actions.templates, path: '/app/plantillas' },
-  {
-    id: 'new-request',
-    label: palette.actions.newRequest,
-    path: '/app/playground',
-    run: () => usePlaygroundStore.getState().newRequest()
-  },
-  { id: 'playground', label: palette.actions.playground, path: '/app/playground' },
-  { id: 'new-api', label: palette.actions.newApi, path: '/app/apis?nuevo=1' },
-  { id: 'generate-crud', label: palette.actions.generateCrud, path: '/app/apis?crud=1' },
-  { id: 'apis', label: palette.actions.apis, path: '/app/apis' },
-  { id: 'github', label: palette.actions.github, path: '/app/github' },
-  { id: 'settings', label: palette.actions.settings, path: '/app/ajustes' }
-]
+function getBaseActions(): PaletteAction[] {
+  return [
+    { id: 'create', label: palette.actions.create, path: '/app?nuevo=1' },
+    { id: 'home', label: palette.actions.home, path: '/app' },
+    { id: 'nodes', label: palette.actions.nodes, path: '/app/nodos' },
+    { id: 'templates', label: palette.actions.templates, path: '/app/plantillas' },
+    {
+      id: 'new-request',
+      label: palette.actions.newRequest,
+      path: '/app/playground',
+      run: () => usePlaygroundStore.getState().newRequest()
+    },
+    { id: 'playground', label: palette.actions.playground, path: '/app/playground' },
+    { id: 'new-api', label: palette.actions.newApi, path: '/app/apis?nuevo=1' },
+    { id: 'generate-crud', label: palette.actions.generateCrud, path: '/app/apis?crud=1' },
+    { id: 'apis', label: palette.actions.apis, path: '/app/apis' },
+    { id: 'github', label: palette.actions.github, path: '/app/github' },
+    { id: 'settings', label: palette.actions.settings, path: '/app/ajustes' }
+  ]
+}
 
 function normalize(text: string): string {
   return text
@@ -52,7 +54,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [activeIndex, setActiveIndex] = useState(0)
 
   const actions = useMemo(() => {
-    const list = [...baseActions]
+    const list = [...getBaseActions()]
     if (location.pathname.startsWith('/app/nodos/')) {
       list.splice(1, 0, {
         id: 'save-node',

@@ -86,6 +86,7 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
       defaultEditorView: string
       theme: string
       reduceMotion: boolean
+      language: string
     }
   }
   expect(backup.nodes).toHaveLength(1)
@@ -97,7 +98,8 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
     defaultFormat: 'toml',
     defaultEditorView: 'code',
     theme: 'light',
-    reduceMotion: true
+    reduceMotion: true,
+    language: 'es'
   })
 
   // Borrar todos los datos locales
@@ -153,7 +155,7 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
   const dataSection = page.locator('.st-section').filter({ hasText: 'Almacenamiento local' })
   await dataSection
     .locator('.st-data-row')
-    .filter({ hasText: 'Nodos' })
+    .filter({ has: page.locator('strong', { hasText: /^Nodos$/ }) })
     .getByRole('button', { name: 'Borrar' })
     .click()
   await page.locator('.ui-dialog[open]').getByRole('button', { name: 'Borrar nodos' }).click()
@@ -163,7 +165,7 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
 
   await dataSection
     .locator('.st-data-row')
-    .filter({ hasText: 'Playground' })
+    .filter({ has: page.locator('strong', { hasText: /^Playground$/ }) })
     .getByRole('button', { name: 'Borrar' })
     .click()
   await page.locator('.ui-dialog[open]').getByRole('button', { name: 'Borrar Playground' }).click()
@@ -173,7 +175,7 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
 
   await dataSection
     .locator('.st-data-row')
-    .filter({ hasText: 'APIs locales' })
+    .filter({ has: page.locator('strong', { hasText: /^APIs locales$/ }) })
     .getByRole('button', { name: 'Borrar' })
     .click()
   await page.locator('.ui-dialog[open]').getByRole('button', { name: 'Borrar APIs' }).click()

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Play, RotateCcw } from 'lucide-react'
+import { Input } from '@/components/ui/Input'
 import { Badge, type BadgeTone } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -90,6 +91,8 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
   const [running, setRunning] = useState(false)
   const [result, setResult] = useState<RunResult | null>(null)
   const [resultTab, setResultTab] = useState('body')
+  const [expectStatus, setExpectStatus] = useState('')
+  const [expectContains, setExpectContains] = useState('')
 
   const update = (field: keyof typeof sample, value: string) => {
     setSample((prev) => ({ ...prev, [field]: value }))
@@ -236,6 +239,50 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
               ))}
           </ul>
         ) : null}
+
+        <div className="ap-test-expect">
+          <h3>{copy.expectTitle}</h3>
+          <div className="ap-config-grid">
+            <Input
+              label={copy.expectStatus}
+              placeholder={copy.expectStatusPlaceholder}
+              value={expectStatus}
+              inputMode="numeric"
+              onChange={(event) => setExpectStatus(event.target.value.replace(/[^0-9]/g, ''))}
+            />
+            <Input
+              label={copy.expectContains}
+              placeholder={copy.expectContainsPlaceholder}
+              value={expectContains}
+              onChange={(event) => setExpectContains(event.target.value)}
+            />
+          </div>
+          {result ? (
+            <ul className="ap-expect-list">
+              {expectStatus.trim().length > 0 ? (
+                <li className={result.status === Number(expectStatus) ? 'is-ok' : 'is-error'}>
+                  {result.status === Number(expectStatus) ? '✓' : '✗'} {copy.expectStatusOk} (
+                  {expectStatus})
+                </li>
+              ) : null}
+              {expectContains.trim().length > 0 ? (
+                <li
+                  className={
+                    formatBody(result.body, result.format).includes(expectContains)
+                      ? 'is-ok'
+                      : 'is-error'
+                  }
+                >
+                  {formatBody(result.body, result.format).includes(expectContains) ? '✓' : '✗'}{' '}
+                  {formatBody(result.body, result.format).includes(expectContains)
+                    ? copy.expectContainsOk
+                    : copy.expectContainsFail}{' '}
+                  ({expectContains})
+                </li>
+              ) : null}
+            </ul>
+          ) : null}
+        </div>
 
         <div className="ap-test-actions">
           <Button

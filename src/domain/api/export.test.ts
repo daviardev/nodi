@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { buildPostmanCollection } from './postman'
+import { parseApiDocument, parseOpenApiDocument } from './export'
 import type { ApiEndpoint } from './types'
 import {
   buildOpenApiDocument,
@@ -118,5 +120,101 @@ describe('exportación e importación de APIs', () => {
       required: ['cliente']
     })
     expect(postOp.responses['201']).toBeDefined()
+  })
+})
+
+describe('colección Postman', () => {
+  it('genera una colección v2.1 con variables, headers y cuerpo de ejemplo', () => {
+    const post = endpoint({
+      id: 'e2',
+      name: 'Crear pedido',
+      method: 'POST',
+      path: '/pedidos',
+      input: {
+        fields: [
+          { name: 'cliente', in: 'body', type: 'string', required: true },
+          { name: 'prioridad', in: 'query', type: 'number', required: false }
+        ]
+      }
+    })
+    const collection = buildPostmanCollection(api, [endpoint(), post]) as {
+      info: { schema: string; name: string }
+      variable: Array<{ key: string; value: string }>
+      item: Array<{
+        name: string
+        request: {
+          method: string
+          url: { raw: string; query?: Array<{ key: string }> }
+          header: Array<{ key: string; value: string }>
+          body?: { mode: string; raw: string }
+        }
+      }>
+    }
+    expect(collection.info.schema).toContain('collection/v2.1.0')
+    expect(collection.variable).toEqual([{ key: 'baseUrl', value: '/api/d/pedidos-api' }])
+    expect(collection.item).toHaveLength(2)
+    expect(collection.item[0]?.request.method).toBe('GET')
+    expect(collection.item[0]?.request.url.raw).toBe('{{baseUrl}}/pedidos/:id')
+    expect(collection.item[1]?.request.method).toBe('POST')
+    expect(collection.item[1]?.request.body?.mode).toBe('raw')
+    expect(collection.item[1]?.request.url.query).toEqual([{ key: 'prioridad', value: '1' }])
+  })
+})
+
+describe('importar OpenAPI', () => {
+  it('convierte un OpenAPI 3 exportado por Nodi en bundle importable con métodos, entrada y respuesta', () => {
+    const post = endpoint({
+      id: 'e2',
+      name: 'Crear pedido',
+      method: 'POST',
+      path: '/pedidos',
+      input: {
+        fields: [
+          { name: 'cliente', in: 'body', type: 'string', required: true },
+          { name: 'prioridad', in: 'query', type: 'number', required: false },
+          { name: 'X-Token', in: 'header', type: 'string', required: true }
+        ]
+      },
+      response: { status: 201, headers: {}, format: 'json', body: { ok: true } }
+    })
+    const doc = buildOpenApiDocument(api, [endpoint(), post])
+    const parsed = parseOpenApiDocument(JSON.stringify(doc))
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect(parsed.value.api.name).toBe(api.name)
+    expect(parsed.value.endpoints).toHaveLength(2)
+    const getOne = parsed.value.endpoints.find((item) => item.method === 'GET')
+    expect(getOne?.path).toBe('/pedidos/:id')
+    expect(getOne?.input.fields.some((field) => field.in === 'path' && field.name === 'id')).toBe(
+      true
+    )
+    const create = parsed.value.endpoints.find((item) => item.method === 'POST')
+    expect(
+      create?.input.fields.map(
+        (field) => `${field.in}:${field.name}:${field.type}:${field.required}`
+      )
+    ).toEqual(
+      expect.arrayContaining([
+        'body:cliente:string:true',
+        'query:prioridad:number:false',
+        'header:X-Token:string:true'
+      ])
+    )
+    expect(create?.response.status).toBe(201)
+    expect(create?.response.body).toEqual({ ok: true })
+    expect(create?.steps[0]?.type).toBe('response')
+    expect(create?.steps[0]?.config.status).toBe(201)
+  })
+
+  it('detecta OpenAPI y backup de Nodi con parseApiDocument', () => {
+    const doc = buildOpenApiDocument(api, [endpoint()])
+    expect(parseApiDocument(JSON.stringify(doc)).ok).toBe(true)
+    expect(parseApiDocument(JSON.stringify(createApiExportBundle(api, [endpoint()]))).ok).toBe(true)
+    expect(parseApiDocument('{ roto').ok).toBe(false)
+    expect(
+      parseOpenApiDocument(
+        JSON.stringify({ openapi: '3.0.3', info: { title: 'Vacía' }, paths: {} })
+      ).ok
+    ).toBe(false)
   })
 })

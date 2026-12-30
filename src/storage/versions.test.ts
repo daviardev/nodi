@@ -87,6 +87,13 @@ describe('historial de versiones local de nodos', () => {
     const { adapter } = makeAdapter()
     const node = await adapter.createNode({ name: 'A', format: 'json', data: {} })
     await adapter.createNodeVersion(node.id)
+    const breakdown = await adapter.getStorageBreakdown()
+    expect(breakdown.versions).toBeGreaterThan(0)
+    expect(breakdown.nodes).toBeGreaterThan(0)
+    await adapter.clearData('versions')
+    expect(await adapter.listNodeVersions(node.id)).toEqual([])
+    expect((await adapter.getDataSummary()).versions).toBe(0)
+    await adapter.createNodeVersion(node.id)
     await adapter.clearData('nodes')
     expect(await adapter.listNodeVersions(node.id)).toEqual([])
     await expect(adapter.createNodeVersion('no-existe')).rejects.toMatchObject({

@@ -15,7 +15,7 @@ La respuesta muestra estado, tiempo, tamaño, cabeceras y cuerpo con resaltado J
 
 ## Variables y entornos
 
-- Usa `{{nombre}}` en URL, params, headers, body y auth.
+- Usa `{{nombre}}` en URL, params, headers, body y auth. Los campos de URL, headers, params y auth sugieren las variables disponibles con autocompletado del navegador.
 - **Entornos:** se guardan en `nodi:v1` (sin variables marcadas como secretas).
 - **Variables de sesión:** viven solo en memoria y no se persisten.
 - Si falta una variable, el placeholder se conserva y se muestra un aviso con las variables sin definir.
@@ -23,6 +23,9 @@ La respuesta muestra estado, tiempo, tamaño, cabeceras y cuerpo con resaltado J
 ## Peticiones guardadas e historial
 
 - Guarda peticiones con **Guardar** (`⌘S` / `Ctrl+S`), con búsqueda, duplicar y eliminar.
+- **Carpetas:** asigna una carpeta a cada petición (con sugerencias de las existentes) y el sidebar las agrupa por carpeta.
+- **Colecciones Postman:** importa una colección v2.0/v2.1 exportada como JSON (carpetas, método, URL, query, headers, body y auth bearer/basic/apiKey) y exporta tus peticiones guardadas como colección Postman (`nodi-coleccion.json`).
+- **Mocks:** guarda una respuesta recibida como **mock** en la petición y activa **Usar mock** para volver a probar sin red, incluso si la API no está disponible.
 - El historial guarda las últimas **20** ejecuciones en memoria de la sesión.
 
 ## Convertir respuesta en nodo
@@ -49,4 +52,5 @@ Puedes cambiar el método o editar la URL a mano (`/api/d/pedidos-api/pedidos/2`
 - **Código:** genera la petición actual con las variables ya resueltas en formato **cURL**, **fetch** o **JavaScript** y cópiala al portapapeles.
 - **Importar cURL:** pega un comando `curl` habitual (`-X`, `-H`, `-d`, `--url`, `-u`, etc.) y se cargan método, URL, headers, auth y cuerpo en la petición actual.
 - **Copiar / descargar respuesta:** desde la barra del cuerpo puedes copiar la respuesta o descargarla como archivo (`.json`, `.toml`, `.xml`, `.csv` o `.txt`).
+- **Guardar como mock:** guarda la respuesta actual como ejemplo para pruebas sin red.
 - La petición guardada sigue viviendo solo en este navegador; los snippets se generan al vuelo con el entorno activo y las variables de sesión.

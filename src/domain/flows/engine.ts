@@ -26,7 +26,10 @@ import {
   type RunResult,
   type StepResult,
   type TraceEntry,
+  type DataCountConfig,
   type TransformFilterConfig,
+  type TransformFindConfig,
+  type TransformMapConfig,
   type TransformSetConfig,
   type TransformSortConfig
 } from './types'
@@ -256,6 +259,13 @@ function resolveConfig<T>(step: FlowStep, warnings: string[], expr: ExpressionCo
     return { ...raw, items: items.value } as unknown as T
   }
 
+  if (step.type === 'transform.map') {
+    const raw = parsed.data as unknown as TransformMapConfig
+    const items = resolveValue(raw.array, expr)
+    warnings.push(...items.warnings)
+    return { ...raw, array: items.value } as unknown as T
+  }
+
   const resolved = resolveValue(parsed.data, expr)
   warnings.push(...resolved.warnings)
   return resolved.value as T
@@ -391,6 +401,17 @@ async function executeStep(
       }
     }
 
+    case 'data.count': {
+      const config = resolveConfig<DataCountConfig>(step, warnings, expr)
+      const nodeId = requireString(config.nodeId, 'nodeId')
+      const value = await context.data.read({ nodeId, path: config.path })
+      let count = 0
+      if (Array.isArray(value)) count = value.length
+      else if (isPlainObject(value)) count = Object.keys(value).length
+      else if (value !== null && value !== undefined) count = 1
+      return { kind: 'ok', output: count }
+    }
+
     case 'transform.set': {
       const config = resolveConfig<TransformSetConfig>(step, warnings, expr)
       if (!isPlainObject(config.map)) {
@@ -430,6 +451,54 @@ async function executeStep(
         (a, b) => compareSortValues(fieldValue(a, config.field), fieldValue(b, config.field)) * dir
       )
       return { kind: 'ok', output: sorted }
+    }
+
+    case 'transform.find': {
+      const config = resolveConfig<TransformFindConfig>(step, warnings, expr)
+      if (!Array.isArray(config.array)) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidArray,
+          'transform.find necesita un arreglo en array.'
+        )
+      }
+      const op = config.op as FilterOp
+      const found = config.array.find((item) =>
+        compareFieldValue(item, config.field, op, config.value)
+      )
+      return { kind: 'ok', output: found === undefined ? null : found }
+    }
+
+    case 'transform.map': {
+      const config = resolveConfig<TransformMapConfig>(step, warnings, expr)
+      if (!Array.isArray(config.array)) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidArray,
+          'transform.map necesita un arreglo en array.'
+        )
+      }
+      if (!isPlainObject(config.map)) {
+        throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, 'transform.map necesita map.')
+      }
+      const limit = context.limits.maxLoopIterations
+      if (config.array.length > limit) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.loopLimit,
+          `transform.map supera el máximo de ${limit} elementos.`
+        )
+      }
+      const parentLoop = expr.loop ?? {}
+      const results: unknown[] = []
+      for (let index = 0; index < config.array.length; index += 1) {
+        const item = config.array[index]
+        const iterationExpr: ExpressionContext = {
+          ...expr,
+          loop: { ...parentLoop, item, index }
+        }
+        const resolved = resolveValue(config.map, iterationExpr)
+        warnings.push(...resolved.warnings)
+        results.push(resolved.value)
+      }
+      return { kind: 'ok', output: results }
     }
 
     case 'loop': {

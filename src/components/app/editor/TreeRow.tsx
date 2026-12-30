@@ -23,6 +23,9 @@ export interface TreeRowContext {
   renameKey: (path: Path, newKey: string) => string | null
   setValue: (path: Path, value: DataValue) => void
   changeType: (path: Path, type: EditorValueType) => void
+  searchVisible: ReadonlySet<string> | null
+  searchMatched: ReadonlySet<string>
+  searchCurrent: string | null
 }
 
 interface TreeRowProps {
@@ -76,14 +79,20 @@ export function TreeRow({
   const isObject = isDataObject(value)
   const isArray = Array.isArray(value)
   const isContainer = isObject || isArray
-  const entries: ChildEntry[] = isContainer
+  const allEntries: ChildEntry[] = isContainer
     ? childEntries(value).map((entry) => ({
         ...entry,
         path: [...path, ...entry.path]
       }))
     : []
+  const searchActive = ctx.searchVisible !== null
+  const entries = searchActive
+    ? allEntries.filter((entry) => ctx.searchVisible?.has(pathKey(entry.path)))
+    : allEntries
   const hasChildren = entries.length > 0
-  const collapsed = ctx.collapsed.has(rowId)
+  const collapsed = searchActive ? false : ctx.collapsed.has(rowId)
+  const isMatch = ctx.searchMatched.has(rowId)
+  const isCurrent = ctx.searchCurrent === rowId
   const expanded = isContainer && hasChildren && !collapsed
   const label = formatPath(path)
 
@@ -205,7 +214,7 @@ export function TreeRow({
     <div ref={setNodeRef} style={style} className={`tree-node${isDragging ? ' is-dragging' : ''}`}>
       <div
         ref={rowRef}
-        className="tree-row"
+        className={`tree-row${isMatch ? ' is-match' : ''}${isCurrent ? ' is-current-match' : ''}`}
         role="treeitem"
         aria-level={depth + 1}
         aria-expanded={isContainer && hasChildren ? expanded : undefined}
@@ -333,7 +342,7 @@ export function TreeRow({
         </p>
       ) : null}
 
-      {isContainer && (!hasChildren || !collapsed) ? (
+      {isContainer && (searchActive ? hasChildren : !hasChildren || !collapsed) ? (
         <div className="tree-children" role="group">
           {hasChildren ? (
             <SortableContext
@@ -352,17 +361,19 @@ export function TreeRow({
                 />
               ))}
             </SortableContext>
-          ) : (
+          ) : !searchActive ? (
             <p className="tree-empty">{isArray ? copy.emptyArray : copy.emptyObject}</p>
-          )}
-          <button
-            type="button"
-            className="tree-add-inline"
-            onClick={() => ctx.addToContainer(path)}
-          >
-            <Plus size={13} aria-hidden="true" />
-            {isArray ? actions.addItem : actions.addField}
-          </button>
+          ) : null}
+          {!searchActive ? (
+            <button
+              type="button"
+              className="tree-add-inline"
+              onClick={() => ctx.addToContainer(path)}
+            >
+              <Plus size={13} aria-hidden="true" />
+              {isArray ? actions.addItem : actions.addField}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

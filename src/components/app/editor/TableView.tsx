@@ -3,6 +3,8 @@ import { Table2, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
+import { useToast } from '@/components/ui/Toast'
+import { replaceTreeStrings, searchTree } from '@/domain/node/search'
 import { removeAtPath, setAtPath } from '@/domain/node/tree-ops'
 import type { DataObject, DataValue, Path } from '@/domain/node/types'
 import { es } from '@/i18n/es'
@@ -14,6 +16,7 @@ interface TableViewProps {
 }
 
 const copy = es.app.editor.table
+const searchCopy = es.app.editor.search
 
 function rowTemplate(columns: string[]): DataObject {
   if (columns.length === 0) return { [es.app.editor.tree.newKeyBase]: '' }
@@ -25,6 +28,9 @@ function rowTemplate(columns: string[]): DataObject {
 export function TableView({ onSwitchToTree }: TableViewProps) {
   const node = useEditorStore((state) => state.node)
   const updateData = useEditorStore((state) => state.updateData)
+  const { toast } = useToast()
+  const [searchQuery, setSearchQuery] = useState('')
+  const [replacement, setReplacement] = useState('')
 
   if (!node) return null
 
@@ -69,6 +75,26 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
   }
 
   const columns = deriveColumns(rows)
+  const searchActive = searchQuery.trim().length > 0
+  const matches = searchActive ? searchTree(node.data, searchQuery) : []
+  const matchedRows = new Set<number>()
+  for (const match of matches) {
+    const rowIndex = match.path[0]
+    if (typeof rowIndex === 'number') matchedRows.add(rowIndex)
+  }
+  const visibleRows = searchActive
+    ? rows.map((row, index) => ({ row, index })).filter(({ index }) => matchedRows.has(index))
+    : rows.map((row, index) => ({ row, index }))
+
+  const handleReplaceAll = () => {
+    const result = replaceTreeStrings(node.data, searchQuery, replacement)
+    if (result.count === 0) {
+      toast(searchCopy.noMatches, { tone: 'warning' })
+      return
+    }
+    updateData(result.data)
+    toast(`${searchCopy.replaced}: ${result.count}`, { tone: 'success' })
+  }
 
   const setCell = (rowIndex: number, column: string, value: DataValue) => {
     const path: Path = [rowIndex, column]
@@ -88,6 +114,43 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
 
   return (
     <div className="ct-table-wrap">
+      <div className="tree-toolbar ct-table-tools">
+        <div className="tree-search" role="search">
+          <input
+            type="search"
+            className="ui-input tree-search-input"
+            aria-label={searchCopy.label}
+            placeholder={searchCopy.placeholder}
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+          />
+          {searchActive ? (
+            <span className="tree-search-count" aria-live="polite">
+              {matches.length === 0
+                ? searchCopy.noMatches
+                : `${matches.length} ${searchCopy.matches}`}
+            </span>
+          ) : null}
+          <input
+            className="ui-input tree-search-replace"
+            aria-label={searchCopy.replacePlaceholder}
+            placeholder={searchCopy.replacePlaceholder}
+            value={replacement}
+            onChange={(event) => setReplacement(event.target.value)}
+          />
+          <button
+            type="button"
+            className="tree-tool-btn"
+            disabled={!searchActive || matches.length === 0}
+            onClick={handleReplaceAll}
+          >
+            {searchCopy.replaceAll}
+          </button>
+        </div>
+      </div>
+      {searchActive && visibleRows.length === 0 ? (
+        <p className="tree-empty">{searchCopy.noMatches}</p>
+      ) : null}
       <div className="ct-table-scroll">
         <table className="ct-table" aria-label={copy.ariaLabel}>
           <thead>
@@ -106,7 +169,7 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, rowIndex) => (
+            {visibleRows.map(({ row, index: rowIndex }) => (
               <tr key={rowIndex}>
                 <td className="ct-table-index">{rowIndex + 1}</td>
                 {columns.map((column) => (

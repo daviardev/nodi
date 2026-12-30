@@ -6,9 +6,12 @@ export const STEP_TYPES = [
   'data.create',
   'data.update',
   'data.delete',
+  'data.count',
   'transform.set',
   'transform.filter',
   'transform.sort',
+  'transform.find',
+  'transform.map',
   'loop',
   'condition',
   'response'
@@ -93,7 +96,24 @@ export interface DataDeleteConfig {
   idField?: string
 }
 
+export interface DataCountConfig {
+  nodeId: string
+  path?: Path
+}
+
 export interface TransformSetConfig {
+  map: Record<string, unknown>
+}
+
+export interface TransformFindConfig {
+  array: unknown
+  field?: string
+  op: FilterOp
+  value?: unknown
+}
+
+export interface TransformMapConfig {
+  array: unknown
   map: Record<string, unknown>
 }
 

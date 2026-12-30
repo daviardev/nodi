@@ -8,6 +8,14 @@ export default defineConfig({
     }
   },
   test: {
-    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}']
+    include: ['src/**/*.test.{ts,tsx}', 'tests/**/*.test.{ts,tsx}'],
+    coverage: {
+      thresholds: {
+        statements: 85,
+        branches: 78,
+        functions: 80,
+        lines: 88
+      }
+    }
   }
 })

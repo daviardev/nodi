@@ -134,6 +134,31 @@ test('historial de versiones local: guardar, restaurar y eliminar', async ({ pag
     .first()
     .getByRole('button', { name: 'Eliminar versión' })
     .click()
+  const deleteVersionDialog = page
+    .locator('dialog[open]')
+    .filter({ hasText: '¿Eliminar esta versión?' })
+  await deleteVersionDialog.getByRole('button', { name: 'Eliminar versión' }).click()
   await expect(page.getByText('Versión eliminada')).toBeVisible()
   await expect(sheet3.locator('.ed-history-item')).toHaveCount(1)
+})
+
+test('editor: plegar/desplegar todo y pegar JSON desde el diálogo', async ({ page }) => {
+  await page.goto('/app?plantilla=api_config')
+  await page.getByLabel('Nombre del nodo').fill('Pegar')
+  await page.locator('.ui-sheet').getByRole('button', { name: 'Crear nodo', exact: true }).click()
+  await expect(page).toHaveURL(/\/app\/nodos\/[0-9a-f-]+$/)
+
+  await expect(page.locator('.tree-toolbar')).toBeVisible()
+  await page.getByRole('button', { name: 'Contraer todo' }).click()
+  await page.getByRole('button', { name: 'Expandir todo' }).click()
+
+  await page.getByRole('button', { name: 'Pegar', exact: true }).click()
+  const dialog = page.locator('dialog[open]')
+  await expect(dialog.getByRole('heading', { name: 'Pegar contenido' })).toBeVisible()
+  await dialog.getByLabel('Pegar contenido').fill('{"pegado":true,"lista":[1,2]}')
+  await dialog.getByRole('button', { name: 'Reemplazar árbol' }).click()
+  await expect(page.getByText('Contenido pegado en el nodo')).toBeVisible()
+  await expect(page.locator('.tree-view')).toContainText('pegado')
+  await expect(page.getByLabel('Valor de pegado')).toHaveValue('true')
+  await expect(page.getByLabel('Tipo de lista', { exact: true })).toHaveValue('array')
 })

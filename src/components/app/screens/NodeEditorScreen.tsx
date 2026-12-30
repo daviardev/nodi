@@ -4,6 +4,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   BookmarkPlus,
+  ClipboardPaste,
   Code2,
   Download,
   History,
@@ -17,12 +18,17 @@ import {
   Undo2
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { Dialog } from '@/components/ui/Dialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
 import { Sheet } from '@/components/ui/Sheet'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
-import { serializeFormat } from '@/domain/formats'
+import { parseFormat, serializeFormat } from '@/domain/formats'
+import { diffTrees, TREE_DIFF_LIMIT } from '@/domain/node/diff'
+import { formatGraphValue } from '@/domain/node/graph-layout'
+import { formatPath } from '@/domain/node/path'
 import { BUILT_IN_TEMPLATES } from '@/domain/node/templates'
 import { FORMAT_IDS, type FormatId, type NodeVersion } from '@/domain/node/types'
 import { es } from '@/i18n/es'
@@ -76,6 +82,7 @@ export function NodeEditorScreen() {
   const saveError = useEditorStore((state) => state.saveError)
   const loadNode = useEditorStore((state) => state.loadNode)
   const setName = useEditorStore((state) => state.setName)
+  const updateData = useEditorStore((state) => state.updateData)
   const setFormat = useEditorStore((state) => state.setFormat)
   const undo = useEditorStore((state) => state.undo)
   const redo = useEditorStore((state) => state.redo)
@@ -98,6 +105,11 @@ export function NodeEditorScreen() {
   const [versions, setVersions] = useState<NodeVersion[]>([])
   const [historyLoading, setHistoryLoading] = useState(false)
   const [historyBusy, setHistoryBusy] = useState<string | null>(null)
+  const [versionDeleteTarget, setVersionDeleteTarget] = useState<NodeVersion | null>(null)
+  const [compareVersionId, setCompareVersionId] = useState<string | null>(null)
+  const [pasteOpen, setPasteOpen] = useState(false)
+  const [pasteText, setPasteText] = useState('')
+  const [pasteError, setPasteError] = useState<string | null>(null)
   const [nameDraft, setNameDraft] = useState('')
   const [nameError, setNameError] = useState<string | null>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
@@ -186,12 +198,37 @@ export function NodeEditorScreen() {
     setHistoryBusy(version.id)
     const result = await deleteNodeVersion(version.id)
     setHistoryBusy(null)
+    setVersionDeleteTarget(null)
     if (result.ok) {
       toast(editorCopy.history.deleted, { tone: 'success' })
       await loadVersions(node.id)
     } else {
       toast(editorCopy.history.deleteError, { tone: 'error' })
     }
+  }
+
+  const handleApplyPaste = () => {
+    if (!node) return
+    if (pasteText.trim().length === 0) {
+      setPasteError(editorCopy.actions.pasteInvalid)
+      return
+    }
+    const parsed = parseFormat(node.format, pasteText)
+    if (!parsed.ok) {
+      setPasteError(`${editorCopy.actions.pasteInvalid} ${parsed.error.message}`)
+      return
+    }
+    updateData(parsed.data)
+    setPasteOpen(false)
+    setPasteText('')
+    setPasteError(null)
+    setView('tree')
+    toast(
+      parsed.warnings.length > 0
+        ? `${editorCopy.actions.pasted} (${parsed.warnings.length} avisos)`
+        : editorCopy.actions.pasted,
+      { tone: parsed.warnings.length > 0 ? 'warning' : 'success' }
+    )
   }
 
   const handleExport = useCallback(() => {
@@ -435,6 +472,18 @@ export function NodeEditorScreen() {
           </Button>
           <Button
             variant="secondary"
+            icon={<ClipboardPaste size={15} aria-hidden="true" />}
+            onClick={() => {
+              setPasteText('')
+              setPasteError(null)
+              setPasteOpen(true)
+            }}
+            title={copy.actions.pasteTitle}
+          >
+            {copy.actions.paste}
+          </Button>
+          <Button
+            variant="secondary"
             icon={<History size={15} aria-hidden="true" />}
             onClick={() => void openHistory()}
             title={copy.actions.historyTitle}
@@ -557,6 +606,44 @@ export function NodeEditorScreen() {
 
       <SaveTemplateDialog open={templateOpen} node={node} onClose={() => setTemplateOpen(false)} />
 
+      <Dialog
+        open={pasteOpen}
+        onClose={() => setPasteOpen(false)}
+        title={editorCopy.actions.pasteTitle}
+        description={editorCopy.actions.pasteDescription}
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setPasteOpen(false)}>
+              {es.common.cancel}
+            </Button>
+            <Button variant="primary" onClick={handleApplyPaste}>
+              {editorCopy.actions.pasteSubmit}
+            </Button>
+          </>
+        }
+      >
+        <div className="ws-form">
+          <textarea
+            className="ui-input ws-template-textarea"
+            aria-label={editorCopy.actions.pasteTitle}
+            placeholder={editorCopy.actions.pastePlaceholder}
+            value={pasteText}
+            onChange={(event) => {
+              setPasteText(event.target.value)
+              setPasteError(null)
+            }}
+            rows={10}
+            spellCheck={false}
+          />
+          {pasteError ? (
+            <p className="ui-field__error" role="alert">
+              {pasteError}
+            </p>
+          ) : null}
+        </div>
+      </Dialog>
+
       <Sheet
         open={historyOpen}
         onClose={() => setHistoryOpen(false)}
@@ -565,6 +652,18 @@ export function NodeEditorScreen() {
         side="right"
       >
         <div className="ed-history">
+          <Button
+            variant="secondary"
+            icon={<ClipboardPaste size={15} aria-hidden="true" />}
+            onClick={() => {
+              setPasteText('')
+              setPasteError(null)
+              setPasteOpen(true)
+            }}
+            title={copy.actions.pasteTitle}
+          >
+            {copy.actions.paste}
+          </Button>
           <Button
             variant="secondary"
             icon={<History size={15} aria-hidden="true" />}
@@ -599,6 +698,19 @@ export function NodeEditorScreen() {
                     <Button
                       variant="ghost"
                       size="sm"
+                      onClick={() =>
+                        setCompareVersionId((current) =>
+                          current === version.id ? null : version.id
+                        )
+                      }
+                    >
+                      {compareVersionId === version.id
+                        ? editorCopy.history.hideCompare
+                        : editorCopy.history.compare}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       loading={historyBusy === version.id}
                       disabled={historyBusy !== null}
                       onClick={() => void handleRestoreVersion(version)}
@@ -610,17 +722,70 @@ export function NodeEditorScreen() {
                       size="sm"
                       variant="danger"
                       disabled={historyBusy !== null}
-                      onClick={() => void handleDeleteVersion(version)}
+                      onClick={() => setVersionDeleteTarget(version)}
                     >
                       <Trash2 size={14} aria-hidden="true" />
                     </IconButton>
                   </div>
+                  {compareVersionId === version.id ? (
+                    <div className="ed-history-diff">
+                      <strong>{editorCopy.history.diffTitle}</strong>
+                      {(() => {
+                        const entries = diffTrees(version.data, node.data)
+                        if (entries.length === 0) {
+                          return <p>{editorCopy.history.diffEmpty}</p>
+                        }
+                        return (
+                          <ul>
+                            {entries.slice(0, 20).map((entry, index) => (
+                              <li key={`${index}-${formatPath(entry.path)}`} data-kind={entry.kind}>
+                                <span className="ed-diff-kind">
+                                  {entry.kind === 'added'
+                                    ? editorCopy.history.diffAdded
+                                    : entry.kind === 'removed'
+                                      ? editorCopy.history.diffRemoved
+                                      : editorCopy.history.diffChanged}
+                                </span>
+                                <code>{formatPath(entry.path) || editorCopy.tree.rootLabel}</code>
+                                {entry.kind !== 'added' ? (
+                                  <span className="ed-diff-before">
+                                    {formatGraphValue(entry.before ?? null)}
+                                  </span>
+                                ) : null}
+                                {entry.kind !== 'removed' ? (
+                                  <span className="ed-diff-after">
+                                    {formatGraphValue(entry.after ?? null)}
+                                  </span>
+                                ) : null}
+                              </li>
+                            ))}
+                            {entries.length > 20 || entries.length >= TREE_DIFF_LIMIT ? (
+                              <li className="ed-diff-more">{editorCopy.history.diffMore}</li>
+                            ) : null}
+                          </ul>
+                        )
+                      })()}
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>
           )}
         </div>
       </Sheet>
+
+      <ConfirmDialog
+        open={Boolean(versionDeleteTarget)}
+        title={editorCopy.history.deleteTitle}
+        text={editorCopy.history.deleteText}
+        confirmLabel={editorCopy.history.deleteConfirm}
+        cancelLabel={editorCopy.history.deleteCancel}
+        loading={historyBusy !== null}
+        onConfirm={() => {
+          if (versionDeleteTarget) void handleDeleteVersion(versionDeleteTarget)
+        }}
+        onCancel={() => setVersionDeleteTarget(null)}
+      />
     </div>
   )
 }

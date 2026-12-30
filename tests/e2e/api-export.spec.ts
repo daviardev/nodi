@@ -49,13 +49,35 @@ test('APIs: exportar JSON/OpenAPI, importar backup e historial de pruebas local'
   expect(Object.keys(doc.paths['/pedidos'] ?? {}).sort()).toEqual(['get', 'post'])
   expect(Object.keys(doc.paths['/pedidos/{id}'] ?? {}).sort()).toEqual(['delete', 'get', 'put'])
 
-  // Historial de pruebas en la pestaña Probar
+  // Exportar colección Postman
+  const [postmanDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Postman', exact: true }).click()
+  ])
+  expect(postmanDownload.suggestedFilename()).toBe('pedidos-api.postman_collection.json')
+  const postmanPath = test.info().outputPath('pedidos-api.postman_collection.json')
+  await postmanDownload.saveAs(postmanPath)
+  const postman = JSON.parse(await readFile(postmanPath, 'utf8')) as {
+    info: { schema: string }
+    item: unknown[]
+  }
+  expect(postman.info.schema).toContain('collection/v2.1.0')
+  expect(postman.item).toHaveLength(5)
+
+  // Historial de pruebas y comprobaciones en la pestaña Probar
   await page.getByRole('tab', { name: 'Probar', exact: true }).click()
+  await page.getByLabel('Estado esperado').fill('200')
+  await page.getByLabel('Contiene en la respuesta').fill('Ana')
   await page.getByRole('button', { name: 'Ejecutar', exact: true }).click()
   await expect(page.locator('.ap-result-meta')).toContainText('Estado: 200')
-  await expect(page.locator('.ap-test-history li')).toHaveCount(1)
+  await expect(page.locator('.ap-expect-list .is-ok')).toHaveCount(2)
+  await page.getByLabel('Estado esperado').fill('404')
   await page.getByRole('button', { name: 'Ejecutar', exact: true }).click()
+  await expect(page.locator('.ap-expect-list .is-error')).toHaveCount(1)
+  await page.getByLabel('Estado esperado').fill('')
   await expect(page.locator('.ap-test-history li')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Ejecutar', exact: true }).click()
+  await expect(page.locator('.ap-test-history li')).toHaveCount(3)
   await page
     .locator('.ap-test-history li')
     .last()
