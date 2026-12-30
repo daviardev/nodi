@@ -23,10 +23,11 @@ export function BackupReminderBanner() {
       toast(localCopy.exportError, { tone: 'error' })
       return
     }
-    const ok = downloadTextFile(createBackupFilename(new Date(), 'backup'), result.value)
+    const filename = createBackupFilename(new Date(), 'backup')
+    const ok = downloadTextFile(filename, result.value)
     if (ok) {
       markBackupExported()
-      toast(localCopy.exportDone, { tone: 'success' })
+      toast(localCopy.exportDone, { tone: 'success', detail: filename })
     } else {
       toast(localCopy.exportError, { tone: 'error' })
     }

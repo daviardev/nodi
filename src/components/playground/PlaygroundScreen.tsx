@@ -70,14 +70,18 @@ export function PlaygroundScreen() {
     if (prevSending.current && !sending) {
       if (response) {
         toast(`${copy.response.completed} · ${response.status}`, {
-          tone: response.responseOk ? 'success' : 'warning'
+          tone: response.responseOk ? 'success' : 'warning',
+          detail: `${response.status} ${response.statusText} · ${response.durationMs} ms · ${response.method} ${response.url}`
         })
       } else if (responseError) {
         toast(
           responseError.kind === 'aborted'
             ? copy.response.abortedTitle
             : copy.response.networkTitle,
-          { tone: responseError.kind === 'aborted' ? 'warning' : 'error' }
+          {
+            tone: responseError.kind === 'aborted' ? 'warning' : 'error',
+            detail: responseError.message
+          }
         )
       }
     }

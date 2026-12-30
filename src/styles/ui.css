@@ -535,7 +535,7 @@
   z-index: 200;
   display: flex;
   justify-content: center;
-  width: min(600px, calc(100vw - 24px));
+  width: min(640px, calc(100vw - 24px));
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -544,8 +544,10 @@
   --island-tone: var(--nodi-island-info);
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 9px;
+  flex-direction: column;
+  align-items: stretch;
+  width: fit-content;
+  min-width: 0;
   max-width: 100%;
   padding: 8px 9px 9px 11px;
   border: 1px solid var(--nodi-island-border);
@@ -560,7 +562,29 @@
   -webkit-backdrop-filter: blur(18px) saturate(1.35);
   overflow: hidden;
   pointer-events: auto;
+  cursor: default;
+  outline: none;
   animation: islandIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition:
+    border-radius 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    min-width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 240ms ease,
+    box-shadow 320ms ease;
+}
+
+.ui-island:focus-visible {
+  box-shadow:
+    var(--nodi-island-shadow),
+    0 0 0 2px var(--nodi-island-info);
+}
+
+.ui-island.is-expanded {
+  min-width: min(430px, calc(100vw - 24px));
+  padding: 10px 11px 11px 12px;
+  border-radius: 22px;
+  background: var(--nodi-island-bg-expanded);
+  box-shadow: var(--nodi-island-shadow-expanded);
 }
 
 .ui-island--success {
@@ -579,6 +603,13 @@
   animation: islandOut 240ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
+.ui-island__summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
 .ui-island__icon {
   display: inline-flex;
   align-items: center;
@@ -592,8 +623,61 @@
 }
 
 .ui-island__message {
+  flex: 1 1 auto;
   min-width: 0;
+  max-width: min(320px, 56vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   overflow-wrap: anywhere;
+  transition: max-width 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-island.is-expanded .ui-island__message {
+  max-width: min(520px, 76vw);
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+
+.ui-island__details {
+  display: grid;
+  grid-template-rows: 0fr;
+  padding: 0 4px 0 33px;
+  opacity: 0;
+  transition:
+    grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 240ms ease,
+    padding-top 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-island__details-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ui-island.is-expanded .ui-island__details {
+  grid-template-rows: 1fr;
+  padding-top: 8px;
+  opacity: 1;
+}
+
+.ui-island__tone {
+  display: inline-block;
+  margin-bottom: 3px;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--island-tone);
+}
+
+.ui-island__detail {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--nodi-island-muted);
 }
 
 .ui-island__close {
@@ -635,6 +719,10 @@
   opacity: 0.5;
   transform-origin: left center;
   animation: islandProgress var(--island-duration, 3600ms) linear forwards;
+}
+
+.ui-island.is-expanded .ui-island__progress {
+  animation-play-state: paused;
 }
 
 @keyframes islandIn {
@@ -679,6 +767,12 @@
   .ui-island,
   .ui-island-dock.is-leaving .ui-island {
     animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+
+  .ui-island__details,
+  .ui-island__message {
+    transition-duration: 1ms !important;
   }
 
   .ui-island__progress {
@@ -690,6 +784,12 @@
 .reduce-motion .ui-island,
 .reduce-motion .ui-island-dock.is-leaving .ui-island {
   animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
+}
+
+.reduce-motion .ui-island__details,
+.reduce-motion .ui-island__message {
+  transition-duration: 1ms !important;
 }
 
 .reduce-motion .ui-island__progress {

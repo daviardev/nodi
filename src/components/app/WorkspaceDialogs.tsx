@@ -41,10 +41,11 @@ export function WorkspaceDialogs() {
       toast(copy.quota.exportError, { tone: 'error' })
       return
     }
-    const ok = downloadTextFile(createBackupFilename(new Date(), 'backup'), result.value)
+    const filename = createBackupFilename(new Date(), 'backup')
+    const ok = downloadTextFile(filename, result.value)
     if (ok) {
       markBackupExported()
-      toast(copy.quota.exported, { tone: 'success' })
+      toast(copy.quota.exported, { tone: 'success', detail: filename })
     } else toast(copy.quota.exportError, { tone: 'error' })
   }
 

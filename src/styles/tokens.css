@@ -224,6 +224,7 @@ html[data-app-theme='dark'] {
 /* ─── Isla dinámica de avisos ─────────────────────── */
 :root {
   --nodi-island-bg: rgba(18, 18, 24, 0.88);
+  --nodi-island-bg-expanded: rgba(18, 18, 24, 0.95);
   --nodi-island-text: #f7f7fb;
   --nodi-island-muted: rgba(247, 247, 251, 0.62);
   --nodi-island-border: rgba(255, 255, 255, 0.14);

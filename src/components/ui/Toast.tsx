@@ -6,7 +6,9 @@ import {
   useMemo,
   useReducer,
   useRef,
+  useState,
   type CSSProperties,
+  type FocusEvent,
   type ReactNode
 } from 'react'
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
@@ -25,6 +27,8 @@ export type ToastTone = IslandTone
 export interface ToastOptions {
   tone?: ToastTone
   durationMs?: number
+  /** Explicación adicional que se muestra al expandir la isla. */
+  detail?: string
 }
 
 interface ToastContextValue {
@@ -33,6 +37,7 @@ interface ToastContextValue {
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null)
+const islandCopy = es.app.island
 
 const TONE_ICONS = {
   info: Info,
@@ -42,15 +47,20 @@ const TONE_ICONS = {
 } as const
 
 /**
- * Proveedor de la isla dinámica flotante del workspace. Conserva la API
- * `useToast()` para que cada acción publique avisos (guardado, error, fin de
- * proceso…) sin pintar notificaciones persistentes: la isla permanece oculta
- * hasta que hay un aviso y se retira con una animación suave.
+ * Proveedor de la isla dinámica flotante del workspace. La píldora permanece
+ * oculta hasta que una acción publica un aviso; al pasar el cursor o enfocar
+ * se expande con una animación suave para mostrar el motivo completo y se
+ * pausa el cierre automático mientras está abierta.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(islandReducer, initialIslandState)
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
   const counter = useRef(0)
   const notice = state.notice
+  const paused = hovered || focused
+  const remainingRef = useRef(ISLAND_DEFAULT_DURATION_MS)
+  const noticeIdRef = useRef<string | null>(null)
 
   const dismiss = useCallback((id?: string) => {
     dispatch({ type: 'dismiss', id })
@@ -62,18 +72,32 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       id: `island-${counter.current}`,
       message,
       tone: options.tone ?? 'info',
-      durationMs: Math.max(600, options.durationMs ?? ISLAND_DEFAULT_DURATION_MS)
+      durationMs: Math.max(600, options.durationMs ?? ISLAND_DEFAULT_DURATION_MS),
+      ...(options.detail ? { detail: options.detail } : {})
     }
     dispatch({ type: 'show', notice: item })
   }, [])
 
   useEffect(() => {
-    if (state.phase !== 'visible' || !notice) return
+    if (!notice) return
+    if (notice.id !== noticeIdRef.current) {
+      noticeIdRef.current = notice.id
+      remainingRef.current = notice.durationMs
+    }
+  }, [notice])
+
+  useEffect(() => {
+    if (state.phase !== 'visible' || !notice || paused) return
+    const startedAt = Date.now()
     const timer = setTimeout(() => {
       dispatch({ type: 'dismiss', id: notice.id })
-    }, notice.durationMs)
-    return () => clearTimeout(timer)
-  }, [state.phase, notice])
+    }, remainingRef.current)
+    return () => {
+      clearTimeout(timer)
+      const elapsed = Date.now() - startedAt
+      remainingRef.current = Math.max(400, remainingRef.current - elapsed)
+    }
+  }, [state.phase, notice, paused])
 
   useEffect(() => {
     if (state.phase !== 'leaving') return
@@ -81,8 +105,22 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer)
   }, [state.phase])
 
+  const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (event.target instanceof Node && event.currentTarget.contains(event.target)) {
+      setFocused(true)
+    }
+  }
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const next = event.relatedTarget
+    if (!(next instanceof Node) || !event.currentTarget.contains(next)) {
+      setFocused(false)
+    }
+  }
+
   const value = useMemo(() => ({ toast, dismiss }), [toast, dismiss])
   const ToneIcon = notice ? TONE_ICONS[notice.tone] : null
+  const expanded = Boolean(notice) && paused
 
   return (
     <ToastContext.Provider value={value}>
@@ -97,24 +135,41 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {notice && ToneIcon ? (
           <div
             key={notice.id}
-            className={`ui-island ui-toast ui-island--${notice.tone} ui-toast--${notice.tone}`}
+            className={`ui-island ui-toast ui-island--${notice.tone} ui-toast--${notice.tone}${
+              expanded ? ' is-expanded' : ''
+            }`}
             role="status"
+            tabIndex={0}
             data-tone={notice.tone}
             data-state={state.phase}
             style={{ '--island-duration': `${notice.durationMs}ms` } as CSSProperties}
+            onMouseEnter={() => setHovered(true)}
+            onMouseLeave={() => setHovered(false)}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
           >
-            <span className="ui-island__icon" aria-hidden="true">
-              <ToneIcon size={15} />
-            </span>
-            <span className="ui-island__message ui-toast__message">{notice.message}</span>
-            <button
-              type="button"
-              className="ui-island__close ui-toast__close"
-              aria-label={es.common.close}
-              onClick={() => dismiss(notice.id)}
-            >
-              <X size={13} aria-hidden="true" />
-            </button>
+            <div className="ui-island__summary">
+              <span className="ui-island__icon" aria-hidden="true">
+                <ToneIcon size={15} />
+              </span>
+              <span className="ui-island__message ui-toast__message">{notice.message}</span>
+              <button
+                type="button"
+                className="ui-island__close ui-toast__close"
+                aria-label={es.common.close}
+                onClick={() => dismiss(notice.id)}
+              >
+                <X size={13} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="ui-island__details" aria-hidden={!expanded}>
+              <div className="ui-island__details-inner">
+                <span className="ui-island__tone">{islandCopy.tones[notice.tone]}</span>
+                <p className="ui-island__detail">
+                  {notice.detail ?? islandCopy.notes[notice.tone]}
+                </p>
+              </div>
+            </div>
             <span className="ui-island__progress" aria-hidden="true" />
           </div>
         ) : null}

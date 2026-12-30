@@ -23,6 +23,20 @@ export const en: Widen<typeof es> = {
       description:
         'Nodi visual workspace: create, edit and export data nodes. Guest mode without an account.'
     },
+    island: {
+      tones: {
+        info: 'Info',
+        success: 'Done',
+        warning: 'Warning',
+        error: 'Error'
+      },
+      notes: {
+        info: 'Nodi is letting you know about a workspace status.',
+        success: 'The action completed successfully.',
+        warning: 'Check this notice before continuing.',
+        error: 'Something did not go as expected.'
+      }
+    },
     pwa: {
       offline: 'Offline · your local data is still available',
       updateAvailable: 'A new version of Nodi is available',

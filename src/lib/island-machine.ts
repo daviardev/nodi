@@ -5,6 +5,8 @@ export interface IslandNotice {
   message: string
   tone: IslandTone
   durationMs: number
+  /** Motivo o contexto extra que se despliega al expandir la isla. */
+  detail?: string
 }
 
 export type IslandPhase = 'idle' | 'visible' | 'leaving'

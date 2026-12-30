@@ -10,6 +10,20 @@ export const es = {
       description:
         'Workspace visual de Nodi: crea, edita y exporta nodos de datos. Modo invitado sin cuenta.'
     },
+    island: {
+      tones: {
+        info: 'Información',
+        success: 'Listo',
+        warning: 'Aviso',
+        error: 'Error'
+      },
+      notes: {
+        info: 'Nodi te avisa de un estado del workspace.',
+        success: 'La acción se completó correctamente.',
+        warning: 'Revisa este aviso antes de continuar.',
+        error: 'Algo no salió como esperaba.'
+      }
+    },
     pwa: {
       offline: 'Sin conexión · tus datos locales siguen disponibles',
       updateAvailable: 'Nueva versión de Nodi disponible',

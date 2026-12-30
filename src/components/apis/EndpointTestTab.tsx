@@ -140,8 +140,10 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
       })
       setResult(run)
       setResultTab('body')
+      const totalMs = run.trace.reduce((total, entry) => total + entry.durationMs, 0)
       toast(run.status < 400 ? copy.success : copy.error, {
-        tone: run.status < 400 ? 'success' : 'error'
+        tone: run.status < 400 ? 'success' : 'error',
+        detail: `${copy.status}: ${run.status} · ${copy.duration}: ${totalMs} ms`
       })
     } finally {
       setRunning(false)

@@ -52,15 +52,21 @@ test.describe('regresión visual · escritorio', () => {
     await expect(page).toHaveScreenshot('app-settings.png')
   })
 
-  test('isla dinámica: aviso de estado guardado', async ({ page }) => {
+  test('isla dinámica: aviso de estado guardado plegado y expandido', async ({ page }) => {
     await page.goto('/app/ajustes', { waitUntil: 'networkidle' })
     const toggle = page.locator('.st-toggle-row input[type="checkbox"]')
     await expect(toggle).toBeVisible()
     await toggle.click()
-    await expect(page.locator('.ui-island')).toBeVisible()
-    await expect(page.locator('.ui-island')).toContainText('Preferencia guardada')
+    const island = page.locator('.ui-island')
+    await expect(island).toBeVisible()
+    await expect(island).toContainText('Preferencia guardada')
     await page.waitForTimeout(120)
     await expect(page).toHaveScreenshot('app-settings-island.png')
+
+    await island.hover()
+    await expect(island).toHaveClass(/is-expanded/)
+    await page.waitForTimeout(520)
+    await expect(page).toHaveScreenshot('app-settings-island-expanded.png')
   })
 })
 

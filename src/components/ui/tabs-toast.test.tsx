@@ -73,6 +73,22 @@ describe('Isla dinámica de avisos (ToastProvider)', () => {
     })
   })
 
+  it('se expande al pasar el cursor mostrando el motivo y se colapsa al salir', () => {
+    render(
+      <ToastProvider>
+        <ToastTrigger />
+      </ToastProvider>
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Lanzar' }))
+    const toast = screen.getByRole('status')
+    expect(toast.className).not.toContain('is-expanded')
+    fireEvent.mouseEnter(toast)
+    expect(toast.className).toContain('is-expanded')
+    expect(toast.textContent).toContain('La acción se completó correctamente.')
+    fireEvent.mouseLeave(toast)
+    expect(toast.className).not.toContain('is-expanded')
+  })
+
   it('reemplaza el aviso activo por el más reciente', () => {
     render(
       <ToastProvider>

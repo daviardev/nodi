@@ -183,6 +183,19 @@ test('isla dinámica: oculta por defecto, aparece al guardar y se puede cerrar',
   await expect(island).toHaveAttribute('data-tone', 'success')
   await expect(island).toContainText('Preferencia guardada')
   await expect(page.locator('.ui-island-dock')).toHaveClass(/is-visible/)
+
+  // Al pasar el cursor se expande mostrando el motivo y se colapsa al salir
+  const collapsed = await island.boundingBox()
+  await island.hover()
+  await expect(island).toHaveClass(/is-expanded/)
+  await page.waitForTimeout(500)
+  const expandedBox = await island.boundingBox()
+  expect(expandedBox?.height ?? 0).toBeGreaterThan((collapsed?.height ?? 0) + 20)
+  await expect(island.locator('.ui-island__details')).toBeVisible()
+  await expect(island).toContainText('La acción se completó correctamente.')
+  await page.mouse.move(10, 500)
+  await expect(island).not.toHaveClass(/is-expanded/)
+
   await island.getByRole('button', { name: 'Cerrar' }).click()
   await expect(page.locator('.ui-island')).toHaveCount(0)
 })
