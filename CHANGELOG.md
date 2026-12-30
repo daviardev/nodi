@@ -8,6 +8,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- **Prueba E2E de integración real (`tests/e2e/pokemon-crud.spec.ts`):** ejercita el Playground contra la API pública de PokéAPI (lista con params, detalle de especie, extracción de variable, error 404, respuesta grande truncada y conversión en nodo) y crea una mini-API CRUD local desde un nodo de pokemones probando GET lista/detalle, 400/404/405, POST 201, PUT 200 y DELETE 204, persistencia de la API y sandbox sin mutar el nodo local.
+
 - **Rendimiento con nodos grandes:** Árbol y Tabla renderizan por bloques de 100 filas/elementos con **Mostrar más**, manteniendo búsqueda, edición y drag & drop sobre todo el contenido; evita colgar la UI con nodos de varios MB.
 - **Flujos más potentes sin código:** nuevos pasos `data.aggregate` (suma/media/mínimo/máximo/conteo), `transform.pick`, `transform.omit`, `transform.merge`, `transform.jsonParse` y grupo de texto (`text.case`, `text.replace`, `text.split`, `text.join`), con formularios en el editor y la plantilla de flujo **Leer y sumar campo**.
 - **Playground:** importar documentos **OpenAPI 3.x** como peticiones guardadas, importar **entornos de Postman** (secretos a variables de sesión), y **extraer variables de la respuesta** con ruta JSON (`data.token`, `items[0].id`) para encadenar peticiones.
