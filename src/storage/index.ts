@@ -20,6 +20,7 @@ export {
   type LocalState,
   type LocalStorageAdapterOptions,
   type MigrateResult,
+  type NewCustomTemplateInput,
   type StorageLike
 } from './local'
 export {

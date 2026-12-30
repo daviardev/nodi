@@ -1,5 +1,11 @@
 import { create } from 'zustand'
-import { cloneTemplateData, getTemplateById } from '@/domain/node/templates'
+import {
+  BUILT_IN_TEMPLATES,
+  cloneTemplateData,
+  findTemplateById,
+  getTemplateById,
+  type CustomTemplate
+} from '@/domain/node/templates'
 import type { NodeDocument } from '@/domain/node/types'
 import { applyMotionPreference } from '@/lib/motion'
 import {
@@ -28,9 +34,15 @@ export interface QuotaState {
   limitBytes: number | null
 }
 
+export interface SaveTemplateInput {
+  name: string
+  description?: string
+}
+
 export interface WorkspaceState {
   status: 'idle' | 'loading' | 'ready' | 'error'
   nodes: NodeSummary[]
+  customTemplates: CustomTemplate[]
   usage: StorageUsage
   corrupt: CorruptBackup | null
   lastError: string | null
@@ -50,6 +62,11 @@ export interface WorkspaceState {
   closeCreateSheet: () => void
   createNode: (input: NewNodeInput) => Promise<ActionResult<NodeDocument>>
   createFromTemplate: (templateId: string, name?: string) => Promise<ActionResult<NodeDocument>>
+  saveNodeAsTemplate: (
+    nodeId: string,
+    input: SaveTemplateInput
+  ) => Promise<ActionResult<CustomTemplate>>
+  deleteCustomTemplate: (id: string) => Promise<ActionResult<void>>
   renameNode: (id: string, name: string) => Promise<ActionResult<NodeDocument>>
   duplicateNode: (id: string) => Promise<ActionResult<NodeDocument>>
   requestDelete: (node: NodeSummary) => void
@@ -72,6 +89,7 @@ function initialState() {
   return {
     status: 'idle' as const,
     nodes: [] as NodeSummary[],
+    customTemplates: [] as CustomTemplate[],
     usage: { usedBytes: 0, limitBytes: LOCAL_STORAGE_LIMIT_BYTES } as StorageUsage,
     corrupt: null as CorruptBackup | null,
     lastError: null as string | null,
@@ -131,9 +149,14 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
 
     const reload = async (): Promise<void> => {
       const adapter = getAdapter()
-      const [nodes, summary] = await Promise.all([adapter.listNodes(), adapter.getDataSummary()])
+      const [nodes, summary, customTemplates] = await Promise.all([
+        adapter.listNodes(),
+        adapter.getDataSummary(),
+        adapter.listCustomTemplates()
+      ])
       set({
         nodes,
+        customTemplates,
         summary,
         usage: { usedBytes: summary.usedBytes, limitBytes: summary.limitBytes }
       })
@@ -147,14 +170,16 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         set({ status: 'loading', lastError: null })
         try {
           const adapter = getAdapter()
-          const [nodes, summary, settings] = await Promise.all([
+          const [nodes, summary, settings, customTemplates] = await Promise.all([
             adapter.listNodes(),
             adapter.getDataSummary(),
-            adapter.getSettings()
+            adapter.getSettings(),
+            adapter.listCustomTemplates()
           ])
           applyMotionPreference(settings.reduceMotion)
           set({
             nodes,
+            customTemplates,
             summary,
             usage: { usedBytes: summary.usedBytes, limitBytes: summary.limitBytes },
             settings,
@@ -207,13 +232,44 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
       },
 
       async createFromTemplate(templateId, name) {
-        const template = getTemplateById(templateId)
+        const template =
+          getTemplateById(templateId) ??
+          findTemplateById(get().customTemplates, templateId) ??
+          findTemplateById(BUILT_IN_TEMPLATES, templateId)
         if (!template) return { ok: false, code: 'unknown' }
         return get().createNode({
           name: name?.trim() ? name : template.name,
           format: template.format,
           data: cloneTemplateData(template)
         })
+      },
+
+      async saveNodeAsTemplate(nodeId, input) {
+        try {
+          const adapter = getAdapter()
+          const node = await adapter.getNode(nodeId)
+          if (!node) return { ok: false, code: 'node_not_found' }
+          const template = await adapter.createCustomTemplate({
+            name: input.name,
+            description: input.description,
+            format: node.format,
+            data: node.data
+          })
+          await reload()
+          return { ok: true, value: template }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
+      async deleteCustomTemplate(id) {
+        try {
+          await getAdapter().deleteCustomTemplate(id)
+          await reload()
+          return { ok: true, value: undefined }
+        } catch (error) {
+          return handleError(error)
+        }
       },
 
       async renameNode(id, name) {

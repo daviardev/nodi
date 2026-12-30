@@ -6,7 +6,7 @@ import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
-import { BUILT_IN_TEMPLATES, getTemplateById } from '@/domain/node/templates'
+import { BUILT_IN_TEMPLATES, findTemplateById } from '@/domain/node/templates'
 import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
 import { es } from '@/i18n/es'
 import { useWorkspaceStore } from '@/stores/workspace'
@@ -20,11 +20,6 @@ const formatOptions = FORMAT_IDS.map((format) => ({
   label: es.common.formats[format]
 }))
 
-const templateOptions = BUILT_IN_TEMPLATES.map((template) => ({
-  value: template.id,
-  label: `${template.name} · ${es.common.formats[template.format]}`
-}))
-
 export function CreateNodeSheet() {
   const open = useWorkspaceStore((state) => state.createSheetOpen)
   const preselectedTemplateId = useWorkspaceStore((state) => state.createSheetTemplateId)
@@ -32,6 +27,7 @@ export function CreateNodeSheet() {
   const createNode = useWorkspaceStore((state) => state.createNode)
   const createFromTemplate = useWorkspaceStore((state) => state.createFromTemplate)
   const defaultFormat = useWorkspaceStore((state) => state.settings.defaultFormat)
+  const customTemplates = useWorkspaceStore((state) => state.customTemplates)
   const { toast } = useToast()
   const navigate = useNavigate()
 
@@ -43,9 +39,20 @@ export function CreateNodeSheet() {
   const [submitting, setSubmitting] = useState(false)
   const nameInputRef = useRef<HTMLInputElement>(null)
 
+  const templates = [...BUILT_IN_TEMPLATES, ...customTemplates]
+  const templateOptions = templates.map((template) => ({
+    value: template.id,
+    label: `${template.name} · ${es.common.formats[template.format]}`
+  }))
+  const resolveTemplate = (id: string) =>
+    findTemplateById(templates, id) ?? findTemplateById(BUILT_IN_TEMPLATES, id)
+
   useEffect(() => {
     if (!open) return
-    const preselected = preselectedTemplateId ? getTemplateById(preselectedTemplateId) : undefined
+    const allTemplates = [...BUILT_IN_TEMPLATES, ...useWorkspaceStore.getState().customTemplates]
+    const preselected = preselectedTemplateId
+      ? findTemplateById(allTemplates, preselectedTemplateId)
+      : undefined
     if (preselected) {
       setMode('template')
       setTemplateId(preselected.id)
@@ -63,14 +70,14 @@ export function CreateNodeSheet() {
     return () => window.clearTimeout(timer)
   }, [open, preselectedTemplateId, defaultFormat])
 
-  const selectedTemplate = getTemplateById(templateId)
+  const selectedTemplate = resolveTemplate(templateId)
 
   const changeMode = (next: string) => {
     const nextMode = next === 'template' ? 'template' : 'blank'
     setMode(nextMode)
     setError(null)
     if (nextMode === 'template') {
-      const template = getTemplateById(templateId) ?? BUILT_IN_TEMPLATES[0]
+      const template = resolveTemplate(templateId) ?? BUILT_IN_TEMPLATES[0]
       if (template) {
         setTemplateId(template.id)
         setFormat(template.format)
@@ -84,7 +91,7 @@ export function CreateNodeSheet() {
   const changeTemplate = (nextId: string) => {
     setTemplateId(nextId)
     setError(null)
-    const template = getTemplateById(nextId)
+    const template = resolveTemplate(nextId)
     if (template) {
       setFormat(template.format)
       setName(template.name)

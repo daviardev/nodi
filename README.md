@@ -37,7 +37,7 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 |---|---|---|
 | **Editor de nodos** | CRUD de campos, anidar objetos y arreglos, reordenar con drag & drop, duplicar, colapsar, undo/redo, autosave y validación por tipo. Vistas **Árbol · Tabla · Código** siempre sincronizadas. | F2/F3 |
 | **5 formatos** | Exportar, importar y cambiar entre JSON, TOML, XML, CSV y TS con avisos cuando el formato no puede representar el árbol (nunca se borran datos para “cuadrar”). | F1/F3 |
-| **Plantillas** | Galería integrada (`api_config`, `usuarios`, `producto`, `settings`, `tipos_pedido`, `pedidos`…) y crear un nodo desde plantilla. | F1/F3 |
+| **Plantillas** | Galería integrada (`api_config`, `usuarios`, `producto`, `settings`, `tipos_pedido`, `pedidos`) y **plantillas propias** guardadas desde tus nodos en `nodi:v1` (crear, reutilizar desde la galería o la hoja de creación y eliminar). | F1/F3 + v1.1 local |
 | **Modo invitado** | Todo se guarda en `localStorage` (límite 5 MB) con medidor de uso, recuperación de estado corrupto y backup descargable. Sin cuenta. | F2 |
 | **Ajustes** | Preferencias del workspace (formato por defecto, vista inicial del editor, reducir animaciones), almacenamiento local con métricas, **exportar/restaurar backup**, borrado por ámbitos, copia de recuperación, estado de cuenta/sincronización y resumen de APIs locales/credenciales. | F9 |
 | **Cuenta + nube** | Login solo con GitHub vía Supabase Auth, nodos en Supabase con RLS y migración de tus nodos locales a la nube. | F4 |
@@ -108,7 +108,7 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm lint` / `pnpm format` | ESLint / Prettier (formatea el código) | Sí |
 | `pnpm format:check` | Comprueba el formato sin modificar archivos | Sí |
 | `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Sí |
-| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 21 pruebas de editor, Playground, APIs locales, públicas/docs, ajustes, docs UI/UX, navbar píldora y accesibilidad | Sí (F9 local) |
+| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 24 pruebas de editor, Playground, APIs locales, públicas/docs, ajustes, docs UI/UX, navbar píldora, plantillas propias, SEO y accesibilidad | Sí (F9 local) |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
 > F0–F3, F6 local, F7 local y F9 local están completas: tooling, tests unitarios/de componentes/E2E, CI, dominio, codecs, persistencia local, workspace invitado, editor de nodos, Playground, constructor de APIs, landing, páginas públicas y docs ya funcionan. Los scripts de Supabase se añadirán en F4.
@@ -119,7 +119,7 @@ Copia `.env.example` a `.env` y completa solo lo que necesites. **Todas las vari
 
 | Variable | Ámbito | Uso |
 |---|---|---|
-| `PUBLIC_APP_URL` | Público | URL base (`http://localhost:4321` en desarrollo; tu dominio en producción) para redirects OAuth y enlaces. |
+| `PUBLIC_APP_URL` | Público | URL base (`http://localhost:4321` en desarrollo; tu dominio en producción) para redirects OAuth, enlaces, canonical, Open Graph, `robots.txt` y sitemap. |
 | `PUBLIC_SUPABASE_URL` | Público | URL del proyecto Supabase. |
 | `PUBLIC_SUPABASE_ANON_KEY` | Público | Anon/publishable key (protegida por RLS). |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Servidor** | Solo en `src/lib/supabase/admin.ts`; runtime público, migraciones y tareas admin. |
@@ -154,7 +154,9 @@ Medido sobre `pnpm build` (32 páginas, build 100 % estático). Tamaños sin com
 | App `/app` | ~440 kB en el chunk principal (`App.*.js`) | ~40 kB de CSS de la app | Incluye React 19, router, Zustand, iconos y codecs; CodeMirror 6, lenguajes y vistas pesadas se cargan en chunks separados bajo demanda; la isla se monta con `client:only`. |
 | Docs `/docs` | JS propio de Starlight + Pagefind | CSS de Starlight + tokens | Búsqueda estática generada en build; no bloquea la landing. |
 
-Reglas de mantenimiento: la landing no importa el bundle de la app (solo la isla aislada de la navbar con React + Framer Motion); los codecs de la demo se mantienen en carga diferida; `prefers-reduced-motion` desactiva animaciones y blobs; las rutas `/app` se sirven con HTML estático + isla React (sin SSR mientras no se active F4).
+Reglas de mantenimiento: la landing no importa el bundle de la app (solo la isla aislada de la navbar con React + Framer Motion); los codecs de la demo se mantienen en carga diferida; `prefers-reduced-motion` desactiva animaciones y blobs; las rutas `/app` se sirven con HTML estático + isla React (sin SSR mientras no se active F4). La navbar píldora mantiene Framer Motion y `client:load` por decisión de producto (animación de isla dinámica pedida explícitamente); su coste (~390 kB sin comprimir) está acotado a ese chunk y se revisará si en el futuro se prioriza LCP sobre la animación.
+
+SEO: `Layout.astro` genera canonical, Open Graph/Twitter (imagen `public/og-image.png` 1200×630) y `theme-color`; `src/pages/robots.txt.ts` enlaza el sitemap que genera Starlight en build usando `PUBLIC_APP_URL` como dominio.
 
 ## Arquitectura
 

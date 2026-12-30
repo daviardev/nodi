@@ -22,7 +22,7 @@ Los cambios se guardan al instante en `nodi:v1.settings` y se aplican también t
 
 ### Backup y restauración
 
-- **Exportar backup:** descarga `nodi-backup-<fecha>.json` con nodos, peticiones, entornos, APIs y preferencias.
+- **Exportar backup:** descarga `nodi-backup-<fecha>.json` con nodos, peticiones, entornos, APIs, plantillas propias y preferencias.
 - **Restaurar backup:** valida el archivo JSON, muestra un resumen de lo que contiene y pide confirmación antes de reemplazar **todos** los datos locales. Si el backup supera la cuota de 5 MB no se aplica nada.
 
 ### Gestión de datos

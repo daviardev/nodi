@@ -8,6 +8,7 @@ const pages: Array<{ path: string; ready: string; scheme?: 'light' | 'dark' }> =
   { path: '/docs/', ready: '.sl-markdown-content', scheme: 'light' },
   { path: '/docs/apis/', ready: '.sl-markdown-content', scheme: 'dark' },
   { path: '/app', ready: '.ws-page' },
+  { path: '/app/plantillas', ready: '.ws-template-grid' },
   { path: '/app/apis', ready: '.ws-page' },
   { path: '/app/ajustes', ready: '.st-section' },
   { path: '/app/playground', ready: '.pg-builder' }

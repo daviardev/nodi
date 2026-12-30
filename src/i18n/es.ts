@@ -149,16 +149,49 @@ export const es = {
       templates: {
         title: 'Plantillas',
         subtitle:
-          'Empieza con una estructura lista: configuraciones, listas, productos y más. Puedes editarla después.',
+          'Empieza con una estructura lista o reutiliza tus propios nodos guardados como plantillas. Puedes editarla después.',
         use: 'Usar plantilla',
         using: 'Creando…',
         categories: {
           config: 'Configuración',
           datos: 'Datos',
           comercio: 'Comercio',
-          tipos: 'Tipos'
+          tipos: 'Tipos',
+          personal: 'Personal'
         },
-        empty: 'No hay plantillas disponibles.'
+        empty: 'No hay plantillas disponibles.',
+        builtInTitle: 'Plantillas integradas',
+        customTitle: 'Mis plantillas',
+        customSubtitle: 'Plantillas guardadas desde tus nodos en este navegador.',
+        customEmpty:
+          'Aún no tienes plantillas propias. Abre un nodo y pulsa «Guardar plantilla» para reutilizarlo.',
+        customCount: 'plantillas guardadas',
+        customCountOne: 'plantilla guardada',
+        deleteAria: 'Eliminar plantilla',
+        deleteTitle: '¿Eliminar esta plantilla?',
+        deleteText:
+          'Se borrará de este navegador. Los nodos creados a partir de ella no se modifican.',
+        deleteConfirm: 'Eliminar',
+        deleteCancel: 'Cancelar',
+        deleteError: 'No se pudo eliminar la plantilla.',
+        deleted: 'Plantilla eliminada',
+        saveAction: 'Guardar plantilla',
+        saveTitle: 'Guardar como plantilla',
+        saveDescription:
+          'Reutiliza este nodo como punto de partida para nuevos nodos. Se guarda en este navegador.',
+        saveNameLabel: 'Nombre de la plantilla',
+        saveNamePlaceholder: 'mi_plantilla',
+        saveDescriptionLabel: 'Descripción',
+        saveDescriptionPlaceholder: '¿Para qué sirve esta plantilla?',
+        saveDescriptionHint: 'Cuenta brevemente qué contiene. Máximo 200 caracteres.',
+        saveSubmit: 'Guardar plantilla',
+        saveSaving: 'Guardando…',
+        saveNameRequired: 'Escribe un nombre para la plantilla.',
+        saveNameTooLong: 'El nombre admite como máximo 80 caracteres.',
+        saveDescriptionTooLong: 'La descripción admite como máximo 200 caracteres.',
+        saved: 'Plantilla guardada',
+        saveError: 'No se pudo guardar la plantilla.',
+        saveQuota: 'No queda espacio en este navegador. Exporta un backup o elimina algún nodo.'
       },
       create: {
         title: 'Crear nuevo nodo',
@@ -414,6 +447,8 @@ export const es = {
         exportShortcut: 'Exportar (⌘E)',
         import: 'Importar',
         template: 'Desde plantilla',
+        saveTemplate: 'Guardar plantilla',
+        saveTemplateTitle: 'Guardar este nodo como plantilla personalizada',
         retrySave: 'Reintentar guardado',
         sidePanel: 'Vista previa y problemas',
         addField: 'Añadir campo',
@@ -1092,7 +1127,8 @@ export const es = {
       title: 'Inicio',
       description:
         'Edita estructuras sin código - Conecta nodos, organiza datos y exporta a JSON, TOML, XML, CSV o TS — o conviértelos en una API. Visual, o en código cuando quieras.'
-    }
+    },
+    ogImageAlt: 'Nodi · Edita estructuras sin escribir código'
   },
   common: {
     skipToContent: 'Saltar al contenido',

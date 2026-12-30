@@ -1,24 +1,29 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { LayoutTemplate } from 'lucide-react'
+import { LayoutTemplate, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
 import { useToast } from '@/components/ui/Toast'
-import { BUILT_IN_TEMPLATES } from '@/domain/node/templates'
+import { BUILT_IN_TEMPLATES, type CustomTemplate, type NodeTemplate } from '@/domain/node/templates'
 import { es } from '@/i18n/es'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 interface TemplateGalleryProps {
   limit?: number
+  templates?: readonly NodeTemplate[]
+  custom?: boolean
+  onDelete?: (template: CustomTemplate) => void
 }
 
 const copy = es.app.workspace
 
-export function TemplateGallery({ limit }: TemplateGalleryProps) {
+export function TemplateGallery({ limit, templates, custom, onDelete }: TemplateGalleryProps) {
   const createFromTemplate = useWorkspaceStore((state) => state.createFromTemplate)
   const { toast } = useToast()
   const navigate = useNavigate()
   const [usingId, setUsingId] = useState<string | null>(null)
-  const templates = limit ? BUILT_IN_TEMPLATES.slice(0, limit) : BUILT_IN_TEMPLATES
+  const list = templates ?? BUILT_IN_TEMPLATES
+  const visible = limit ? list.slice(0, limit) : list
 
   const handleUse = async (templateId: string) => {
     if (usingId) return
@@ -35,13 +40,13 @@ export function TemplateGallery({ limit }: TemplateGalleryProps) {
     }
   }
 
-  if (templates.length === 0) {
+  if (visible.length === 0) {
     return <p className="ws-muted">{copy.templates.empty}</p>
   }
 
   return (
     <div className="ws-template-grid">
-      {templates.map((template) => (
+      {visible.map((template) => (
         <article key={template.id} className="ws-template-card">
           <div className="ws-template-top">
             <span className="ws-format-pill" data-format={template.format}>
@@ -66,6 +71,16 @@ export function TemplateGallery({ limit }: TemplateGalleryProps) {
             >
               {usingId === template.id ? copy.templates.using : copy.templates.use}
             </Button>
+            {custom && onDelete ? (
+              <IconButton
+                label={`${copy.templates.deleteAria}: ${template.name}`}
+                variant="danger"
+                size="sm"
+                onClick={() => onDelete(template as CustomTemplate)}
+              >
+                <Trash2 size={15} aria-hidden="true" />
+              </IconButton>
+            ) : null}
           </div>
         </article>
       ))}

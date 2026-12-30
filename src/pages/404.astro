@@ -9,7 +9,7 @@ import '@/styles/app.css'
 const copy = es.pages.notFound
 ---
 
-<Layout title={copy.title} description={copy.description}>
+<Layout title={copy.title} description={copy.description} noindex>
   <script is:inline>
     if (location.pathname.startsWith('/app')) {
       document.documentElement.classList.add('app-fallback')

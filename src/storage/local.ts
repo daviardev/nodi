@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { nodeDocumentSchema, formatIdSchema, nodeNameSchema } from '@/domain/node/schema'
 import { validateTree } from '@/domain/node/tree-ops'
+import { customTemplateSchema, type CustomTemplate } from '@/domain/node/templates'
 import type { DataValue, FormatId, NodeDocument } from '@/domain/node/types'
 import { deepCloneValue } from '@/domain/node/value'
 import { createDefaultEnvironment, createDefaultRequest } from '@/domain/request/types'
@@ -59,7 +60,16 @@ export interface LocalState {
   requests: SavedRequest[]
   environments: Environment[]
   apis: StoredApiProject[]
+  templates: CustomTemplate[]
   settings: Record<string, unknown>
+}
+
+/** Datos para guardar un nodo como plantilla personalizada local. */
+export interface NewCustomTemplateInput {
+  name: string
+  description?: string
+  format: FormatId
+  data: DataValue
 }
 
 export interface StorageLike {
@@ -83,6 +93,7 @@ const stateSchema: z.ZodType<LocalState> = z.object({
   requests: z.array(savedRequestSchema).default([]),
   environments: z.array(environmentSchema).default([]),
   apis: z.array(storedApiProjectSchema).default([]),
+  templates: z.array(customTemplateSchema).default([]),
   settings: z.record(z.string(), z.unknown()).default({})
 })
 
@@ -93,6 +104,7 @@ export function createEmptyLocalState(): LocalState {
     requests: [],
     environments: [],
     apis: [],
+    templates: [],
     settings: {}
   }
 }
@@ -866,6 +878,66 @@ export class LocalStorageAdapter implements StorageAdapter {
       endpoints: api.endpoints.filter((item) => item.id !== endpointId)
     }
     this.commit({ ...this.state, apis })
+  }
+
+  async listCustomTemplates(): Promise<CustomTemplate[]> {
+    this.ensureLoaded()
+    return this.state.templates
+      .map((template) => cloneJson(template))
+      .sort((a, b) => {
+        if (a.updatedAt === b.updatedAt) return b.createdAt.localeCompare(a.createdAt)
+        return b.updatedAt.localeCompare(a.updatedAt)
+      })
+  }
+
+  async createCustomTemplate(input: NewCustomTemplateInput): Promise<CustomTemplate> {
+    this.ensureLoaded()
+    const timestamp = this.now().toISOString()
+    const data = this.validateData(input.data)
+    const slug = this.newId()
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '')
+      .slice(0, 32)
+    let id = `custom_${slug || 'plantilla'}`.slice(0, 40)
+    if (this.state.templates.some((template) => template.id === id)) {
+      const suffix = this.newId()
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '')
+        .slice(0, 8)
+      id = `custom_${slug.slice(0, 23)}_${suffix || 'x'}`.slice(0, 40)
+    }
+    const candidate = {
+      id,
+      name: typeof input.name === 'string' ? input.name.trim() : input.name,
+      description:
+        (typeof input.description === 'string' ? input.description.trim() : '') ||
+        'Plantilla personalizada creada desde un nodo.',
+      format: input.format,
+      category: 'personal' as const,
+      data,
+      createdAt: timestamp,
+      updatedAt: timestamp
+    }
+    const parsed = customTemplateSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'La plantilla no es válida.'
+      )
+    }
+    this.commit({ ...this.state, templates: [...this.state.templates, parsed.data] })
+    return cloneJson(parsed.data)
+  }
+
+  async deleteCustomTemplate(id: string): Promise<void> {
+    this.ensureLoaded()
+    if (!this.state.templates.some((template) => template.id === id)) {
+      throw new StorageError('node_not_found', 'La plantilla no existe.')
+    }
+    this.commit({
+      ...this.state,
+      templates: this.state.templates.filter((template) => template.id !== id)
+    })
   }
 
   async getDataSummary(): Promise<LocalDataSummary> {

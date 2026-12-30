@@ -28,7 +28,8 @@ En pantallas grandes hay un panel lateral con la vista previa serializada y los 
 
 - **Exportar** (`⌘E` / `Ctrl+E`): descarga el nodo en el formato activo.
 - **Importar archivo:** crea un nodo nuevo en el formato detectado por la extensión y muestra avisos si hubo pérdidas.
-- **Desde plantilla:** crea un nodo nuevo a partir de una plantilla integrada sin salir del editor.
+- **Desde plantilla:** crea un nodo nuevo a partir de una plantilla sin salir del editor.
+- **Guardar plantilla:** guarda el nodo actual como plantilla local reutilizable (con nombre y descripción) en **Plantillas → Mis plantillas**.
 
 ## Huella de almacenamiento
 

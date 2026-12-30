@@ -3,7 +3,7 @@ import { dataValueSchema, formatIdSchema } from './schema'
 import type { DataValue, FormatId } from './types'
 import { deepCloneValue } from './value'
 
-export const TEMPLATE_CATEGORIES = ['config', 'datos', 'comercio', 'tipos'] as const
+export const TEMPLATE_CATEGORIES = ['config', 'datos', 'comercio', 'tipos', 'personal'] as const
 export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number]
 
 export interface NodeTemplate {
@@ -20,13 +20,28 @@ export const templateIdSchema = z
   .string()
   .regex(/^[a-z][a-z0-9_]{1,39}$/, 'El id debe ser un slug en minúsculas (a-z, 0-9, _).')
 
-export const nodeTemplateSchema: z.ZodType<NodeTemplate> = z.object({
+const nodeTemplateBaseSchema = z.object({
   id: templateIdSchema,
   name: z.string().trim().min(1).max(80),
   description: z.string().trim().min(1).max(200),
   format: formatIdSchema,
   category: z.enum(TEMPLATE_CATEGORIES),
   data: dataValueSchema
+})
+
+export const nodeTemplateSchema: z.ZodType<NodeTemplate> = nodeTemplateBaseSchema
+
+/** Plantilla creada por el usuario a partir de un nodo (vive en `nodi:v1`). */
+export interface CustomTemplate extends NodeTemplate {
+  category: 'personal'
+  createdAt: string
+  updatedAt: string
+}
+
+export const customTemplateSchema: z.ZodType<CustomTemplate> = nodeTemplateBaseSchema.extend({
+  category: z.literal('personal'),
+  createdAt: z.string().min(1),
+  updatedAt: z.string().min(1)
 })
 
 const rawTemplates: NodeTemplate[] = [
@@ -176,4 +191,12 @@ export function getTemplateById(id: string): NodeTemplate | undefined {
 /** Copia profunda de los datos de una plantilla para crear un nodo editable. */
 export function cloneTemplateData(template: NodeTemplate): DataValue {
   return deepCloneValue(template.data)
+}
+
+/** Busca una plantilla integrada o personalizada por su id. */
+export function findTemplateById<T extends NodeTemplate>(
+  templates: readonly T[],
+  id: string
+): T | undefined {
+  return templates.find((template) => template.id === id)
 }

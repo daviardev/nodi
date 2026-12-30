@@ -135,6 +135,7 @@ export default function PillNavbar({
   const pillRef = useRef<HTMLDivElement>(null)
   const navRef = useRef<HTMLElement>(null)
   const innerRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const dotRefs = useRef<Record<string, HTMLSpanElement | null>>({})
   const leaveTimer = useRef<number | null>(null)
@@ -224,13 +225,40 @@ export default function PillNavbar({
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Cerrar menú móvil con Escape o al pulsar fuera
+  // Menú móvil: foco inicial, trampa de Tab, Escape y clic fuera
   useEffect(() => {
     if (!menuOpen) return
+    const panel = panelRef.current
+    const button = menuButtonRef.current
+    const focusTimer = window.requestAnimationFrame(() => {
+      panel?.querySelector<HTMLElement>('.pn-mobile-link')?.focus()
+    })
+    const focusables = () => {
+      if (!panel || !button) return []
+      return [
+        button,
+        ...Array.from(panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
+      ]
+    }
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      setMenuOpen(false)
-      menuButtonRef.current?.focus()
+      if (event.key === 'Escape') {
+        setMenuOpen(false)
+        button?.focus()
+        return
+      }
+      if (event.key !== 'Tab') return
+      const items = focusables()
+      const first = items[0]
+      const last = items[items.length - 1]
+      if (!first || !last) return
+      const active = document.activeElement
+      if (event.shiftKey && active === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault()
+        first.focus()
+      }
     }
     const onPointerDown = (event: PointerEvent) => {
       if (!(event.target instanceof Node)) return
@@ -239,6 +267,7 @@ export default function PillNavbar({
     document.addEventListener('keydown', onKeyDown)
     document.addEventListener('pointerdown', onPointerDown)
     return () => {
+      window.cancelAnimationFrame(focusTimer)
       document.removeEventListener('keydown', onKeyDown)
       document.removeEventListener('pointerdown', onPointerDown)
     }
@@ -589,6 +618,7 @@ export default function PillNavbar({
       <AnimatePresence>
         {menuOpen ? (
           <motion.div
+            ref={panelRef}
             id="site-mobile-menu"
             className="pn-mobile-panel"
             initial={reduce ? false : { opacity: 0, y: -10, scale: 0.97 }}
@@ -604,6 +634,7 @@ export default function PillNavbar({
                   key={link.id}
                   className="pn-mobile-link"
                   href={link.href}
+                  aria-current={activeId === link.id ? 'page' : undefined}
                   target={link.external ? '_blank' : undefined}
                   rel={link.external ? 'noopener noreferrer' : undefined}
                   onClick={() => setMenuOpen(false)}

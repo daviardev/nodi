@@ -164,6 +164,45 @@ describe('WorkspaceDialogs', () => {
     expect(useWorkspaceStore.getState().quota).toBeNull()
   })
 
+  it('guarda un nodo como plantilla, crea nodos desde ella y la elimina', async () => {
+    await useWorkspaceStore.getState().init()
+    const created = await useWorkspaceStore
+      .getState()
+      .createNode({ name: 'Receta', format: 'json', data: { pasos: ['mezclar'] } })
+    expect(created.ok).toBe(true)
+    if (!created.ok) return
+
+    const saved = await useWorkspaceStore.getState().saveNodeAsTemplate(created.value.id, {
+      name: 'Receta base',
+      description: 'Recetas dulces'
+    })
+    expect(saved.ok).toBe(true)
+    if (!saved.ok) return
+    expect(saved.value.category).toBe('personal')
+    expect(saved.value.data).toEqual({ pasos: ['mezclar'] })
+    expect(useWorkspaceStore.getState().customTemplates).toHaveLength(1)
+
+    const copy = await useWorkspaceStore.getState().createFromTemplate(saved.value.id, 'Tarta')
+    expect(copy.ok).toBe(true)
+    if (!copy.ok) return
+    expect(copy.value.name).toBe('Tarta')
+    expect(copy.value.format).toBe('json')
+    expect(copy.value.data).toEqual({ pasos: ['mezclar'] })
+    expect(copy.value.id).not.toBe(created.value.id)
+
+    const stored = parseLocalState(localStorage.getItem(LOCAL_STORAGE_KEY) ?? '')
+    expect(stored.ok && stored.state.templates).toHaveLength(1)
+
+    const missing = await useWorkspaceStore
+      .getState()
+      .saveNodeAsTemplate('no-existe', { name: 'Nada' })
+    expect(missing).toEqual({ ok: false, code: 'node_not_found' })
+
+    const deleted = await useWorkspaceStore.getState().deleteCustomTemplate(saved.value.id)
+    expect(deleted.ok).toBe(true)
+    expect(useWorkspaceStore.getState().customTemplates).toEqual([])
+  })
+
   it('confirma y ejecuta el borrado de un nodo', async () => {
     await useWorkspaceStore.getState().init()
     const created = await useWorkspaceStore

@@ -110,6 +110,15 @@ test('navbar píldora en móvil: menú desplegable animado con descripciones, Es
   )
   await expect(panel.locator('.pn-mobile-actions .pn-login')).toBeVisible()
 
+  // Al abrir, el foco entra al primer enlace y Tab queda atrapado en el panel + botón
+  await expect(panel.locator('.pn-mobile-link').first()).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(menuButton).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
+  await expect(panel.locator('.pn-mobile-actions .pn-cta')).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(menuButton).toBeFocused()
+
   // Escape cierra y devuelve el foco al botón
   await page.keyboard.press('Escape')
   await expect(panel).toHaveCount(0)

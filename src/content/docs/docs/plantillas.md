@@ -1,9 +1,9 @@
 ---
 title: Plantillas
-description: Las seis plantillas integradas de Nodi y cómo usarlas como punto de partida.
+description: Las seis plantillas integradas de Nodi, las plantillas propias y cómo usarlas como punto de partida.
 ---
 
-Nodi incluye seis plantillas validadas con Zod. Puedes verlas en [`/plantillas`](/plantillas) o dentro del workspace en `/app/plantillas`.
+Nodi incluye seis plantillas integradas validadas con Zod y permite guardar tus propios nodos como plantillas locales. Puedes verlas en [`/plantillas`](/plantillas) o dentro del workspace en `/app/plantillas`.
 
 | Plantilla | Formato | Categoría | Para qué sirve |
 |---|---|---|---|
@@ -21,3 +21,13 @@ Nodi incluye seis plantillas validadas con Zod. Puedes verlas en [`/plantillas`]
 - Dentro del editor de un nodo existente puedes crear otro nodo desde plantilla con el botón **Desde plantilla**.
 
 Las plantillas se copian (clon profundo), así que editar tu nodo nunca modifica la plantilla original.
+
+## Plantillas propias (modo invitado)
+
+Puedes convertir cualquier nodo en una plantilla reutilizable:
+
+1. Abre el nodo en el editor y pulsa **Guardar plantilla**.
+2. Elige un nombre (máximo 80 caracteres) y una descripción breve (máximo 200).
+3. La plantilla aparece en **Plantillas → Mis plantillas**, en la hoja **Crear nuevo nodo → Desde plantilla** y se puede usar con **Usar plantilla** para crear un nodo nuevo.
+
+Las plantillas propias se guardan en `nodi:v1` dentro de este navegador, cuentan para el límite de 5 MB, se incluyen en el backup JSON y se pueden eliminar con confirmación desde **Mis plantillas** (los nodos ya creados no se modifican). En el modo conectado/nube llegarán en una fase posterior (`node_templates` está prevista para v1.1).

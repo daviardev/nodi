@@ -1,9 +1,26 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
 import tailwind from '@astrojs/tailwind'
 import starlight from '@astrojs/starlight'
 
+function readPublicAppUrl() {
+  if (process.env.PUBLIC_APP_URL) return process.env.PUBLIC_APP_URL
+  for (const file of ['.env.local', '.env']) {
+    if (!existsSync(file)) continue
+    const line = readFileSync(file, 'utf8')
+      .split('\n')
+      .map((entry) => entry.trim())
+      .find((entry) => entry.startsWith('PUBLIC_APP_URL='))
+    if (line) return line.slice('PUBLIC_APP_URL='.length).replace(/^['"]|['"]$/g, '')
+  }
+  return undefined
+}
+
+const site = readPublicAppUrl() || 'http://localhost:4321'
+
 export default defineConfig({
+  site,
   integrations: [
     tailwind(),
     react(),

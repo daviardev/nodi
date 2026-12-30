@@ -1348,8 +1348,20 @@ a.app-breadcrumb-link:hover {
 
 .ws-template-foot {
   display: flex;
-  justify-content: flex-start;
-  margin-top: 4px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.ws-template-textarea {
+  height: auto;
+  min-height: 84px;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  line-height: 1.5;
+  resize: vertical;
 }
 
 /* ─── Formulario de creación ──────────────────────── */

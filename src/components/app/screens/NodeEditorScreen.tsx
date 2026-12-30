@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router'
 import {
   AlertTriangle,
   ArrowLeft,
+  BookmarkPlus,
   Code2,
   Download,
   LayoutTemplate,
@@ -31,6 +32,7 @@ import { TableView } from '../editor/TableView'
 import { TreeView } from '../editor/TreeView'
 import { displayFieldCount } from '../editor/tree-utils'
 import { ImportFileButton } from '../ImportFileButton'
+import { SaveTemplateDialog } from '../SaveTemplateDialog'
 import { ScreenPlaceholder } from './ScreenPlaceholder'
 
 type EditorView = 'tree' | 'table' | 'code'
@@ -79,6 +81,7 @@ export function NodeEditorScreen() {
   defaultViewRef.current = defaultEditorView
   const [sideOpen, setSideOpen] = useState(false)
   const [pendingFormat, setPendingFormat] = useState<PendingFormatChange | null>(null)
+  const [templateOpen, setTemplateOpen] = useState(false)
   const [nameDraft, setNameDraft] = useState('')
   const [nameError, setNameError] = useState<string | null>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
@@ -352,6 +355,17 @@ export function NodeEditorScreen() {
             {copy.actions.template}
           </Button>
           <Button
+            variant="secondary"
+            icon={<BookmarkPlus size={15} aria-hidden="true" />}
+            onClick={async () => {
+              await flushSave()
+              setTemplateOpen(true)
+            }}
+            title={copy.actions.saveTemplateTitle}
+          >
+            {copy.actions.saveTemplate}
+          </Button>
+          <Button
             variant="primary"
             icon={<Download size={15} aria-hidden="true" />}
             onClick={handleExport}
@@ -451,6 +465,8 @@ export function NodeEditorScreen() {
           setPendingFormat(null)
         }}
       />
+
+      <SaveTemplateDialog open={templateOpen} node={node} onClose={() => setTemplateOpen(false)} />
     </div>
   )
 }
