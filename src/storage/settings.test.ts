@@ -47,6 +47,7 @@ describe('ajustes y gestión de datos locales', () => {
     expect(parseWorkspaceSettings({ defaultFormat: 'csv', desconocido: true })).toEqual({
       defaultFormat: 'csv',
       defaultEditorView: 'tree',
+      theme: 'light',
       reduceMotion: false
     })
 
@@ -56,11 +57,13 @@ describe('ajustes y gestión de datos locales', () => {
     const updated = await adapter.updateSettings({
       defaultFormat: 'toml',
       defaultEditorView: 'code',
+      theme: 'dark',
       reduceMotion: true
     })
     expect(updated).toEqual({
       defaultFormat: 'toml',
       defaultEditorView: 'code',
+      theme: 'dark',
       reduceMotion: true
     })
     expect(await adapter.getSettings()).toEqual(updated)
@@ -150,6 +153,7 @@ describe('ajustes y gestión de datos locales', () => {
     expect(await adapter.getSettings()).toEqual({
       defaultFormat: 'xml',
       defaultEditorView: 'tree',
+      theme: 'light',
       reduceMotion: true
     })
 

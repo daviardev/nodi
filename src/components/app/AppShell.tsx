@@ -7,12 +7,14 @@ import {
   Home,
   LayoutTemplate,
   Menu,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
   Search,
   Send,
   Settings,
+  Sun,
   X
 } from 'lucide-react'
 import { es } from '@/i18n/es'
@@ -72,10 +74,19 @@ export function AppShell({ children }: AppShellProps) {
   const [paletteOpen, setPaletteOpen] = useState(false)
   const initWorkspace = useWorkspaceStore((state) => state.init)
   const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
+  const updateSettings = useWorkspaceStore((state) => state.updateSettings)
+  const resolvedTheme = useWorkspaceStore((state) => state.resolvedTheme)
 
   useEffect(() => {
     void initWorkspace()
   }, [initWorkspace])
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => useWorkspaceStore.getState().refreshTheme()
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
 
   useEffect(() => {
     setMobileOpen(false)
@@ -254,6 +265,21 @@ export function AppShell({ children }: AppShellProps) {
           </div>
 
           <div className="app-topbar-right">
+            <button
+              type="button"
+              className="app-icon-btn app-theme-toggle"
+              onClick={() =>
+                void updateSettings({ theme: resolvedTheme === 'dark' ? 'light' : 'dark' })
+              }
+              aria-label={resolvedTheme === 'dark' ? shell.themeToLight : shell.themeToDark}
+              title={resolvedTheme === 'dark' ? shell.themeToLight : shell.themeToDark}
+            >
+              {resolvedTheme === 'dark' ? (
+                <Sun size={17} aria-hidden="true" />
+              ) : (
+                <Moon size={17} aria-hidden="true" />
+              )}
+            </button>
             <span className="app-status-badge" title={shell.guestBadge}>
               <span className="app-status-dot" aria-hidden="true" />
               {shell.localBadge}

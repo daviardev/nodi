@@ -9,6 +9,7 @@ export const STEP_TYPES = [
   'transform.set',
   'transform.filter',
   'transform.sort',
+  'loop',
   'condition',
   'response'
 ] as const
@@ -107,6 +108,18 @@ export interface TransformSortConfig {
   array: unknown
   field: string
   dir: 'asc' | 'desc'
+}
+
+export interface LoopConfig {
+  /** Expresión o valor que debe resolver a un arreglo. */
+  items: unknown
+  /** Nombre de la variable del elemento actual en `{{loop.<nombre>}}` (default `item`). */
+  itemName?: string
+  /** Nombre de la variable del índice actual en `{{loop.<nombre>}}` (default `index`). */
+  indexName?: string
+  steps: FlowStep[]
+  /** Tope de iteraciones para este bucle (nunca supera `limits.maxLoopIterations`). */
+  maxIterations?: number
 }
 
 export interface ConditionConfig {

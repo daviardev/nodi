@@ -7,6 +7,8 @@ export interface ExpressionContext {
   request: unknown
   steps: Record<string, StepResult>
   secrets: Record<string, string>
+  /** Variables del bucle activo (`item`, `index` y nombres personalizados). */
+  loop?: Record<string, unknown>
 }
 
 export interface ExpressionResolution {
@@ -135,7 +137,12 @@ export function getAtExpressionPath(
 }
 
 function rootForContext(context: ExpressionContext): Record<string, unknown> {
-  return { request: context.request, steps: context.steps, secrets: context.secrets }
+  return {
+    request: context.request,
+    steps: context.steps,
+    secrets: context.secrets,
+    loop: context.loop ?? {}
+  }
 }
 
 export function resolveExpression(

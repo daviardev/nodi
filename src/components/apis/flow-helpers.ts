@@ -21,7 +21,7 @@ export const STEP_GROUPS: Array<{
     label: copy.groups.transform,
     types: ['transform.set', 'transform.filter', 'transform.sort']
   },
-  { id: 'logic', label: copy.groups.logic, types: ['condition'] },
+  { id: 'logic', label: copy.groups.logic, types: ['loop', 'condition'] },
   { id: 'http', label: copy.groups.http, types: ['http.request'] },
   { id: 'response', label: copy.groups.response, types: ['response'] }
 ]
@@ -34,6 +34,7 @@ const ID_BASE: Record<StepType, string> = {
   'transform.set': 'armar',
   'transform.filter': 'filtrar',
   'transform.sort': 'ordenar',
+  loop: 'bucle',
   condition: 'condicion',
   'http.request': 'http',
   response: 'responder'
@@ -80,6 +81,13 @@ export function createDefaultStep(type: StepType, allSteps: FlowStep[] = []): Fl
       return { id, type, name, config: { array: '', op: 'eq' } }
     case 'transform.sort':
       return { id, type, name, config: { array: '', field: '', dir: 'asc' } }
+    case 'loop':
+      return {
+        id,
+        type,
+        name,
+        config: { items: '', itemName: 'item', indexName: 'index', steps: [] }
+      }
     case 'condition':
       return { id, type, name, config: { left: '', op: 'eq', then: [] } }
     case 'http.request':
@@ -146,6 +154,7 @@ export function extractStepVariables(step: FlowStep): string[] {
   const config = { ...step.config }
   delete config.then
   delete config.else
+  if (step.type === 'loop') delete config.steps
   visit(config)
   return [...new Set(found.map((item) => item.trim()))]
 }
@@ -182,6 +191,10 @@ export function describeStep(step: FlowStep, nodes: Array<{ id: string; name: st
       return `${stringOrEmpty(config.field) || 'elemento'} ${stringOrEmpty(config.op) || 'eq'} ${stringOrEmpty(config.value)}`.trim()
     case 'transform.sort':
       return `${stringOrEmpty(config.field) || '—'} · ${stringOrEmpty(config.dir) || 'asc'}`
+    case 'loop': {
+      const count = Array.isArray(config.steps) ? config.steps.length : 0
+      return `${stringOrEmpty(config.items) || '—'} · ${count} pasos`
+    }
     case 'condition':
       return `${stringOrEmpty(config.left) || '—'} ${stringOrEmpty(config.op) || 'eq'} ${stringOrEmpty(config.right)}`.trim()
     case 'http.request':

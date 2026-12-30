@@ -13,6 +13,7 @@ export const FLOW_ERROR_CODES = {
   invalidConfig: 'invalid_config',
   stepError: 'step_error',
   stepsLimit: 'steps_limit',
+  loopLimit: 'loop_limit',
   httpLimit: 'http_limit',
   timeout: 'timeout',
   httpTimeout: 'http_timeout',

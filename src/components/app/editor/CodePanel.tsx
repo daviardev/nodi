@@ -1,57 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, Code2, X } from 'lucide-react'
-import type { Extension } from '@codemirror/state'
 import { Button } from '@/components/ui/Button'
 import { parseFormat, serializeFormat } from '@/domain/formats'
 import { formatPath } from '@/domain/node/path'
-import type { FormatId, Path } from '@/domain/node/types'
+import type { Path } from '@/domain/node/types'
 import { es } from '@/i18n/es'
+import { loadMonaco, monacoLanguageFor, monacoThemeName } from '@/lib/monaco'
 import { useEditorStore } from '@/stores/editor'
+import { useWorkspaceStore } from '@/stores/workspace'
 
 interface CodePanelProps {
   onApplied: () => void
-}
-
-interface CmKit {
-  basicSetup: Extension
-  EditorView: typeof import('@codemirror/view').EditorView
-  EditorState: typeof import('@codemirror/state').EditorState
-  oneDark: Extension
-  json: typeof import('@codemirror/lang-json').json
-  xml: typeof import('@codemirror/lang-xml').xml
-  javascript: typeof import('@codemirror/lang-javascript').javascript
-}
-
-let cmKitPromise: Promise<CmKit> | null = null
-
-function loadCmKit(): Promise<CmKit> {
-  if (!cmKitPromise) {
-    cmKitPromise = Promise.all([
-      import('codemirror'),
-      import('@codemirror/view'),
-      import('@codemirror/state'),
-      import('@codemirror/theme-one-dark'),
-      import('@codemirror/lang-json'),
-      import('@codemirror/lang-xml'),
-      import('@codemirror/lang-javascript')
-    ]).then(([cm, view, state, oneDark, json, xml, javascript]) => ({
-      basicSetup: cm.basicSetup,
-      EditorView: view.EditorView,
-      EditorState: state.EditorState,
-      oneDark: oneDark.oneDark,
-      json: json.json,
-      xml: xml.xml,
-      javascript: javascript.javascript
-    }))
-  }
-  return cmKitPromise
-}
-
-function languageExtension(kit: CmKit, format: FormatId): Extension {
-  if (format === 'json') return kit.json()
-  if (format === 'xml') return kit.xml()
-  if (format === 'ts') return kit.javascript({ typescript: true })
-  return []
 }
 
 interface CodeError {
@@ -60,22 +19,30 @@ interface CodeError {
   path?: Path
 }
 
+type MonacoModule = typeof import('monaco-editor')
+type MonacoEditor = import('monaco-editor').editor.IStandaloneCodeEditor
+
 const copy = es.app.editor.code
 
 export function CodePanel({ onApplied }: CodePanelProps) {
   const node = useEditorStore((state) => state.node)
   const updateData = useEditorStore((state) => state.updateData)
+  const resolvedTheme = useWorkspaceStore((state) => state.resolvedTheme)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
   const [error, setError] = useState<CodeError | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadFailed, setLoadFailed] = useState(false)
+  const [monaco, setMonaco] = useState<MonacoModule | null>(null)
 
   const hostRef = useRef<HTMLDivElement>(null)
-  const viewRef = useRef<import('@codemirror/view').EditorView | null>(null)
+  const editorRef = useRef<MonacoEditor | null>(null)
   const draftRef = useRef(draft)
   const editingRef = useRef(editing)
+  const themeRef = useRef(resolvedTheme)
   draftRef.current = draft
   editingRef.current = editing
+  themeRef.current = resolvedTheme
 
   const preview = useMemo(() => {
     if (!node) return null
@@ -87,67 +54,111 @@ export function CodePanel({ onApplied }: CodePanelProps) {
   const previewTextRef = useRef(previewText)
   previewTextRef.current = previewText
 
-  // Crea/destruye CodeMirror al cambiar de formato, de nodo o de modo.
+  // Carga diferida de Monaco (solo al abrir la vista Código).
   useEffect(() => {
-    if (!node || !previewOk) {
-      viewRef.current?.destroy()
-      viewRef.current = null
-      setLoading(false)
-      return
-    }
-
+    if (!previewOk) return
     let cancelled = false
     setLoading(true)
-    void loadCmKit()
-      .then((kit) => {
-        if (cancelled || !hostRef.current) return
-        viewRef.current?.destroy()
-
-        const isEditing = editingRef.current
-        const state = kit.EditorState.create({
-          doc: isEditing ? draftRef.current : previewTextRef.current,
-          extensions: [
-            kit.basicSetup,
-            kit.oneDark,
-            languageExtension(kit, node.format),
-            kit.EditorState.readOnly.of(!isEditing),
-            kit.EditorView.editable.of(isEditing),
-            kit.EditorView.contentAttributes.of({ 'aria-label': copy.ariaLabel }),
-            kit.EditorView.updateListener.of((update) => {
-              if (update.docChanged && editingRef.current) {
-                const value = update.state.doc.toString()
-                draftRef.current = value
-                setDraft(value)
-                setError(null)
-              }
-            })
-          ]
-        })
-
-        viewRef.current = new kit.EditorView({ state, parent: hostRef.current })
-        setLoading(false)
+    setLoadFailed(false)
+    void loadMonaco()
+      .then((api) => {
+        if (cancelled) return
+        setMonaco(api)
       })
       .catch(() => {
-        if (!cancelled) setLoading(false)
+        if (cancelled) return
+        setLoading(false)
+        setLoadFailed(true)
       })
-
     return () => {
       cancelled = true
-      viewRef.current?.destroy()
-      viewRef.current = null
     }
-  }, [node?.id, node?.format, previewOk, editing])
+  }, [previewOk])
 
-  // En solo lectura mantiene el documento sincronizado con el árbol.
+  // Crea el editor cuando Monaco está listo o cambia el nodo.
   useEffect(() => {
-    if (editing || !viewRef.current) return
-    const current = viewRef.current.state.doc.toString()
-    if (current !== previewText) {
-      viewRef.current.dispatch({
-        changes: { from: 0, to: current.length, insert: previewText }
-      })
+    if (!monaco || !node || !previewOk || !hostRef.current) return
+    const editor = monaco.editor.create(hostRef.current, {
+      value: editingRef.current ? draftRef.current : previewTextRef.current,
+      language: monacoLanguageFor(node.format),
+      theme: monacoThemeName(themeRef.current),
+      automaticLayout: true,
+      readOnly: editingRef.current,
+      domReadOnly: editingRef.current,
+      ariaLabel: copy.ariaLabel,
+      fontFamily: "'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+      fontSize: 13,
+      lineHeight: 21,
+      minimap: { enabled: false },
+      scrollBeyondLastLine: false,
+      padding: { top: 14, bottom: 14 },
+      renderLineHighlight: 'all',
+      lineNumbersMinChars: 3,
+      glyphMargin: false,
+      folding: true,
+      overviewRulerLanes: 0,
+      hideCursorInOverviewRuler: true,
+      scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8, useShadows: false },
+      cursorBlinking: 'smooth',
+      cursorSmoothCaretAnimation: 'on',
+      smoothScrolling: true,
+      wordWrap: 'on',
+      wrappingIndent: 'indent',
+      tabSize: 2,
+      fixedOverflowWidgets: true,
+      editContext: false
+    })
+    editorRef.current = editor
+    const subscription = editor.onDidChangeModelContent(() => {
+      if (!editingRef.current) return
+      const value = editor.getValue()
+      draftRef.current = value
+      setDraft(value)
+      setError(null)
+    })
+    setLoading(false)
+    setLoadFailed(false)
+    return () => {
+      subscription.dispose()
+      editor.dispose()
+      editorRef.current = null
     }
-  }, [previewText, editing])
+  }, [monaco, node, previewOk])
+
+  // Cambio de formato sin recrear el editor.
+  useEffect(() => {
+    const editor = editorRef.current
+    const model = editor?.getModel()
+    if (!monaco || !model || !node) return
+    monaco.editor.setModelLanguage(model, monacoLanguageFor(node.format))
+  }, [monaco, node])
+
+  // Tema claro/oscuro de marca del workspace.
+  useEffect(() => {
+    if (!monaco) return
+    monaco.editor.setTheme(monacoThemeName(resolvedTheme))
+  }, [monaco, resolvedTheme])
+
+  // Sincroniza el documento de solo lectura con el árbol.
+  useEffect(() => {
+    if (editing) return
+    const editor = editorRef.current
+    if (!editor) return
+    if (editor.getValue() !== previewText) editor.setValue(previewText)
+  }, [previewText, editing, monaco])
+
+  // Entrar/salir del modo edición.
+  useEffect(() => {
+    const editor = editorRef.current
+    if (!editor) return
+    editor.updateOptions({ readOnly: !editing, domReadOnly: !editing })
+    if (editing) {
+      if (editor.getValue() !== draftRef.current) editor.setValue(draftRef.current)
+      editor.focus()
+    } else if (editor.getValue() !== previewTextRef.current) {
+      editor.setValue(previewTextRef.current)
+    }
+  }, [editing])
 
   if (!node || !preview) return null
 
@@ -228,10 +239,16 @@ export function CodePanel({ onApplied }: CodePanelProps) {
         </div>
       ) : (
         <div className={`ct-code-editor${editing ? ' is-editing' : ''}`}>
+          <div className="ct-code-brand-strip" aria-hidden="true" />
           <div ref={hostRef} className="ct-code-host" />
-          {loading ? (
+          {loading && !loadFailed ? (
             <div className="ct-code-loading" aria-live="polite">
               {copy.loading}
+            </div>
+          ) : null}
+          {loadFailed ? (
+            <div className="ct-code-loading" role="alert">
+              {copy.loadError}
             </div>
           ) : null}
         </div>

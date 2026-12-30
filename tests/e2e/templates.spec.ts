@@ -73,6 +73,38 @@ test('plantillas propias: guardar un nodo, reutilizarlo, verlo en la hoja de cre
   expect(errors).toEqual([])
 })
 
+test('editar y duplicar una plantilla propia desde Mis plantillas', async ({ page }) => {
+  await page.goto('/app?plantilla=pedidos')
+  await page.getByLabel('Nombre del nodo').fill('Base')
+  await page.locator('.ui-sheet').getByRole('button', { name: 'Crear nodo', exact: true }).click()
+  await expect(page).toHaveURL(/\/app\/nodos\//)
+  await page.getByRole('button', { name: 'Guardar plantilla' }).click()
+  const saveDialog = page.locator('dialog[open]')
+  await saveDialog.getByLabel('Nombre de la plantilla').fill('Receta original')
+  await saveDialog.getByLabel('Descripción').fill('Descripción original')
+  await saveDialog.getByRole('button', { name: 'Guardar plantilla' }).click()
+  await expect(page.getByText('Plantilla guardada')).toBeVisible()
+
+  await page.goto('/app/plantillas')
+  const card = page.locator('.ws-template-card', { hasText: 'Receta original' })
+  await card.getByRole('button', { name: 'Editar plantilla: Receta original' }).click()
+  const editDialog = page.locator('dialog[open]')
+  await expect(editDialog.getByRole('heading', { name: 'Editar plantilla' })).toBeVisible()
+  await editDialog.getByLabel('Nombre de la plantilla').fill('Receta editada')
+  await editDialog.getByLabel('Descripción').fill('Descripción actualizada')
+  await editDialog.getByRole('button', { name: 'Guardar cambios' }).click()
+  await expect(page.getByText('Plantilla actualizada')).toBeVisible()
+  const edited = page.locator('.ws-template-card', { hasText: 'Receta editada' })
+  await expect(edited).toContainText('Descripción actualizada')
+
+  await edited.getByRole('button', { name: 'Duplicar plantilla: Receta editada' }).click()
+  await expect(page.getByText('Plantilla duplicada')).toBeVisible()
+  await expect(
+    page.locator('.ws-template-card', { hasText: 'Receta editada (copia)' })
+  ).toHaveCount(1)
+  await expect(page.locator('.ws-template-card', { hasText: 'Receta editada' })).toHaveCount(2)
+})
+
 test('guardar plantilla valida nombre vacío y descripción larga sin cerrar el diálogo', async ({
   page
 }) => {

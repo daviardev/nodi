@@ -1,13 +1,14 @@
 ---
 title: Editor de nodos
-description: Vistas Árbol, Tabla y Código, undo/redo, autosave, import/export y atajos del editor.
+description: Vistas Árbol, Tabla, Código y Grafo, undo/redo, autosave, import/export y atajos del editor.
 ---
 
-El editor mantiene sincronizadas tres vistas sobre el mismo árbol canónico:
+El editor mantiene sincronizadas cuatro vistas sobre el mismo árbol canónico:
 
 - **Árbol:** filas clave → valor con tipos coloreados, guías de anidación, colapsar/expandir, añadir campos al final o entre filas, cambiar tipo, duplicar, eliminar, envolver en objeto/arreglo, menú contextual, navegación por teclado y **drag & drop**.
 - **Tabla:** para raíces que son arreglos de objetos. Edita celdas, añade o elimina filas. Si la raíz no es tabular se muestra un estado vacío con acceso al árbol.
-- **Código:** panel oscuro con CodeMirror 6, vista previa de solo lectura por defecto y modo **Editar como código** validado; los errores indican mensaje y ruta.
+- **Código:** editor **Monaco** con carga diferida, tema claro u oscuro de marca (fondo claro/oscuro suave, claves moradas, textos verdes, números naranjas) que sigue el tema del workspace; vista previa de solo lectura por defecto y modo **Editar como código** validado; los errores indican mensaje y ruta.
+- **Grafo:** representación visual del árbol como red de nodos conectados con los colores de tipo de Nodi. Los nodos internos se pliegan/despliegan con clic o teclado (Enter/Espacio), se puede arrastrar el lienzo para moverlo, hacer zoom con los botones y usar **Ajustar vista**; al seleccionar un nodo se muestra su ruta y su valor.
 
 ## Undo / redo y guardado
 
@@ -18,7 +19,7 @@ El editor mantiene sincronizadas tres vistas sobre el mismo árbol canónico:
 
 ## Formato y pérdida de datos
 
-Al cambiar el formato del nodo se muestra un diálogo si el formato elegido no puede representar todo el árbol o si pierde tipos. Puedes mantener el formato actual o cambiarlo conservando el árbol intacto.
+El tema claro/oscuro del workspace se elige en **Ajustes → Tema del workspace** (Claro, Oscuro o Sistema) o con el botón de sol/luna de la barra superior; la landing pública conserva siempre su tono claro. Al cambiar el formato del nodo se muestra un diálogo si el formato elegido no puede representar todo el árbol o si pierde tipos. Puedes mantener el formato actual o cambiarlo conservando el árbol intacto.
 
 ## Panel lateral y problemas
 

@@ -1,6 +1,5 @@
 ---
 import { es } from '@/i18n/es'
-import PillNavbar from './PillNavbar'
 
 const { header, authNotice } = es.home
 const { site } = es
@@ -41,22 +40,136 @@ const navLinks = [
 ---
 
 <div class="site-nav-dock">
-  <PillNavbar
-    client:load
-    brandName={es.app.name}
-    homeLabel={header.homeLabel}
-    navLabel={header.navLabel}
-    mobileNavLabel={header.mobileNavLabel}
-    links={navLinks}
-    loginLabel={header.login}
-    createNodeLabel={header.createNode}
-    loginHref="/auth/github?next=/app"
-    appHref="/app?nuevo=1"
-    openMenuLabel={header.openMenu}
-    closeMenuLabel={header.closeMenu}
-    exploreLabel={header.explore}
-    expandHint={header.expandHint}
-  />
+  <div class="pn-shell" data-pill-nav>
+    <div
+      class="pn-island"
+      data-pn-island
+      data-explore={header.explore}
+      data-expand-hint={header.expandHint}
+      data-open-label={header.openMenu}
+      data-close-label={header.closeMenu}
+      data-mobile-nav-label={header.mobileNavLabel}
+      data-login-label={header.login}
+      data-cta-label={header.createNode}
+    >
+      <div class="pn-row">
+        <a class="pn-brand" href="/" aria-label={header.homeLabel} data-pn-brand>
+          <svg class="pn-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path
+              class="pn-mark-wire"
+              d="M18 8 L7.5 25 M18 8 L28.5 25 M7.5 25 L28.5 25"
+              stroke="rgba(244,244,250,0.42)"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+            <circle class="pn-mark-node pn-mark-node--top" cx="18" cy="8" r="3.1" fill="#F4F4FA" />
+            <circle
+              class="pn-mark-node pn-mark-node--left"
+              cx="7.5"
+              cy="25"
+              r="3.6"
+              fill="#9C94FF"
+            />
+            <circle
+              class="pn-mark-node pn-mark-node--right"
+              cx="28.5"
+              cy="25"
+              r="3.6"
+              fill="#9C94FF"
+            />
+            <circle cx="18" cy="8" r="1.2" fill="#5B4FE8" />
+            <circle cx="7.5" cy="25" r="1.25" fill="#FFFFFF" />
+            <circle cx="28.5" cy="25" r="1.25" fill="#FFFFFF" />
+          </svg>
+          <span class="pn-brand-name">{es.app.name}</span>
+        </a>
+
+        <div class="pn-expand" data-pn-expand>
+          <div class="pn-expand-inner" data-pn-inner>
+            <nav class="pn-nav" aria-label={header.navLabel} data-pn-nav>
+              <svg class="pn-wires" data-pn-wires aria-hidden="true"></svg>
+              <span class="pn-active-island" data-pn-active-island aria-hidden="true"></span>
+              {navLinks.map((link) => (
+                <a
+                  class="pn-link"
+                  href={link.href}
+                  data-pn-link
+                  data-id={link.id}
+                  data-description={link.description}
+                  target={link.external ? '_blank' : undefined}
+                  rel={link.external ? 'noopener noreferrer' : undefined}
+                >
+                  <span class="pn-dot" aria-hidden="true" />
+                  <span class="pn-link-label">{link.label}</span>
+                  {link.external ? (
+                    <span class="pn-link-ext" aria-hidden="true">
+                      ↗
+                    </span>
+                  ) : null}
+                </a>
+              ))}
+            </nav>
+
+            <span class="pn-divider" aria-hidden="true" />
+
+            <div class="pn-actions">
+              <a class="pn-login" href="/auth/github?next=/app" data-auth-cta>
+                {header.login}
+              </a>
+              <a class="pn-cta" href="/app?nuevo=1">
+                <span class="pn-cta-dot" aria-hidden="true" />
+                {header.createNode}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <span class="pn-handle" title={header.expandHint} aria-hidden="true">
+          <svg class="pn-handle-nodes" viewBox="0 0 30 14" fill="none" aria-hidden="true">
+            <path
+              class="pn-handle-wire"
+              d="M5 7 L15 4 L25 7"
+              stroke="rgba(200, 194, 255, 0.5)"
+              stroke-width="1.2"
+              stroke-linecap="round"
+            />
+            <circle cx="5" cy="7" r="2.1" fill="#9C94FF" />
+            <circle cx="15" cy="4" r="2.4" fill="#F4F4FA" />
+            <circle cx="25" cy="7" r="2.1" fill="#9C94FF" />
+          </svg>
+          <span class="pn-handle-label">{header.explore}</span>
+        </span>
+
+        <button
+          type="button"
+          class="pn-menu-button"
+          data-pn-menu-button
+          aria-expanded="false"
+          aria-controls="site-mobile-menu"
+          aria-label={header.openMenu}
+        >
+          <span class="pn-bar"></span>
+          <span class="pn-bar"></span>
+          <span class="pn-bar"></span>
+        </button>
+      </div>
+
+      <div class="pn-detail" data-pn-detail aria-live="polite">
+        <div class="pn-detail-clip">
+          <div class="pn-detail-inner">
+            <span class="pn-detail-index" data-pn-detail-index aria-hidden="true">
+              01
+            </span>
+            <span class="pn-detail-dot" aria-hidden="true"></span>
+            <span class="pn-detail-copy">
+              <strong class="pn-detail-title" data-pn-detail-title></strong>
+              <span class="pn-detail-desc" data-pn-detail-desc></span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <dialog class="auth-dialog" id="auth-notice" aria-labelledby="auth-notice-title">
@@ -97,6 +210,8 @@ const navLinks = [
 </dialog>
 
 <script>
+  import '@/lib/pill-navbar'
+
   const authDialog = document.querySelector<HTMLDialogElement>('#auth-notice')
 
   document.addEventListener('click', (event) => {

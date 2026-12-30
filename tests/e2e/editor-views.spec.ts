@@ -13,6 +13,7 @@ async function createBlankNode(page: import('@playwright/test').Page, name: stri
 }
 
 test('Código sincroniza con Árbol y el diálogo de pérdida conserva los datos', async ({ page }) => {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await createBlankNode(page, 'vistas')
 
   await page.locator('.tree-add-root').click()
@@ -22,22 +23,24 @@ test('Código sincroniza con Árbol y el diálogo de pérdida conserva los datos
 
   // Editar como código y aplicar vuelve al árbol
   await page.getByRole('tab', { name: 'Código' }).click()
-  await page.locator('.ct-code-editor .cm-content').waitFor()
+  await page.locator('.ct-code-editor .monaco-editor .view-lines').waitFor()
   await page.getByRole('button', { name: 'Editar como código' }).click()
-  await page.locator('.ct-code-editor.is-editing .cm-content').click()
+  await page.locator('.ct-code-editor.is-editing .monaco-editor .view-lines').click()
   await page.keyboard.press('ControlOrMeta+A')
-  await page.keyboard.insertText('{"valor":"mundo"}')
+  await page.evaluate((text) => navigator.clipboard.writeText(text), '{"valor":"mundo"}')
+  await page.keyboard.press('ControlOrMeta+V')
   await page.getByRole('button', { name: 'Aplicar cambios' }).click()
   await expect(page.getByRole('tab', { name: 'Árbol' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByLabel('Valor de valor')).toHaveValue('mundo')
 
   // Código inválido muestra error y no modifica el árbol
   await page.getByRole('tab', { name: 'Código' }).click()
-  await page.locator('.ct-code-editor .cm-content').waitFor()
+  await page.locator('.ct-code-editor .monaco-editor .view-lines').waitFor()
   await page.getByRole('button', { name: 'Editar como código' }).click()
-  await page.locator('.ct-code-editor.is-editing .cm-content').click()
+  await page.locator('.ct-code-editor.is-editing .monaco-editor .view-lines').click()
   await page.keyboard.press('ControlOrMeta+A')
-  await page.keyboard.insertText('{ roto')
+  await page.evaluate((text) => navigator.clipboard.writeText(text), '{ roto')
+  await page.keyboard.press('ControlOrMeta+V')
   await page.getByRole('button', { name: 'Aplicar cambios' }).click()
   await expect(page.locator('.ct-code-error')).toContainText('json_invalido')
   await page.getByRole('button', { name: 'Cancelar' }).click()

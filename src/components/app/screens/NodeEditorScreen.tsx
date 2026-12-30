@@ -8,6 +8,7 @@ import {
   Download,
   LayoutTemplate,
   ListTree,
+  Network,
   PanelRight,
   Redo2,
   Table2,
@@ -28,6 +29,7 @@ import { useWorkspaceStore } from '@/stores/workspace'
 import { CodePanel } from '../editor/CodePanel'
 import { EditorSidePanel } from '../editor/EditorSidePanel'
 import { FormatLossDialog, type PendingFormatChange } from '../editor/FormatLossDialog'
+import { GraphView } from '../editor/GraphView'
 import { TableView } from '../editor/TableView'
 import { TreeView } from '../editor/TreeView'
 import { displayFieldCount } from '../editor/tree-utils'
@@ -35,7 +37,7 @@ import { ImportFileButton } from '../ImportFileButton'
 import { SaveTemplateDialog } from '../SaveTemplateDialog'
 import { ScreenPlaceholder } from './ScreenPlaceholder'
 
-type EditorView = 'tree' | 'table' | 'code'
+type EditorView = 'tree' | 'table' | 'code' | 'graph'
 
 const copy = es.app.editor
 const editorCopy = es.app.editor
@@ -48,7 +50,8 @@ const formatTabs = FORMAT_IDS.map((format) => ({
 const viewTabs = [
   { id: 'tree', label: copy.views.tree, icon: <ListTree size={15} aria-hidden="true" /> },
   { id: 'table', label: copy.views.table, icon: <Table2 size={15} aria-hidden="true" /> },
-  { id: 'code', label: copy.views.code, icon: <Code2 size={15} aria-hidden="true" /> }
+  { id: 'code', label: copy.views.code, icon: <Code2 size={15} aria-hidden="true" /> },
+  { id: 'graph', label: copy.views.graph, icon: <Network size={15} aria-hidden="true" /> }
 ]
 
 function saveErrorMessage(saveError: string | null): string {
@@ -415,8 +418,10 @@ export function NodeEditorScreen() {
               <TreeView />
             ) : view === 'table' ? (
               <TableView onSwitchToTree={() => setView('tree')} />
-            ) : (
+            ) : view === 'code' ? (
               <CodePanel onApplied={() => setView('tree')} />
+            ) : (
+              <GraphView />
             )}
           </div>
         </section>

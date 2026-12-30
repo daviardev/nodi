@@ -863,6 +863,10 @@
   border-left-color: var(--nodi-border-strong);
 }
 
+.ap-branch--loop {
+  border-left-color: var(--nodi-type-object);
+}
+
 .ap-branch h4 {
   margin: 0 0 6px;
   font-size: 11px;
@@ -925,7 +929,7 @@
 
 .ap-validation--ok {
   background: rgba(46, 189, 126, 0.1);
-  color: #1f8a5b;
+  color: var(--nodi-success-ink);
 }
 
 .ap-validation--error {

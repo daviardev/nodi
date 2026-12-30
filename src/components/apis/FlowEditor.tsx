@@ -100,6 +100,10 @@ function cloneWithFreshIds(step: FlowStep, used: Set<string>): FlowStep {
       config.else = (config.else as FlowStep[]).map((child) => cloneWithFreshIds(child, used))
     }
   }
+  if (step.type === 'loop') {
+    const loopSteps = Array.isArray(config.steps) ? (config.steps as FlowStep[]) : []
+    config.steps = loopSteps.map((child) => cloneWithFreshIds(child, used))
+  }
   return { ...step, id, config }
 }
 
@@ -294,7 +298,7 @@ interface StepCardProps {
   onDuplicate: () => void
   onRemove: () => void
   onJsonError: (key: string, message: string | null) => void
-  onBranchChange: (branch: 'then' | 'else', steps: FlowStep[]) => void
+  onBranchChange: (branch: 'then' | 'else' | 'steps', steps: FlowStep[]) => void
 }
 
 function StepCard({
@@ -324,6 +328,10 @@ function StepCard({
   const elseSteps =
     step.type === 'condition' && Array.isArray(step.config.else)
       ? (step.config.else as FlowStep[])
+      : []
+  const loopSteps =
+    step.type === 'loop' && Array.isArray(step.config.steps)
+      ? (step.config.steps as FlowStep[])
       : []
   const toggleContinueOnError = step.type !== 'response' && step.type !== 'condition'
 
@@ -413,6 +421,23 @@ function StepCard({
             onChange={onUpdate}
             onJsonError={onJsonError}
           />
+
+          {step.type === 'loop' ? (
+            <div className="ap-branches">
+              <section className="ap-branch ap-branch--loop">
+                <h4>{copy.loop.body}</h4>
+                <FlowList
+                  steps={loopSteps}
+                  onChange={(next) => onBranchChange('steps', next)}
+                  rootSteps={rootSteps}
+                  nodes={nodes}
+                  onJsonError={onJsonError}
+                  depth={depth + 1}
+                  issues={allIssues}
+                />
+              </section>
+            </div>
+          ) : null}
 
           {step.type === 'condition' ? (
             <div className="ap-branches">

@@ -325,6 +325,48 @@ export function StepConfigFields({ step, nodes, onChange, onJsonError }: StepCon
         </div>
       )
 
+    case 'loop':
+      return (
+        <div className="ap-config-grid">
+          <Input
+            label={fieldsCopy.loopItems}
+            placeholder="{{steps.leer.output}}"
+            value={typeof config.items === 'string' ? config.items : ''}
+            onChange={(event) => setConfig({ items: event.target.value })}
+          />
+          <Input
+            label={fieldsCopy.loopItemName}
+            placeholder="item"
+            value={typeof config.itemName === 'string' ? config.itemName : ''}
+            onChange={(event) => setConfig({ itemName: event.target.value || undefined })}
+          />
+          <Input
+            label={fieldsCopy.loopIndexName}
+            placeholder="index"
+            value={typeof config.indexName === 'string' ? config.indexName : ''}
+            onChange={(event) => setConfig({ indexName: event.target.value || undefined })}
+          />
+          <Input
+            label={fieldsCopy.loopMaxIterations}
+            type="number"
+            min={1}
+            max={100}
+            value={typeof config.maxIterations === 'number' ? String(config.maxIterations) : ''}
+            onChange={(event) => {
+              const raw = event.target.value
+              if (raw.length === 0) setConfig({ maxIterations: undefined })
+              else {
+                const parsed = Number(raw)
+                setConfig({
+                  maxIterations:
+                    Number.isFinite(parsed) && parsed > 0 ? Math.trunc(parsed) : undefined
+                })
+              }
+            }}
+          />
+        </div>
+      )
+
     case 'condition':
       return (
         <div className="ap-config-grid">

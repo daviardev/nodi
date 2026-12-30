@@ -20,6 +20,28 @@ const { title, description } = Astro.props
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <title>{es.app.name} • {title}</title>
+    <script is:inline>
+      ;(() => {
+        try {
+          const raw = localStorage.getItem('nodi:v1')
+          const settings = raw ? JSON.parse(raw).settings || {} : {}
+          const pref = settings.theme || 'light'
+          const resolved =
+            pref === 'dark' ||
+            (pref === 'system' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches)
+              ? 'dark'
+              : 'light'
+          document.documentElement.dataset.theme = resolved
+          document.documentElement.dataset.appTheme = resolved
+          document.documentElement.style.colorScheme = resolved
+        } catch {
+          document.documentElement.dataset.theme = 'light'
+          document.documentElement.dataset.appTheme = 'light'
+        }
+      })()
+    </script>
   </head>
   <body class="app-page">
     <slot />

@@ -8,16 +8,17 @@ La pantalla de **Ajustes** vive en [`/app/ajustes`](/app/ajustes) y reúne todas
 ## Preferencias
 
 - **Formato para nodos nuevos:** formato inicial al crear un nodo en blanco (JSON, TOML, XML, CSV o TS).
-- **Vista inicial del editor:** Árbol, Tabla o Código al abrir un nodo. Puedes cambiar de vista en cualquier momento dentro del editor.
+- **Vista inicial del editor:** Árbol, Tabla, Código o Grafo al abrir un nodo. Puedes cambiar de vista en cualquier momento dentro del editor.
+- **Tema del workspace:** Claro (por defecto), Oscuro o Sistema. El tema afecta a todo `/app` (incluido el editor Monaco y los paneles) y se recuerda entre recargas; la landing y las páginas públicas mantienen siempre su tono claro. También puedes alternar claro/oscuro con el botón de sol/luna de la barra superior.
 - **Reducir animaciones:** desactiva animaciones y transiciones del workspace; además se sigue respetando `prefers-reduced-motion` del sistema.
-- **Restablecer preferencias:** vuelve a JSON, vista Árbol y animaciones normales sin tocar nodos, peticiones ni APIs.
+- **Restablecer preferencias:** vuelve a JSON, vista Árbol, tema claro y animaciones normales sin tocar nodos, plantillas, peticiones ni APIs.
 
 Los cambios se guardan al instante en `nodi:v1.settings` y se aplican también tras recargar.
 
 ## Almacenamiento local
 
 - **Uso:** medidor de bytes usados sobre el límite de 5 MB y porcentaje.
-- **Contenido guardado:** contadores de nodos, peticiones, entornos, APIs y endpoints.
+- **Contenido guardado:** contadores de nodos, plantillas propias, peticiones, entornos, APIs y endpoints.
 - **Copia de recuperación:** si `nodi:v1` estaba corrupto o era de una versión futura, puedes descargar el texto original o descartar la copia.
 
 ### Backup y restauración
@@ -29,10 +30,10 @@ Los cambios se guardan al instante en `nodi:v1.settings` y se aplican también t
 
 Puedes borrar por ámbitos (con confirmación y sin tocar el resto):
 
-- Todos los **nodos**.
+- Todos los **nodos** (las plantillas propias se conservan).
 - Los datos del **Playground** (peticiones y entornos).
 - Todas las **APIs locales** y sus endpoints.
-- **Todos los datos locales**, incluidas preferencias (deja el workspace como recién abierto).
+- **Todos los datos locales**, incluidas plantillas propias y preferencias (deja el workspace como recién abierto).
 
 Las variables de sesión del Playground nunca se guardan en `nodi:v1`.
 

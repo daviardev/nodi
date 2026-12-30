@@ -49,3 +49,35 @@ test('páginas clave sin violaciones críticas o serias de accesibilidad (axe WC
   }
   expect(failures).toEqual([])
 })
+
+test('tema oscuro del workspace sin violaciones críticas o serias (axe WCAG AA)', async ({
+  page
+}) => {
+  await page.goto('/app')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.locator('.ws-page').first().waitFor()
+  await page.getByRole('button', { name: 'Activar tema oscuro' }).click()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForLoadState('networkidle')
+  await page.evaluate(() => document.fonts?.ready)
+  await page.waitForTimeout(150)
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  const serious = results.violations
+    .filter((violation) => violation.impact === 'critical' || violation.impact === 'serious')
+    .map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))
+  expect(serious).toEqual([])
+
+  await page.goto('/app/ajustes')
+  await page.locator('.st-section').first().waitFor()
+  await page.waitForTimeout(150)
+  const settingsResults = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  const settingsSerious = settingsResults.violations
+    .filter((violation) => violation.impact === 'critical' || violation.impact === 'serious')
+    .map((violation) => ({ id: violation.id, nodes: violation.nodes.map((node) => node.target) }))
+  expect(settingsSerious).toEqual([])
+})

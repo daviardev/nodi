@@ -1,6 +1,7 @@
 /** Límites técnicos v1 de los flujos (AGENTS.md §5.4.8). */
 export const FLOW_LIMITS = {
   maxSteps: 50,
+  maxLoopIterations: 100,
   maxHttpCalls: 10,
   httpTimeoutMs: 10_000,
   totalTimeoutMs: 10_000,
@@ -10,6 +11,7 @@ export const FLOW_LIMITS = {
 
 export interface RunLimits {
   maxSteps: number
+  maxLoopIterations: number
   maxHttpCalls: number
   httpTimeoutMs: number
   totalTimeoutMs: number

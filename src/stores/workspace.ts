@@ -8,6 +8,7 @@ import {
 } from '@/domain/node/templates'
 import type { NodeDocument } from '@/domain/node/types'
 import { applyMotionPreference } from '@/lib/motion'
+import { applyResolvedTheme, resolveThemePreference, type ResolvedTheme } from '@/lib/theme'
 import {
   DEFAULT_WORKSPACE_SETTINGS,
   LOCAL_STORAGE_LIMIT_BYTES,
@@ -53,9 +54,11 @@ export interface WorkspaceState {
   quota: QuotaState | null
   authNoticeOpen: boolean
   settings: WorkspaceSettings
+  resolvedTheme: ResolvedTheme
   summary: LocalDataSummary
 
   init: () => Promise<void>
+  refreshTheme: () => void
   refresh: () => Promise<void>
   loadNode: (id: string) => Promise<ActionResult<NodeDocument | null>>
   openCreateSheet: (templateId?: string) => void
@@ -66,6 +69,11 @@ export interface WorkspaceState {
     nodeId: string,
     input: SaveTemplateInput
   ) => Promise<ActionResult<CustomTemplate>>
+  updateCustomTemplate: (
+    id: string,
+    input: SaveTemplateInput
+  ) => Promise<ActionResult<CustomTemplate>>
+  duplicateCustomTemplate: (id: string) => Promise<ActionResult<CustomTemplate>>
   deleteCustomTemplate: (id: string) => Promise<ActionResult<void>>
   renameNode: (id: string, name: string) => Promise<ActionResult<NodeDocument>>
   duplicateNode: (id: string) => Promise<ActionResult<NodeDocument>>
@@ -100,8 +108,10 @@ function initialState() {
     quota: null as QuotaState | null,
     authNoticeOpen: false,
     settings: { ...DEFAULT_WORKSPACE_SETTINGS },
+    resolvedTheme: 'light' as ResolvedTheme,
     summary: {
       nodes: 0,
+      templates: 0,
       requests: 0,
       environments: 0,
       apis: 0,
@@ -110,6 +120,13 @@ function initialState() {
       limitBytes: LOCAL_STORAGE_LIMIT_BYTES
     } as LocalDataSummary
   }
+}
+
+function applyAppearance(settings: WorkspaceSettings): ResolvedTheme {
+  applyMotionPreference(settings.reduceMotion)
+  const resolved = resolveThemePreference(settings.theme)
+  applyResolvedTheme(resolved)
+  return resolved
 }
 
 function duplicateName(name: string): string {
@@ -176,13 +193,14 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
             adapter.getSettings(),
             adapter.listCustomTemplates()
           ])
-          applyMotionPreference(settings.reduceMotion)
+          const resolvedTheme = applyAppearance(settings)
           set({
             nodes,
             customTemplates,
             summary,
             usage: { usedBytes: summary.usedBytes, limitBytes: summary.limitBytes },
             settings,
+            resolvedTheme,
             corrupt: adapter.getCorruptBackup(),
             status: 'ready'
           })
@@ -202,6 +220,12 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         } catch (error) {
           await handleError(error)
         }
+      },
+
+      refreshTheme() {
+        const resolvedTheme = resolveThemePreference(get().settings.theme)
+        applyResolvedTheme(resolvedTheme)
+        set({ resolvedTheme })
       },
 
       async loadNode(id) {
@@ -254,6 +278,42 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
             description: input.description,
             format: node.format,
             data: node.data
+          })
+          await reload()
+          return { ok: true, value: template }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
+      async updateCustomTemplate(id, input) {
+        try {
+          const template = await getAdapter().updateCustomTemplate(id, {
+            name: input.name,
+            description: input.description
+          })
+          await reload()
+          return { ok: true, value: template }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
+      async duplicateCustomTemplate(id) {
+        try {
+          const adapter = getAdapter()
+          const source = findTemplateById(get().customTemplates, id)
+          if (!source) return { ok: false, code: 'node_not_found' }
+          const suffix = ' (copia)'
+          const baseName =
+            source.name.length + suffix.length <= 80
+              ? `${source.name}${suffix}`
+              : `${source.name.slice(0, 80 - suffix.length)}${suffix}`
+          const template = await adapter.createCustomTemplate({
+            name: baseName,
+            description: source.description,
+            format: source.format,
+            data: source.data
           })
           await reload()
           return { ok: true, value: template }
@@ -341,8 +401,8 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
       async updateSettings(patch) {
         try {
           const settings = await getAdapter().updateSettings(patch)
-          applyMotionPreference(settings.reduceMotion)
-          set({ settings })
+          const resolvedTheme = applyAppearance(settings)
+          set({ settings, resolvedTheme })
           return { ok: true, value: settings }
         } catch (error) {
           return handleError(error)
@@ -352,8 +412,8 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
       async resetSettings() {
         try {
           const settings = await getAdapter().resetSettings()
-          applyMotionPreference(settings.reduceMotion)
-          set({ settings })
+          const resolvedTheme = applyAppearance(settings)
+          set({ settings, resolvedTheme })
           return { ok: true, value: settings }
         } catch (error) {
           return handleError(error)
@@ -366,8 +426,8 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
           await reload()
           const adapter = getAdapter()
           const settings = await adapter.getSettings()
-          applyMotionPreference(settings.reduceMotion)
-          set({ settings, corrupt: adapter.getCorruptBackup() })
+          const resolvedTheme = applyAppearance(settings)
+          set({ settings, resolvedTheme, corrupt: adapter.getCorruptBackup() })
           return { ok: true, value: undefined }
         } catch (error) {
           return handleError(error)
@@ -381,8 +441,8 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
           await reload()
           if (scope === 'all') {
             const settings = await adapter.getSettings()
-            applyMotionPreference(settings.reduceMotion)
-            set({ settings, corrupt: adapter.getCorruptBackup() })
+            const resolvedTheme = applyAppearance(settings)
+            set({ settings, resolvedTheme, corrupt: adapter.getCorruptBackup() })
           }
           return { ok: true, value: undefined }
         } catch (error) {

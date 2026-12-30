@@ -19,6 +19,7 @@ export {
   type CorruptBackup,
   type LocalState,
   type LocalStorageAdapterOptions,
+  type CustomTemplatePatch,
   type MigrateResult,
   type NewCustomTemplateInput,
   type StorageLike
@@ -33,10 +34,12 @@ export { createBackupFilename, corruptBackupText, downloadTextFile } from './bac
 export {
   DEFAULT_WORKSPACE_SETTINGS,
   EDITOR_VIEW_IDS,
+  THEME_PREFERENCES,
   parseWorkspaceSettings,
   workspaceSettingsSchema,
   type ClearDataScope,
   type LocalDataSummary,
+  type ThemePreference,
   type WorkspaceEditorView,
   type WorkspaceSettings
 } from './settings'

@@ -72,6 +72,11 @@ export interface NewCustomTemplateInput {
   data: DataValue
 }
 
+export interface CustomTemplatePatch {
+  name?: string
+  description?: string
+}
+
 export interface StorageLike {
   getItem(key: string): string | null
   setItem(key: string, value: string): void
@@ -929,6 +934,40 @@ export class LocalStorageAdapter implements StorageAdapter {
     return cloneJson(parsed.data)
   }
 
+  async updateCustomTemplate(id: string, patch: CustomTemplatePatch): Promise<CustomTemplate> {
+    this.ensureLoaded()
+    const index = this.state.templates.findIndex((template) => template.id === id)
+    if (index === -1) {
+      throw new StorageError('node_not_found', 'La plantilla no existe.')
+    }
+    const current = this.state.templates[index] as CustomTemplate
+    const cleanPatch = definedPatch(patch)
+    const candidate: CustomTemplate = {
+      ...cloneJson(current),
+      ...cleanPatch,
+      id: current.id,
+      category: 'personal',
+      format: current.format,
+      data: current.data,
+      createdAt: current.createdAt,
+      updatedAt: this.now().toISOString()
+    }
+    if (typeof candidate.name === 'string') candidate.name = candidate.name.trim()
+    if (typeof candidate.description === 'string')
+      candidate.description = candidate.description.trim()
+    const parsed = customTemplateSchema.safeParse(candidate)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'La plantilla no es válida.'
+      )
+    }
+    const templates = [...this.state.templates]
+    templates[index] = parsed.data
+    this.commit({ ...this.state, templates })
+    return cloneJson(parsed.data)
+  }
+
   async deleteCustomTemplate(id: string): Promise<void> {
     this.ensureLoaded()
     if (!this.state.templates.some((template) => template.id === id)) {
@@ -946,6 +985,7 @@ export class LocalStorageAdapter implements StorageAdapter {
     for (const api of this.state.apis) endpoints += api.endpoints.length
     return {
       nodes: this.state.nodes.length,
+      templates: this.state.templates.length,
       requests: this.state.requests.length,
       environments: this.state.environments.length,
       apis: this.state.apis.length,

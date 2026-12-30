@@ -20,6 +20,7 @@ import {
   type FlowResponseFormat,
   type FlowStep,
   type HttpRequestConfig,
+  type LoopConfig,
   type ResponseStepConfig,
   type RunContext,
   type RunResult,
@@ -226,7 +227,7 @@ function previewOutput(value: unknown): unknown {
   }
 }
 
-function resolveConfig<T>(state: EngineState, step: FlowStep, warnings: string[]): T {
+function resolveConfig<T>(step: FlowStep, warnings: string[], expr: ExpressionContext): T {
   const schema = stepConfigSchemas[step.type]
   const parsed = schema.safeParse(step.config)
   if (!parsed.success) {
@@ -238,8 +239,8 @@ function resolveConfig<T>(state: EngineState, step: FlowStep, warnings: string[]
 
   if (step.type === 'condition') {
     const raw = parsed.data as unknown as ConditionConfig
-    const left = resolveValue(raw.left, state.expr)
-    const right = resolveValue(raw.right, state.expr)
+    const left = resolveValue(raw.left, expr)
+    const right = resolveValue(raw.right, expr)
     warnings.push(...left.warnings, ...right.warnings)
     return {
       ...raw,
@@ -248,7 +249,14 @@ function resolveConfig<T>(state: EngineState, step: FlowStep, warnings: string[]
     } as unknown as T
   }
 
-  const resolved = resolveValue(parsed.data, state.expr)
+  if (step.type === 'loop') {
+    const raw = parsed.data as unknown as LoopConfig
+    const items = resolveValue(raw.items, expr)
+    warnings.push(...items.warnings)
+    return { ...raw, items: items.value } as unknown as T
+  }
+
+  const resolved = resolveValue(parsed.data, expr)
   warnings.push(...resolved.warnings)
   return resolved.value as T
 }
@@ -266,7 +274,8 @@ function requireString(value: unknown, field: string): string {
 async function executeStep(
   state: EngineState,
   step: FlowStep,
-  warnings: string[]
+  warnings: string[],
+  expr: ExpressionContext
 ): Promise<StepOutcome> {
   const { context } = state
 
@@ -279,7 +288,7 @@ async function executeStep(
           `El flujo superó el límite de ${limits.maxHttpCalls} llamadas HTTP.`
         )
       }
-      const config = resolveConfig<HttpRequestConfig>(state, step, warnings)
+      const config = resolveConfig<HttpRequestConfig>(step, warnings, expr)
       if (typeof config.method !== 'string' || config.method.trim().length === 0) {
         throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, 'http.request necesita method.')
       }
@@ -341,7 +350,7 @@ async function executeStep(
     }
 
     case 'data.read': {
-      const config = resolveConfig<DataReadConfig>(state, step, warnings)
+      const config = resolveConfig<DataReadConfig>(step, warnings, expr)
       const nodeId = requireString(config.nodeId, 'nodeId')
       return {
         kind: 'ok',
@@ -350,7 +359,7 @@ async function executeStep(
     }
 
     case 'data.create': {
-      const config = resolveConfig<DataCreateConfig>(state, step, warnings)
+      const config = resolveConfig<DataCreateConfig>(step, warnings, expr)
       const nodeId = requireString(config.nodeId, 'nodeId')
       if (!isPlainObject(config.record)) {
         throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, 'data.create necesita record.')
@@ -362,7 +371,7 @@ async function executeStep(
     }
 
     case 'data.update': {
-      const config = resolveConfig<DataUpdateConfig>(state, step, warnings)
+      const config = resolveConfig<DataUpdateConfig>(step, warnings, expr)
       const nodeId = requireString(config.nodeId, 'nodeId')
       if (!isPlainObject(config.patch)) {
         throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, 'data.update necesita patch.')
@@ -374,7 +383,7 @@ async function executeStep(
     }
 
     case 'data.delete': {
-      const config = resolveConfig<DataDeleteConfig>(state, step, warnings)
+      const config = resolveConfig<DataDeleteConfig>(step, warnings, expr)
       const nodeId = requireString(config.nodeId, 'nodeId')
       return {
         kind: 'ok',
@@ -383,7 +392,7 @@ async function executeStep(
     }
 
     case 'transform.set': {
-      const config = resolveConfig<TransformSetConfig>(state, step, warnings)
+      const config = resolveConfig<TransformSetConfig>(step, warnings, expr)
       if (!isPlainObject(config.map)) {
         throw new FlowRuntimeError(FLOW_ERROR_CODES.invalidConfig, 'transform.set necesita map.')
       }
@@ -391,7 +400,7 @@ async function executeStep(
     }
 
     case 'transform.filter': {
-      const config = resolveConfig<TransformFilterConfig>(state, step, warnings)
+      const config = resolveConfig<TransformFilterConfig>(step, warnings, expr)
       if (!Array.isArray(config.array)) {
         throw new FlowRuntimeError(
           FLOW_ERROR_CODES.invalidArray,
@@ -406,7 +415,7 @@ async function executeStep(
     }
 
     case 'transform.sort': {
-      const config = resolveConfig<TransformSortConfig>(state, step, warnings)
+      const config = resolveConfig<TransformSortConfig>(step, warnings, expr)
       if (!Array.isArray(config.array)) {
         throw new FlowRuntimeError(
           FLOW_ERROR_CODES.invalidArray,
@@ -423,18 +432,65 @@ async function executeStep(
       return { kind: 'ok', output: sorted }
     }
 
+    case 'loop': {
+      const config = resolveConfig<LoopConfig>(step, warnings, expr)
+      if (!Array.isArray(config.items)) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.invalidArray,
+          'loop necesita un arreglo en items.'
+        )
+      }
+      const limits = context.limits
+      const maxIterations = Math.min(
+        config.maxIterations ?? limits.maxLoopIterations,
+        limits.maxLoopIterations
+      )
+      if (config.items.length > maxIterations) {
+        throw new FlowRuntimeError(
+          FLOW_ERROR_CODES.loopLimit,
+          `El bucle supera el máximo de ${maxIterations} iteraciones.`
+        )
+      }
+      const itemName = config.itemName?.trim() || 'item'
+      const indexName = config.indexName?.trim() || 'index'
+      const parentLoop = expr.loop ?? {}
+      const results: unknown[] = []
+      for (let index = 0; index < config.items.length; index += 1) {
+        if (context.now().getTime() - state.startedAt > limits.totalTimeoutMs) {
+          return {
+            kind: 'error',
+            code: FLOW_ERROR_CODES.timeout,
+            message: `El flujo superó el tiempo máximo de ${limits.totalTimeoutMs} ms.`
+          }
+        }
+        const item = config.items[index]
+        const iterationLoop: Record<string, unknown> = {
+          ...parentLoop,
+          item,
+          index,
+          [itemName]: item,
+          [indexName]: index
+        }
+        const iterationExpr: ExpressionContext = { ...expr, loop: iterationLoop }
+        const result = await executeList(state, config.steps, iterationExpr)
+        if (result.kind === 'error' || result.kind === 'response') return result
+        results.push(result.output)
+      }
+      return { kind: 'ok', output: results }
+    }
+
     case 'condition': {
-      const config = resolveConfig<ConditionConfig>(state, step, warnings)
+      const config = resolveConfig<ConditionConfig>(step, warnings, expr)
       const op = config.op as FilterOp
       const passes = compareValues(config.left, op, config.right)
       const branch = passes ? config.then : (config.else ?? [])
-      const result = await executeList(state, branch)
+      const result = await executeList(state, branch, expr)
       if (result.kind === 'error' || result.kind === 'response') return result
       return { kind: 'ok', output: result.output }
     }
 
     case 'response': {
-      const config = resolveConfig<ResponseStepConfig>(state, step, warnings)
+      const config = resolveConfig<ResponseStepConfig>(step, warnings, expr)
       if (
         typeof config.status !== 'number' ||
         !Number.isInteger(config.status) ||
@@ -475,7 +531,11 @@ async function executeStep(
   }
 }
 
-async function executeList(state: EngineState, list: FlowStep[]): Promise<StepOutcome> {
+async function executeList(
+  state: EngineState,
+  list: FlowStep[],
+  expr: ExpressionContext
+): Promise<StepOutcome> {
   const limits = state.context.limits
   let last: StepOutcome = { kind: 'ok', output: null }
 
@@ -500,7 +560,7 @@ async function executeList(state: EngineState, list: FlowStep[]): Promise<StepOu
     const warnings: string[] = []
     let outcome: StepOutcome
     try {
-      outcome = await executeStep(state, step, warnings)
+      outcome = await executeStep(state, step, warnings, expr)
     } catch (error) {
       outcome = toErrorOutcome(error)
     }
@@ -582,7 +642,7 @@ export async function runFlow(
     httpCount: 0
   }
 
-  const outcome = await executeList(state, stepsDefinition)
+  const outcome = await executeList(state, stepsDefinition, state.expr)
 
   if (outcome.kind === 'response') {
     return {

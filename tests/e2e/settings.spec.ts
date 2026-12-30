@@ -81,7 +81,12 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
     requests: unknown[]
     environments: unknown[]
     apis: Array<{ endpoints: unknown[] }>
-    settings: { defaultFormat: string; defaultEditorView: string; reduceMotion: boolean }
+    settings: {
+      defaultFormat: string
+      defaultEditorView: string
+      theme: string
+      reduceMotion: boolean
+    }
   }
   expect(backup.nodes).toHaveLength(1)
   expect(backup.requests).toHaveLength(1)
@@ -91,6 +96,7 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
   expect(backup.settings).toEqual({
     defaultFormat: 'toml',
     defaultEditorView: 'code',
+    theme: 'light',
     reduceMotion: true
   })
 
@@ -115,7 +121,7 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
   const restoreDialog = page.locator('.ui-dialog[open]')
   await expect(restoreDialog.locator('.ui-dialog__title')).toContainText('¿Restaurar este backup?')
   await expect(restoreDialog.locator('.ui-dialog__description')).toContainText(
-    '1 nodo · 1 petición · 1 entorno · 1 API · 5 endpoints'
+    '1 nodo · 0 plantillas propias · 1 petición · 1 entorno · 1 API · 5 endpoints'
   )
   await restoreDialog.getByRole('button', { name: 'Restaurar backup' }).click()
   await expect(page.locator('.ui-toast').last()).toContainText('Backup restaurado')

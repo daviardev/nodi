@@ -273,6 +273,7 @@ describe('generador CRUD', () => {
         newId: () => `nuevo-${++counter}`,
         limits: {
           maxSteps: 50,
+          maxLoopIterations: 100,
           maxHttpCalls: 10,
           httpTimeoutMs: 10_000,
           totalTimeoutMs: 10_000,

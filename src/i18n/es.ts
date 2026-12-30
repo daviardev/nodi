@@ -29,7 +29,9 @@ export const es = {
       searchButton: 'Buscar o ejecutar acciones',
       searchShortcutHint: '⌘K',
       createNode: 'Crear nodo',
-      skipToContent: 'Saltar al contenido'
+      skipToContent: 'Saltar al contenido',
+      themeToDark: 'Activar tema oscuro',
+      themeToLight: 'Activar tema claro'
     },
     nav: {
       home: 'Inicio',
@@ -168,6 +170,14 @@ export const es = {
         customCount: 'plantillas guardadas',
         customCountOne: 'plantilla guardada',
         deleteAria: 'Eliminar plantilla',
+        editAria: 'Editar plantilla',
+        duplicateAria: 'Duplicar plantilla',
+        duplicated: 'Plantilla duplicada',
+        editTitle: 'Editar plantilla',
+        editDescription: 'Cambia el nombre o la descripción de esta plantilla.',
+        editSubmit: 'Guardar cambios',
+        updated: 'Plantilla actualizada',
+        updateError: 'No se pudo actualizar la plantilla.',
         deleteTitle: '¿Eliminar esta plantilla?',
         deleteText:
           'Se borrará de este navegador. Los nodos creados a partir de ella no se modifican.',
@@ -189,6 +199,7 @@ export const es = {
         saveNameRequired: 'Escribe un nombre para la plantilla.',
         saveNameTooLong: 'El nombre admite como máximo 80 caracteres.',
         saveDescriptionTooLong: 'La descripción admite como máximo 200 caracteres.',
+        saveDescriptionRequired: 'Escribe una descripción breve para la plantilla.',
         saved: 'Plantilla guardada',
         saveError: 'No se pudo guardar la plantilla.',
         saveQuota: 'No queda espacio en este navegador. Exporta un backup o elimina algún nodo.'
@@ -436,7 +447,8 @@ export const es = {
       views: {
         tree: 'Árbol',
         table: 'Tabla',
-        code: 'Código'
+        code: 'Código',
+        graph: 'Grafo'
       },
       actions: {
         undo: 'Deshacer',
@@ -567,7 +579,24 @@ export const es = {
         valid: 'Código válido',
         notRepresentable:
           'Este formato no puede representar los datos actuales. Cambia de formato o vuelve al árbol.',
-        loading: 'Cargando editor de código…'
+        loading: 'Cargando editor de código…',
+        loadError: 'No se pudo cargar el editor de código. Recarga la página e inténtalo de nuevo.'
+      },
+      graph: {
+        ariaLabel: 'Grafo del nodo',
+        hint: 'Cada nodo es un dato. Haz clic en un nodo con hijos para plegarlo o desplegarlo; arrastra el lienzo para moverte.',
+        controlsLabel: 'Controles del grafo',
+        nodes: 'nodos',
+        edges: 'conexiones',
+        hidden: 'ocultos',
+        zoomIn: 'Acercar',
+        zoomOut: 'Alejar',
+        fit: 'Ajustar vista',
+        collapse: 'Plegar hijos',
+        expand: 'Desplegar hijos',
+        truncated: 'La vista se limita a {count} nodos para mantener el rendimiento.',
+        selected: 'Seleccionado',
+        selectHint: 'Selecciona un nodo para ver su ruta y su valor.'
       },
       formatDialog: {
         warningTitle: 'Cambiar de formato con avisos',
@@ -780,6 +809,7 @@ export const es = {
           'transform.set': 'Construir objeto',
           'transform.filter': 'Filtrar arreglo',
           'transform.sort': 'Ordenar arreglo',
+          loop: 'Bucle por elemento',
           condition: 'Condición if/else',
           'http.request': 'Petición HTTP',
           response: 'Respuesta'
@@ -789,6 +819,10 @@ export const es = {
         pickerTitle: 'Añadir paso',
         pickerSearch: 'Buscar paso…',
         pickerEmpty: 'Sin pasos disponibles',
+        loop: {
+          body: 'Pasos por cada elemento',
+          itemsHint: 'Usa una expresión que devuelva un arreglo, por ejemplo {{steps.leer.output}}.'
+        },
         condition: {
           left: 'Izquierda (expresión)',
           op: 'Operador',
@@ -830,7 +864,11 @@ export const es = {
           status: 'Estado HTTP',
           format: 'Formato',
           then: 'Rama then',
-          else: 'Rama else'
+          else: 'Rama else',
+          loopItems: 'Elementos (expresión a arreglo)',
+          loopItemName: 'Nombre del elemento (loop.<nombre>)',
+          loopIndexName: 'Nombre del índice (loop.<nombre>)',
+          loopMaxIterations: 'Máximo de iteraciones'
         },
         ops: {
           eq: 'igual a',
@@ -902,7 +940,11 @@ export const es = {
         defaultFormatHint: 'Se usa al crear un nodo en blanco.',
         defaultViewLabel: 'Vista inicial del editor',
         defaultViewHint: 'Puedes cambiar de vista en cualquier momento dentro del editor.',
-        views: { tree: 'Árbol', table: 'Tabla', code: 'Código' },
+        views: { tree: 'Árbol', table: 'Tabla', code: 'Código', graph: 'Grafo' },
+        themeLabel: 'Tema del workspace',
+        themeHint:
+          'Claro, oscuro o según la preferencia del sistema. La landing pública no cambia.',
+        themes: { light: 'Claro', dark: 'Oscuro', system: 'Sistema' },
         reduceMotionLabel: 'Reducir animaciones',
         reduceMotionHint:
           'Desactiva animaciones y transiciones del workspace. También se respeta la preferencia del sistema.',
@@ -920,7 +962,7 @@ export const es = {
         reset: 'Restablecer preferencias',
         resetTitle: '¿Restablecer las preferencias?',
         resetText:
-          'Se volverán a los valores por defecto (JSON, vista Árbol y animaciones normales). Tus nodos, peticiones y APIs no se tocan.',
+          'Se volverán a los valores por defecto (JSON, vista Árbol, tema claro y animaciones normales). Tus nodos, peticiones y APIs no se tocan.',
         resetConfirm: 'Restablecer',
         resetDone: 'Preferencias restablecidas'
       },
@@ -930,6 +972,7 @@ export const es = {
         usageTitle: 'Espacio usado',
         summaryTitle: 'Contenido guardado',
         nodes: 'Nodos',
+        templates: 'Plantillas propias',
         requests: 'Peticiones',
         environments: 'Entornos',
         apis: 'APIs',
@@ -940,7 +983,7 @@ export const es = {
         connect: 'Conectar GitHub',
         backupTitle: 'Backup y restauración',
         backupText:
-          'Descarga un archivo JSON con nodos, peticiones, entornos, APIs y preferencias, o restaura una copia anterior.',
+          'Descarga un archivo JSON con nodos, plantillas propias, peticiones, entornos, APIs y preferencias, o restaura una copia anterior.',
         export: 'Exportar backup',
         exportDone: 'Backup exportado',
         exportError: 'No se pudo exportar el backup.',
@@ -952,9 +995,9 @@ export const es = {
         restoreEmpty: 'El backup no contiene ningún dato.',
         restoreTitle: '¿Restaurar este backup?',
         restoreText:
-          'Se reemplazarán todos tus datos locales actuales (nodos, peticiones, entornos, APIs y preferencias) por los del backup. Exporta antes una copia si la necesitas.',
+          'Se reemplazarán todos tus datos locales actuales (nodos, plantillas propias, peticiones, entornos, APIs y preferencias) por los del backup. Exporta antes una copia si la necesitas.',
         restoreSummary:
-          '{nodes} nodos · {requests} peticiones · {environments} entornos · {apis} APIs · {endpoints} endpoints',
+          '{nodes} nodos · {templates} plantillas propias · {requests} peticiones · {environments} entornos · {apis} APIs · {endpoints} endpoints',
         restoreConfirm: 'Restaurar backup',
         restoreDone: 'Backup restaurado',
         restoreError: 'No se pudo restaurar el backup.',
@@ -1004,6 +1047,7 @@ export const es = {
         clearedAll: 'Todos los datos locales fueron borrados',
         counts: {
           nodes: 'nodos',
+          templates: 'plantillas propias',
           requests: 'peticiones',
           environments: 'entornos',
           apis: 'APIs',
@@ -1011,6 +1055,7 @@ export const es = {
         },
         countsOne: {
           nodes: 'nodo',
+          templates: 'plantilla propia',
           requests: 'petición',
           environments: 'entorno',
           apis: 'API',

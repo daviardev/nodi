@@ -6,6 +6,8 @@
 :root {
   /* Marca */
   --nodi-brand: #5b4fe8;
+  --nodi-brand-solid: #5b4fe8;
+  --nodi-brand-solid-hover: #6b5ff8;
   --nodi-brand-soft: #eef0ff;
   --nodi-brand-hover: #6b5ff8;
   --nodi-brand-tint: rgba(91, 79, 232, 0.08);
@@ -13,6 +15,7 @@
   --nodi-brand-glow-hover: rgba(91, 79, 232, 0.45);
   --nodi-brand-ring-soft: rgba(91, 79, 232, 0.25);
   --nodi-on-brand: #eeeeee;
+  --nodi-on-solid: #ffffff;
 
   /* Neutros */
   --nodi-ink: #0e0e0e;
@@ -33,6 +36,8 @@
   --nodi-bg: #fafafa;
   --nodi-bg-fade: rgba(250, 250, 250, 0.95);
   --nodi-surface: #ffffff;
+  --nodi-topbar-bg: rgba(255, 255, 255, 0.82);
+  --nodi-statusbar-bg: rgba(255, 255, 255, 0.9);
   --nodi-code-bg: #0e0e0e;
   --nodi-surface-glass: rgba(255, 255, 255, 0.82);
   --nodi-surface-glass-strong: rgba(255, 255, 255, 0.8);
@@ -136,4 +141,82 @@
   --nodi-duration-panel: 300ms;
   --nodi-duration-enter: 600ms;
   --nodi-duration-fade: 700ms;
+}
+
+/**
+ * Tema oscuro del workspace (`/app`). La landing y las páginas públicas
+ * conservan siempre el tono claro del Anexo B; este bloque solo se activa
+ * cuando `AppShell`/`AppLayout` marcan `html[data-theme='dark']`.
+ */
+html[data-app-theme='dark'] {
+  --nodi-brand: #aaa2ff;
+  --nodi-brand-solid: #5b4fe8;
+  --nodi-brand-solid-hover: #6b5ff8;
+  --nodi-brand-soft: rgba(124, 112, 255, 0.2);
+  --nodi-brand-hover: #c5c0ff;
+  --nodi-brand-tint: rgba(124, 112, 255, 0.16);
+  --nodi-brand-glow: rgba(124, 112, 255, 0.38);
+  --nodi-brand-glow-hover: rgba(124, 112, 255, 0.5);
+  --nodi-brand-ring-soft: rgba(124, 112, 255, 0.38);
+  --nodi-on-brand: #ffffff;
+
+  --nodi-ink: #f3f3f9;
+  --nodi-ink-strong: #ffffff;
+  --nodi-dark: #23242f;
+  --nodi-dark-hover: #303240;
+  --nodi-text-soft: #c9cbdc;
+  --nodi-text-muted: #aeb1c8;
+  --nodi-text-subtle: #9fa3bd;
+  --nodi-text-faint: #9296b0;
+  --nodi-text-divider: #303246;
+  --nodi-border: rgba(255, 255, 255, 0.11);
+  --nodi-border-faint: rgba(255, 255, 255, 0.08);
+  --nodi-border-soft: rgba(255, 255, 255, 0.07);
+  --nodi-border-strong: rgba(255, 255, 255, 0.22);
+  --nodi-kbd-bg: rgba(255, 255, 255, 0.08);
+  --nodi-kbd-border: rgba(255, 255, 255, 0.14);
+  --nodi-bg: #0f1016;
+  --nodi-bg-fade: rgba(15, 16, 22, 0.95);
+  --nodi-surface: #181922;
+  --nodi-topbar-bg: rgba(15, 16, 22, 0.82);
+  --nodi-statusbar-bg: rgba(24, 25, 34, 0.92);
+  --nodi-code-bg: #12131d;
+  --nodi-surface-glass: rgba(24, 25, 34, 0.86);
+  --nodi-surface-glass-strong: rgba(24, 25, 34, 0.9);
+  --nodi-surface-glass-soft: rgba(24, 25, 34, 0.78);
+  --nodi-surface-glass-dialog: rgba(24, 25, 34, 0.97);
+  --nodi-overlay: rgba(0, 0, 0, 0.58);
+
+  --nodi-error-soft: rgba(248, 113, 113, 0.14);
+  --nodi-success-ink: #5ee0a6;
+  --nodi-warning-ink: #f7b267;
+  --nodi-error-ink: #ff9b9b;
+  --nodi-type-number-ink: #ffb37a;
+  --nodi-type-boolean-ink: #c8b8ff;
+  --nodi-method-get-ink: var(--nodi-success-ink);
+  --nodi-method-post-ink: #a9a1ff;
+  --nodi-method-put-ink: var(--nodi-type-number-ink);
+  --nodi-method-patch-ink: var(--nodi-warning-ink);
+  --nodi-method-delete-ink: var(--nodi-error-ink);
+
+  --nodi-tint-orange: rgba(232, 133, 58, 0.16);
+  --nodi-tint-green: rgba(46, 189, 126, 0.16);
+  --nodi-tint-amber: rgba(217, 119, 6, 0.16);
+  --nodi-tint-violet: rgba(139, 92, 246, 0.18);
+  --nodi-tint-mint: rgba(46, 189, 126, 0.14);
+
+  --nodi-type-key: #a9a1ff;
+  --nodi-type-string: #5ee0a6;
+  --nodi-type-number: #ffb37a;
+  --nodi-type-boolean: #c4b5fd;
+  --nodi-type-null: #9ca3af;
+  --nodi-type-object: #67e8f9;
+  --nodi-type-array: #ffb37a;
+
+  --nodi-shadow-soft: 0 2px 12px rgba(0, 0, 0, 0.32);
+  --nodi-shadow-card: 0 6px 22px rgba(0, 0, 0, 0.36), 0 1px 4px rgba(0, 0, 0, 0.28);
+  --nodi-shadow-card-hover: 0 12px 32px rgba(124, 112, 255, 0.24), 0 2px 8px rgba(0, 0, 0, 0.32);
+  --nodi-shadow-modal: 0 24px 80px rgba(0, 0, 0, 0.55), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --nodi-shadow-badge: 0 2px 12px rgba(0, 0, 0, 0.3);
+  --nodi-focus-ring: 0 0 0 3px rgba(124, 112, 255, 0.42);
 }

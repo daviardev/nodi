@@ -193,12 +193,30 @@ describe('WorkspaceDialogs', () => {
     const stored = parseLocalState(localStorage.getItem(LOCAL_STORAGE_KEY) ?? '')
     expect(stored.ok && stored.state.templates).toHaveLength(1)
 
+    const updated = await useWorkspaceStore
+      .getState()
+      .updateCustomTemplate(saved.value.id, { name: 'Receta mejorada', description: 'Nueva' })
+    expect(updated.ok).toBe(true)
+    if (updated.ok) expect(updated.value.name).toBe('Receta mejorada')
+
+    const duplicated = await useWorkspaceStore.getState().duplicateCustomTemplate(saved.value.id)
+    expect(duplicated.ok).toBe(true)
+    if (duplicated.ok) {
+      expect(duplicated.value.name).toBe('Receta mejorada (copia)')
+      expect(duplicated.value.id).not.toBe(saved.value.id)
+      expect(useWorkspaceStore.getState().customTemplates).toHaveLength(2)
+    }
+
     const missing = await useWorkspaceStore
       .getState()
       .saveNodeAsTemplate('no-existe', { name: 'Nada' })
     expect(missing).toEqual({ ok: false, code: 'node_not_found' })
 
     const deleted = await useWorkspaceStore.getState().deleteCustomTemplate(saved.value.id)
+    expect(deleted.ok).toBe(true)
+    if (duplicated.ok) {
+      await useWorkspaceStore.getState().deleteCustomTemplate(duplicated.value.id)
+    }
     expect(deleted.ok).toBe(true)
     expect(useWorkspaceStore.getState().customTemplates).toEqual([])
   })

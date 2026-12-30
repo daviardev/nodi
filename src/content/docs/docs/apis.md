@@ -30,7 +30,7 @@ Los endpoints generados son editables después.
 Cada endpoint tiene cuatro pestañas:
 
 - **Entrada:** campos declarativos `{ name, in: path|query|header|body, type, required, default? }`. Se validan antes de ejecutar el flujo y generan la petición de ejemplo.
-- **Flujo:** pila vertical de pasos con selector agrupado, tarjetas expandibles, drag & drop y botones de subir/bajar, chips de variables usadas y `condition` con ramas `then`/`else` indentadas.
+- **Flujo:** pila vertical de pasos con selector agrupado, tarjetas expandibles, drag & drop y botones de subir/bajar, chips de variables usadas, `condition` con ramas `then`/`else` indentadas y `loop` con su cuerpo de pasos indentado.
 - **Respuesta:** configuración fallback (estado, formato y headers) por si el flujo no termina en un paso `response`.
 - **Probar:** ejecuta el endpoint en local con una petición de ejemplo editable y muestra estado, cuerpo serializado, cabeceras, traza paso a paso y logs.
 
@@ -47,6 +47,7 @@ Guarda los cambios del endpoint con **Guardar endpoint** (`⌘S` / `Ctrl+S`). El
 | `transform.set` | `map` | Objeto construido con valores/expresiones |
 | `transform.filter` | `array`, `field?`, `op`, `value?` | Arreglo filtrado |
 | `transform.sort` | `array`, `field`, `dir` | Arreglo ordenado |
+| `loop` | `items` (expresión a arreglo), `itemName?`, `indexName?`, `steps`, `maxIterations?` | Arreglo con la salida del cuerpo en cada iteración |
 | `condition` | `left`, `op`, `right?`, `then`, `else?` | Salida de la rama ejecutada |
 | `http.request` | `method`, `url`, `headers?`, `query?`, `body?`, `timeoutMs?`, `failOnHttpError?` | `{ status, headers, body, durationMs }` |
 | `response` | `status`, `format`, `headers?`, `body` | Termina el flujo y construye la respuesta |
@@ -58,12 +59,13 @@ Operadores de filtro/condición: `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `contain
 - `{{request.params.id}}`, `{{request.query.estado}}`, `{{request.headers.x-token}}`, `{{request.body.cliente}}`
 - `{{steps.<id>.output}}`, `{{steps.<id>.ok}}`, `{{steps.<id>.error.code}}`
 - `{{secrets.NOMBRE}}` (solo servidor en APIs publicadas)
+- Dentro de un `loop`: `{{loop.item}}` y `{{loop.index}}` (o los nombres que definas en `itemName` e `indexName`); los bucles anidados conservan las variables del bucle exterior y pueden usar `{{request.*}}`, `{{steps.*}}` y `{{secrets.*}}`.
 
-Si una cadena es exactamente una expresión, devuelve el valor tipado (número, objeto, booleano…). Si está mezclada con texto, interpola a string. Un path inexistente resuelve `null` y añade un aviso en la traza. Las expresiones se resuelven con búsqueda segura de propiedades propias: **sin `eval` ni `new Function`**.
+Si una cadena es exactamente una expresión, devuelve el valor tipado (número, objeto, booleano…). Si está mezclada con texto, interpola a string. Un path inexistente resuelve `null` y añade un aviso en la traza. Un bucle con `items` que no sea arreglo devuelve `invalid_array`; superar iteraciones devuelve `loop_limit`. Las expresiones se resuelven con búsqueda segura de propiedades propias: **sin `eval` ni `new Function`**.
 
 ## Límites y semántica
 
-- Flujo: máximo 50 pasos y 10 llamadas HTTP; timeout por petición HTTP 10 s y total 10 s; respuesta máxima 1 MB.
+- Flujo: máximo 50 pasos, 10 llamadas HTTP y 100 iteraciones por bucle (tope global y opcional por paso con `maxIterations`); cada paso del cuerpo cuenta para el límite de pasos. Timeout por petición HTTP 10 s y total 10 s; respuesta máxima 1 MB. Un `response` dentro del bucle termina la ejecución con la primera respuesta.
 - `continueOnError`: si está activo, el flujo sigue y el error queda disponible en `steps.<id>.ok`/`error` para una condición o respuesta.
 - Si un paso falla sin `continueOnError`, el flujo se detiene y responde 500 con `{ error: { code, message } }` (504 para timeouts).
 - Si el flujo termina sin `response`, se devuelve 200 con `{ ok: true, data: <última salida> }` y un aviso en logs.

@@ -23,7 +23,7 @@ test('navbar píldora: plegada por defecto, se expande al pasar el cursor y desc
   // Estado plegado: solo marca + asa, sin cables ni descripción
   await expect(pill).not.toHaveClass(/is-expanded/)
   await expect(page.locator('.pn-handle')).toBeVisible()
-  await expect(page.locator('.pn-detail')).toHaveCount(0)
+  await expect(page.locator('.pn-detail')).not.toBeVisible()
   await expect(page.locator('.pn-wire')).toHaveCount(0)
   const collapsedWidth = (await pill.boundingBox())?.width ?? 0
   expect(collapsedWidth).toBeLessThan(220)
@@ -55,7 +55,7 @@ test('navbar píldora: plegada por defecto, se expande al pasar el cursor y desc
   await page.mouse.move(12, 480)
   await expect.poll(async () => (await pill.boundingBox())?.width ?? 999).toBeLessThan(220)
   await expect(pill).not.toHaveClass(/is-expanded/)
-  await expect(page.locator('.pn-detail')).toHaveCount(0)
+  await expect(page.locator('.pn-detail')).not.toBeVisible()
   await expect(page.locator('.pn-handle')).toBeVisible()
 
   // Teclado: enfocar un enlace expande y muestra su descripción

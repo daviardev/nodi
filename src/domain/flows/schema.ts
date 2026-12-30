@@ -80,6 +80,19 @@ export const stepConfigSchemas = {
     field: z.string().min(1),
     dir: z.enum(['asc', 'desc'])
   }),
+  loop: z.object({
+    items: requiredUnknown,
+    itemName: z
+      .string()
+      .regex(/^[A-Za-z_$][A-Za-z0-9_$]*$/, 'Usa un identificador simple para itemName.')
+      .optional(),
+    indexName: z
+      .string()
+      .regex(/^[A-Za-z_$][A-Za-z0-9_$]*$/, 'Usa un identificador simple para indexName.')
+      .optional(),
+    steps: z.array(flowStepSchema),
+    maxIterations: z.number().int().positive().optional()
+  }),
   condition: z.object({
     left: z.unknown(),
     op: z.enum(FILTER_OPS),

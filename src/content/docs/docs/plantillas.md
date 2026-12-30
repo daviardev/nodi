@@ -30,4 +30,4 @@ Puedes convertir cualquier nodo en una plantilla reutilizable:
 2. Elige un nombre (máximo 80 caracteres) y una descripción breve (máximo 200).
 3. La plantilla aparece en **Plantillas → Mis plantillas**, en la hoja **Crear nuevo nodo → Desde plantilla** y se puede usar con **Usar plantilla** para crear un nodo nuevo.
 
-Las plantillas propias se guardan en `nodi:v1` dentro de este navegador, cuentan para el límite de 5 MB, se incluyen en el backup JSON y se pueden eliminar con confirmación desde **Mis plantillas** (los nodos ya creados no se modifican). En el modo conectado/nube llegarán en una fase posterior (`node_templates` está prevista para v1.1).
+Las plantillas propias se guardan en `nodi:v1` dentro de este navegador, cuentan para el límite de 5 MB y se incluyen en el backup JSON. Desde **Mis plantillas** puedes **editar** nombre y descripción, **duplicarlas** (se crea «… (copia)»), **eliminarlas** con confirmación (los nodos ya creados no se modifican) o usarlas para crear un nodo nuevo. También aparecen en la hoja **Crear nuevo nodo → Desde plantilla**. En el modo conectado/nube llegarán en una fase posterior (`node_templates` está prevista para v1.1).

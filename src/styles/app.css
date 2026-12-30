@@ -276,7 +276,7 @@
   gap: 16px;
   height: 60px;
   padding: 0 20px;
-  background: rgba(255, 255, 255, 0.82);
+  background: var(--nodi-topbar-bg);
   border-bottom: 1px solid var(--nodi-border-soft);
   backdrop-filter: blur(16px) saturate(1.2);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
@@ -402,15 +402,15 @@ a.app-breadcrumb-link:hover {
 }
 
 .app-primary-btn {
-  border: 1px solid var(--nodi-brand);
-  background: var(--nodi-brand);
+  border: 1px solid var(--nodi-brand-solid);
+  background: var(--nodi-brand-solid);
   color: var(--nodi-on-brand);
   box-shadow: var(--nodi-shadow-glow);
 }
 
 .app-primary-btn:hover {
   transform: translateY(-1px);
-  background: var(--nodi-brand-hover);
+  background: var(--nodi-brand-solid-hover);
   box-shadow: var(--nodi-shadow-glow-hover);
 }
 
@@ -1355,6 +1355,12 @@ a.app-breadcrumb-link:hover {
   padding-top: 4px;
 }
 
+.ws-template-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .ws-template-textarea {
   height: auto;
   min-height: 84px;
@@ -1968,7 +1974,7 @@ a.app-breadcrumb-link:hover {
   padding: 9px 14px;
   border: 1px solid var(--nodi-border);
   border-radius: var(--nodi-radius-card);
-  background: rgba(255, 255, 255, 0.9);
+  background: var(--nodi-statusbar-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--nodi-shadow-soft);
@@ -2512,57 +2518,67 @@ a.app-breadcrumb-link:hover {
 .ct-code-editor {
   position: relative;
   border: 1px solid var(--nodi-border);
-  border-radius: 10px;
-  background: var(--nodi-code-bg);
+  border-radius: 12px;
+  background: var(--nodi-surface);
   overflow: hidden;
+  box-shadow: var(--nodi-shadow-soft);
+  transition:
+    border-color 240ms var(--nodi-ease),
+    box-shadow 240ms var(--nodi-ease);
+}
+
+.ct-code-editor:focus-within {
+  border-color: var(--nodi-brand-ring-soft);
+  box-shadow:
+    var(--nodi-shadow-soft),
+    0 0 0 3px var(--nodi-brand-ring-soft);
+}
+
+.ct-code-editor.is-editing {
+  border-color: var(--nodi-brand-ring-soft);
+}
+
+.ct-code-brand-strip {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--nodi-format-json),
+    var(--nodi-format-xml),
+    var(--nodi-brand),
+    var(--nodi-format-toml),
+    var(--nodi-format-csv)
+  );
+  opacity: 0.85;
 }
 
 .ct-code-host {
-  min-height: 360px;
-}
-
-.ct-code-host .cm-editor {
   height: 460px;
-  max-height: 520px;
-  background: var(--nodi-code-bg) !important;
-  font-family: var(--nodi-font-mono);
-  font-size: 12px;
+  min-height: 360px;
+  background: var(--nodi-surface);
 }
 
-.ct-code-host .cm-editor.cm-focused {
-  outline: 2px solid var(--nodi-brand-ring-soft);
-  outline-offset: -1px;
+.ct-code-host .monaco-editor,
+.ct-code-host .monaco-editor-background,
+.ct-code-host .monaco-editor .margin {
+  background-color: transparent !important;
 }
 
-.ct-code-host .cm-scroller {
-  font-family: var(--nodi-font-mono);
-  overflow: auto;
-}
-
-.ct-code-host .cm-gutters {
-  background: var(--nodi-code-bg) !important;
-  border-right: 1px solid var(--nodi-code-border-soft);
-  color: var(--nodi-text-subtle);
-}
-
-.ct-code-host .cm-content {
-  caret-color: var(--nodi-surface);
-}
-
-.ct-code-host .cm-activeLine,
-.ct-code-host .cm-activeLineGutter {
-  background: var(--nodi-code-active) !important;
+.ct-code-host .monaco-editor .scroll-decoration {
+  box-shadow: none !important;
 }
 
 .ct-code-loading {
   position: absolute;
-  inset: 0;
+  inset: 3px 0 0;
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--nodi-code-bg);
-  color: var(--nodi-code-text);
+  padding: 16px;
+  background: var(--nodi-surface);
+  color: var(--nodi-text-muted);
   font-size: 12px;
+  text-align: center;
 }
 
 .ct-code-notice,
@@ -2573,6 +2589,229 @@ a.app-breadcrumb-link:hover {
 .ct-code-panel .ws-error-banner code {
   font-family: var(--nodi-font-mono);
   font-size: 11px;
+}
+
+/* ─── Vista de grafo ──────────────────────────────── */
+.graph-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.graph-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.graph-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 640px;
+}
+
+.graph-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--nodi-text-muted);
+}
+
+.graph-count {
+  font-family: var(--nodi-font-mono);
+  font-size: 11px;
+  color: var(--nodi-text-subtle);
+}
+
+.graph-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.graph-truncated {
+  margin: 0;
+  padding: 8px 11px;
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-tint-amber);
+  color: var(--nodi-warning-ink);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.graph-canvas {
+  position: relative;
+  height: 520px;
+  overflow: hidden;
+  border: 1px solid var(--nodi-border);
+  border-radius: 12px;
+  background-color: var(--nodi-surface);
+  background-image:
+    radial-gradient(circle at 50% 0%, var(--nodi-brand-soft), transparent 58%),
+    radial-gradient(var(--nodi-border-strong) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    22px 22px;
+  box-shadow: var(--nodi-shadow-soft);
+  cursor: grab;
+  touch-action: none;
+}
+
+.graph-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.graph-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.gr-edge {
+  fill: none;
+  stroke: url(#graph-edge-gradient);
+  stroke-width: 1.6;
+  opacity: 0.8;
+}
+
+.gr-node {
+  cursor: pointer;
+  outline: none;
+}
+
+.gr-node-card {
+  fill: var(--nodi-surface);
+  stroke: var(--nodi-border-strong);
+  stroke-width: 1.2;
+  transition:
+    stroke 200ms var(--nodi-ease),
+    fill 200ms var(--nodi-ease);
+}
+
+.gr-node[data-type='object'] {
+  --gr-color: var(--nodi-type-object);
+}
+
+.gr-node[data-type='array'] {
+  --gr-color: var(--nodi-type-array);
+}
+
+.gr-node[data-type='string'] {
+  --gr-color: var(--nodi-type-string);
+}
+
+.gr-node[data-type='number'] {
+  --gr-color: var(--nodi-type-number);
+}
+
+.gr-node[data-type='boolean'] {
+  --gr-color: var(--nodi-type-boolean);
+}
+
+.gr-node[data-type='null'] {
+  --gr-color: var(--nodi-type-null);
+}
+
+.gr-node-dot {
+  fill: var(--gr-color, var(--nodi-type-null));
+}
+
+.gr-node-accent {
+  fill: var(--gr-color, var(--nodi-type-null));
+  opacity: 0.85;
+}
+
+.gr-node:hover .gr-node-card,
+.gr-node:focus-visible .gr-node-card {
+  stroke: var(--gr-color, var(--nodi-brand));
+}
+
+.gr-node:focus-visible .gr-node-card {
+  stroke-width: 2.4;
+}
+
+.gr-node.is-selected .gr-node-card {
+  fill: var(--nodi-brand-soft);
+  stroke: var(--nodi-brand);
+  stroke-width: 2;
+}
+
+.gr-node.is-collapsed .gr-node-card {
+  stroke-dasharray: 4 3;
+}
+
+.gr-node-label {
+  fill: var(--nodi-ink);
+  font-family: var(--nodi-font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.gr-node-preview {
+  fill: var(--nodi-text-muted);
+  font-family: var(--nodi-font-mono);
+  font-size: 9.5px;
+  pointer-events: none;
+}
+
+.gr-node-badge rect {
+  fill: var(--nodi-brand-soft);
+  stroke: var(--nodi-brand-ring-soft);
+  stroke-width: 1;
+}
+
+.gr-node-badge text {
+  fill: var(--nodi-brand);
+  font-family: var(--nodi-font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.graph-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--nodi-border-soft);
+  border-radius: 10px;
+  background: var(--nodi-surface);
+  font-size: 11.5px;
+  color: var(--nodi-text-muted);
+}
+
+.graph-selected-path {
+  min-width: 0;
+}
+
+.graph-selected-path code {
+  font-family: var(--nodi-font-mono);
+  color: var(--nodi-brand);
+}
+
+.graph-selected-value {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--nodi-font-mono);
+  font-size: 11px;
+  color: var(--nodi-text-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gr-node-card {
+    transition: none;
+  }
 }
 
 /* ─── Responsive del editor ───────────────────────── */
@@ -2626,7 +2865,7 @@ a.app-breadcrumb-link:hover {
     max-width: 140px;
   }
 
-  .ct-code-host .cm-editor {
+  .ct-code-host {
     height: 380px;
   }
 }

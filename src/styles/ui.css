@@ -41,16 +41,16 @@
 }
 
 .ui-btn--primary {
-  background: var(--nodi-brand);
-  border-color: var(--nodi-brand);
+  background: var(--nodi-brand-solid);
+  border-color: var(--nodi-brand-solid);
   color: var(--nodi-on-brand);
   box-shadow: var(--nodi-shadow-glow);
 }
 
 .ui-btn--primary:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: var(--nodi-brand-hover);
-  border-color: var(--nodi-brand-hover);
+  background: var(--nodi-brand-solid-hover);
+  border-color: var(--nodi-brand-solid-hover);
   box-shadow: var(--nodi-shadow-glow-hover);
 }
 
@@ -84,7 +84,7 @@
 .ui-btn--danger {
   background: var(--nodi-error);
   border-color: var(--nodi-error);
-  color: var(--nodi-surface);
+  color: var(--nodi-on-solid);
 }
 
 .ui-btn--danger:hover:not(:disabled) {

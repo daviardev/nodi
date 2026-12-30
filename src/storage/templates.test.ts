@@ -129,6 +129,35 @@ describe('plantillas personalizadas en nodi:v1', () => {
     expect(await adapter.listCustomTemplates()).toEqual([])
   })
 
+  it('actualiza nombre y descripción validando y conservando id, formato y datos', async () => {
+    const { adapter } = makeAdapter()
+    const created = await adapter.createCustomTemplate({
+      name: 'Original',
+      description: 'Descripción original',
+      format: 'json',
+      data: { a: 1 }
+    })
+    const updated = await adapter.updateCustomTemplate(created.id, {
+      name: '  Editada  ',
+      description: '  Nueva descripción  '
+    })
+    expect(updated).toMatchObject({
+      id: created.id,
+      name: 'Editada',
+      description: 'Nueva descripción',
+      format: 'json',
+      data: { a: 1 },
+      createdAt: created.createdAt
+    })
+    expect(updated.updatedAt).not.toBe(created.updatedAt)
+    await expect(adapter.updateCustomTemplate(created.id, { name: '   ' })).rejects.toMatchObject({
+      code: 'invalid_input'
+    })
+    await expect(adapter.updateCustomTemplate('no-existe', { name: 'X' })).rejects.toMatchObject({
+      code: 'node_not_found'
+    })
+  })
+
   it('elimina plantillas y devuelve node_not_found si no existe', async () => {
     const { adapter } = makeAdapter()
     const template = await adapter.createCustomTemplate({

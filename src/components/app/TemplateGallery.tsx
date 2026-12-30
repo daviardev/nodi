@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { LayoutTemplate, Trash2 } from 'lucide-react'
+import { Copy, LayoutTemplate, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { useToast } from '@/components/ui/Toast'
@@ -12,12 +12,21 @@ interface TemplateGalleryProps {
   limit?: number
   templates?: readonly NodeTemplate[]
   custom?: boolean
+  onEdit?: (template: CustomTemplate) => void
+  onDuplicate?: (template: CustomTemplate) => void
   onDelete?: (template: CustomTemplate) => void
 }
 
 const copy = es.app.workspace
 
-export function TemplateGallery({ limit, templates, custom, onDelete }: TemplateGalleryProps) {
+export function TemplateGallery({
+  limit,
+  templates,
+  custom,
+  onEdit,
+  onDuplicate,
+  onDelete
+}: TemplateGalleryProps) {
   const createFromTemplate = useWorkspaceStore((state) => state.createFromTemplate)
   const { toast } = useToast()
   const navigate = useNavigate()
@@ -71,15 +80,37 @@ export function TemplateGallery({ limit, templates, custom, onDelete }: Template
             >
               {usingId === template.id ? copy.templates.using : copy.templates.use}
             </Button>
-            {custom && onDelete ? (
-              <IconButton
-                label={`${copy.templates.deleteAria}: ${template.name}`}
-                variant="danger"
-                size="sm"
-                onClick={() => onDelete(template as CustomTemplate)}
-              >
-                <Trash2 size={15} aria-hidden="true" />
-              </IconButton>
+            {custom && (onEdit || onDuplicate || onDelete) ? (
+              <span className="ws-template-actions">
+                {onEdit ? (
+                  <IconButton
+                    label={`${copy.templates.editAria}: ${template.name}`}
+                    size="sm"
+                    onClick={() => onEdit(template as CustomTemplate)}
+                  >
+                    <Pencil size={14} aria-hidden="true" />
+                  </IconButton>
+                ) : null}
+                {onDuplicate ? (
+                  <IconButton
+                    label={`${copy.templates.duplicateAria}: ${template.name}`}
+                    size="sm"
+                    onClick={() => onDuplicate(template as CustomTemplate)}
+                  >
+                    <Copy size={14} aria-hidden="true" />
+                  </IconButton>
+                ) : null}
+                {onDelete ? (
+                  <IconButton
+                    label={`${copy.templates.deleteAria}: ${template.name}`}
+                    variant="danger"
+                    size="sm"
+                    onClick={() => onDelete(template as CustomTemplate)}
+                  >
+                    <Trash2 size={15} aria-hidden="true" />
+                  </IconButton>
+                ) : null}
+              </span>
             ) : null}
           </div>
         </article>

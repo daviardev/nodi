@@ -4,6 +4,7 @@ import { useToast } from '@/components/ui/Toast'
 import type { CustomTemplate } from '@/domain/node/templates'
 import { es } from '@/i18n/es'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { EditTemplateDialog } from '../EditTemplateDialog'
 import { TemplateGallery } from '../TemplateGallery'
 
 const copy = es.app.workspace.templates
@@ -12,13 +13,26 @@ export function TemplatesScreen() {
   const init = useWorkspaceStore((state) => state.init)
   const customTemplates = useWorkspaceStore((state) => state.customTemplates)
   const deleteCustomTemplate = useWorkspaceStore((state) => state.deleteCustomTemplate)
+  const duplicateCustomTemplate = useWorkspaceStore((state) => state.duplicateCustomTemplate)
   const { toast } = useToast()
   const [deleteTarget, setDeleteTarget] = useState<CustomTemplate | null>(null)
+  const [editTarget, setEditTarget] = useState<CustomTemplate | null>(null)
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     void init()
   }, [init])
+
+  const handleDuplicate = async (template: CustomTemplate) => {
+    const result = await duplicateCustomTemplate(template.id)
+    if (result.ok) {
+      toast(copy.duplicated, { tone: 'success' })
+    } else if (result.code === 'quota_exceeded') {
+      toast(copy.saveQuota, { tone: 'error' })
+    } else {
+      toast(copy.saveError, { tone: 'error' })
+    }
+  }
 
   const handleDelete = async () => {
     if (!deleteTarget) return
@@ -57,6 +71,8 @@ export function TemplatesScreen() {
           <TemplateGallery
             templates={customTemplates}
             custom
+            onEdit={(template) => setEditTarget(template)}
+            onDuplicate={(template) => void handleDuplicate(template)}
             onDelete={(template) => setDeleteTarget(template)}
           />
         )}
@@ -79,6 +95,8 @@ export function TemplatesScreen() {
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />
+
+      <EditTemplateDialog template={editTarget} onClose={() => setEditTarget(null)} />
     </div>
   )
 }

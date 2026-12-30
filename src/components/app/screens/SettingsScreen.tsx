@@ -24,11 +24,13 @@ import { useToast } from '@/components/ui/Toast'
 import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
 import { es } from '@/i18n/es'
 import {
+  THEME_PREFERENCES,
   createBackupFilename,
   downloadTextFile,
   formatBytes,
   parseLocalState,
   type ClearDataScope,
+  type ThemePreference,
   type WorkspaceEditorView
 } from '@/storage'
 import { useApisStore, resetApisStore } from '@/stores/apis'
@@ -47,16 +49,21 @@ const DEFAULT_FORMATS = FORMAT_IDS.map((format) => ({
   label: es.common.formats[format]
 }))
 
-const EDITOR_VIEWS: WorkspaceEditorView[] = ['tree', 'table', 'code']
+const EDITOR_VIEWS: WorkspaceEditorView[] = ['tree', 'table', 'code', 'graph']
 const VIEW_OPTIONS = EDITOR_VIEWS.map((view) => ({
   value: view,
   label: prefsCopy.views[view]
+}))
+const THEME_OPTIONS = THEME_PREFERENCES.map((theme) => ({
+  value: theme,
+  label: prefsCopy.themes[theme]
 }))
 
 interface RestorePending {
   text: string
   summary: {
     nodes: number
+    templates: number
     requests: number
     environments: number
     apis: number
@@ -108,6 +115,7 @@ function countText(value: number, key: CountKey): string {
 function restoreSummaryText(summary: RestorePending['summary']): string {
   return [
     countText(summary.nodes, 'nodes'),
+    countText(summary.templates, 'templates'),
     countText(summary.requests, 'requests'),
     countText(summary.environments, 'environments'),
     countText(summary.apis, 'apis'),
@@ -246,13 +254,19 @@ export function SettingsScreen() {
     const endpoints = parsed.state.apis.reduce((total, api) => total + api.endpoints.length, 0)
     const preview = {
       nodes: parsed.state.nodes.length,
+      templates: parsed.state.templates.length,
       requests: parsed.state.requests.length,
       environments: parsed.state.environments.length,
       apis: parsed.state.apis.length,
       endpoints
     }
     if (
-      preview.nodes + preview.requests + preview.environments + preview.apis + preview.endpoints ===
+      preview.nodes +
+        preview.templates +
+        preview.requests +
+        preview.environments +
+        preview.apis +
+        preview.endpoints ===
       0
     ) {
       toast(localCopy.restoreEmpty, { tone: 'error' })
@@ -366,6 +380,15 @@ export function SettingsScreen() {
                 })
               }
             />
+            <Select
+              label={prefsCopy.themeLabel}
+              hint={prefsCopy.themeHint}
+              value={settings.theme}
+              options={THEME_OPTIONS}
+              onChange={(event) =>
+                void handlePreference({ theme: event.target.value as ThemePreference })
+              }
+            />
           </div>
 
           <label className="st-toggle-row">
@@ -450,6 +473,7 @@ export function SettingsScreen() {
             {(
               [
                 ['nodes', summary.nodes],
+                ['templates', summary.templates],
                 ['requests', summary.requests],
                 ['environments', summary.environments],
                 ['apis', summary.apis],
