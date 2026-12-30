@@ -1,7 +1,7 @@
 import type { ResolvedTheme } from '@/lib/theme'
 import type { FormatId } from '@/domain/node/types'
 
-type MonacoModule = typeof import('monaco-editor')
+type MonacoModule = typeof import('monaco-editor/editor/editor.api')
 type WorkerConstructor = new () => Worker
 
 let monacoPromise: Promise<MonacoModule> | null = null
@@ -140,10 +140,32 @@ export function loadMonaco(): Promise<MonacoModule> {
   if (!monacoPromise) {
     monacoPromise = (async () => {
       const [monaco, editorWorker, jsonWorker, tsWorker] = await Promise.all([
-        import('monaco-editor'),
+        import('monaco-editor/editor/editor.api'),
         import('monaco-editor/editor/editor.worker?worker'),
         import('monaco-editor/language/json/json.worker?worker'),
-        import('monaco-editor/language/typescript/ts.worker?worker')
+        import('monaco-editor/language/typescript/ts.worker?worker'),
+        import('monaco-editor/editor/browser/coreCommands'),
+        import('monaco-editor/editor/contrib/bracketMatching/browser/bracketMatching'),
+        import('monaco-editor/editor/contrib/caretOperations/browser/caretOperations'),
+        import('monaco-editor/editor/contrib/clipboard/browser/clipboard'),
+        import('monaco-editor/editor/contrib/comment/browser/comment'),
+        import('monaco-editor/editor/contrib/contextmenu/browser/contextmenu'),
+        import('monaco-editor/editor/contrib/cursorUndo/browser/cursorUndo'),
+        import('monaco-editor/editor/contrib/find/browser/findController'),
+        import('monaco-editor/features/find/register'),
+        import('monaco-editor/editor/contrib/folding/browser/folding'),
+        import('monaco-editor/editor/contrib/hover/browser/hoverContribution'),
+        import('monaco-editor/editor/contrib/indentation/browser/indentation'),
+        import('monaco-editor/editor/contrib/lineSelection/browser/lineSelection'),
+        import('monaco-editor/editor/contrib/linesOperations/browser/linesOperations'),
+        import('monaco-editor/editor/contrib/multicursor/browser/multicursor'),
+        import('monaco-editor/editor/contrib/readOnlyMessage/browser/contribution'),
+        import('monaco-editor/editor/contrib/smartSelect/browser/smartSelect'),
+        import('monaco-editor/editor/contrib/tokenization/browser/tokenization'),
+        import('monaco-editor/editor/contrib/wordOperations/browser/wordOperations'),
+        import('monaco-editor/languages/definitions/xml/register'),
+        import('monaco-editor/languages/features/json/register'),
+        import('monaco-editor/languages/features/typescript/register')
       ])
       ;(
         globalThis as unknown as {

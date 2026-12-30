@@ -13,6 +13,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage --coverage.include='src/domain/**'",
     "test:e2e": "playwright test"
   },
   "dependencies": {

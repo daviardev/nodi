@@ -19,7 +19,7 @@ interface CodeError {
   path?: Path
 }
 
-type MonacoModule = typeof import('monaco-editor')
+type MonacoModule = typeof import('monaco-editor/editor/editor.api')
 type MonacoEditor = import('monaco-editor').editor.IStandaloneCodeEditor
 
 const copy = es.app.editor.code

@@ -15,8 +15,17 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 
 > **Estado del proyecto:** F0–F3 completadas, F6 y F7 completas en su parte local/invitado y F9 local completada. Por decisión del proyecto (D-21) se completó primero la experiencia local/invitado antes de conectar GitHub, Supabase y el servidor. El repositorio incluye la landing completa con demo en vivo y navbar píldora animada estilo isla dinámica (HTML/CSS/TS ligero, sin React en la landing) que se expande al hover con nodos y descripciones de cada sección, páginas públicas y legales con SEO/Open Graph/sitemap, documentación en `/docs` (Astro Starlight, 15 páginas con portada splash, tema claro/oscuro y navegación mejorada), workspace invitado en `/app` con **tema claro/oscuro** y **Ajustes** completos (preferencias, backup/restauración, gestión de datos, cuenta y APIs locales), dashboard, CRUD de nodos, 6 plantillas integradas + **plantillas propias** (crear, editar, duplicar, usar y eliminar), editor **Árbol · Tabla · Código (Monaco) · Grafo** con undo/redo/autosave e import/export en 5 formatos, Playground de APIs local (con variables, respuesta → nodo y ejecución en sandbox de tus APIs locales desde `/api/d/<slug>/...`) y constructor de APIs local con flujos visuales, **bucles `loop`**, generador CRUD, prueba con traza y accesibilidad axe AA; todo con E2E de Playwright. Quedan pendientes de las fases con backend (F4/F5/F8 y automatizaciones v1.1), aparcadas por D-21. La construcción avanza por fases según la [hoja de ruta](#hoja-de-ruta); el detalle operativo y los criterios de terminado viven en [`AGENTS.md`](./AGENTS.md).
 
+## Capturas
+
+| Landing | Editor · Grafo |
+|---|---|
+| ![Landing de Nodi](docs/screenshots/landing.jpg) | ![Vista Grafo del editor de nodos](docs/screenshots/grafo-claro.jpg) |
+| **Editor · Código (Monaco, tema oscuro)** | **Plantillas** |
+| ![Editor de código Monaco en tema oscuro](docs/screenshots/monaco-oscuro.jpg) | ![Galería de plantillas](docs/screenshots/plantillas.jpg) |
+
 ## Tabla de contenidos
 
+- [Capturas](#capturas)
 - [Qué puedes hacer con Nodi](#qué-puedes-hacer-con-nodi)
 - [Dos modos de uso](#dos-modos-de-uso)
 - [Stack](#stack)
@@ -108,6 +117,7 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm lint` / `pnpm format` | ESLint / Prettier (formatea el código) | Sí |
 | `pnpm format:check` | Comprueba el formato sin modificar archivos | Sí |
 | `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Sí |
+| `pnpm test:coverage` | Cobertura de `src/domain/**` (actual: ~89,8 % statements / ~81,9 % branches) | Sí |
 | `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 29 pruebas de editor, Playground, APIs locales, públicas/docs, ajustes, docs UI/UX, navbar píldora, plantillas propias, grafo, tema oscuro, bucles, SEO y accesibilidad | Sí (F9 local) |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
@@ -151,7 +161,7 @@ Medido sobre `pnpm build` (32 páginas, build 100 % estático). Tamaños sin com
 | Zona | JS inicial | CSS | Notas |
 |---|---|---|---|
 | Landing `/` | ~28 kB sin comprimir (`page` 2,2 kB + navbar vanilla 9,3 kB + hero 14,6 kB + secciones 1,6 kB) | ~31 kB (`landing.css` + `hero.css` + `site.css`) | La navbar píldora es HTML + CSS + TypeScript ligero (sin React ni Framer Motion) con Web Animations; los codecs reales de la demo en vivo (~135 kB) se cargan con `import()` **solo al interactuar**. |
-| App `/app` | ~459 kB en el chunk principal (`App.*.js`) | ~43 kB de CSS de la app | Incluye React 19, router, Zustand, iconos y codecs. **Monaco** (editor de código) se carga con `import()` **solo al abrir la vista Código**: chunk principal ~4,1 MB sin comprimir + workers locales (`json` 435 kB, `editor` 307 kB, `ts` 6,9 MB, solo se descargan al abrir el editor y el worker de TS al usar TS). La vista Grafo es SVG propio sin dependencias. |
+| App `/app` | ~460 kB en el chunk principal (`App.*.js`) | ~43 kB de CSS de la app | Incluye React 19, router, Zustand, iconos y codecs. **Monaco** se carga con `import()` **solo al abrir la vista Código** usando una entrada modular (solo XML, JSON y TS; sin workers css/html): ~4,5 MB de JS extra para JSON en chunks diferidos, y el worker de TS (6,9 MB) solo se descarga al usar TS. La vista Grafo es SVG propio sin dependencias. |
 | Docs `/docs` | JS propio de Starlight + Pagefind | CSS de Starlight + tokens | Búsqueda estática generada en build; no bloquea la landing. |
 
 Reglas de mantenimiento: la landing no importa React ni el bundle de la app (navbar propia en `src/lib/pill-navbar.ts` + CSS/WAAPI); los codecs de la demo y Monaco se mantienen en carga diferida; `prefers-reduced-motion` desactiva animaciones y blobs; las rutas `/app` se sirven con HTML estático + isla React (sin SSR mientras no se active F4). El tema claro/oscuro del workspace se define con `html[data-app-theme]` para no afectar a la landing ni a Starlight.

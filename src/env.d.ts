@@ -21,6 +21,12 @@ interface ImportMeta {
  * Variables de servidor (nunca prefijadas con `PUBLIC_`).
  * Solo se leen en `src/lib/**`, `src/runtime/server.ts` y rutas `src/pages/api/**` / `src/pages/auth/**`.
  */
+/** Módulos internos de Monaco importados como efectos secundarios (features y lenguajes). */
+declare module 'monaco-editor/editor/browser/*'
+declare module 'monaco-editor/editor/contrib/*'
+declare module 'monaco-editor/features/*'
+declare module 'monaco-editor/languages/*'
+
 declare namespace NodeJS {
   interface ProcessEnv {
     readonly PUBLIC_APP_URL?: string
