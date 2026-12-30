@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Select } from '@/components/ui/Select'
 import { Tabs } from '@/components/ui/Tabs'
+import { useToast } from '@/components/ui/Toast'
 import { buildSamplePath, buildSampleRequest } from '@/domain/api'
 import type { ApiEndpoint, EndpointRequestData } from '@/domain/api/types'
 import type { RunResult } from '@/domain/flows/types'
@@ -83,6 +84,7 @@ function utf8Size(text: string): number {
 }
 
 export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
+  const { toast } = useToast()
   const endpointHistory = useApisStore((state) => state.testHistory[endpoint.id])
   const history = endpointHistory ?? EMPTY_HISTORY
   const [sample, setSample] = useState(() => sampleState(endpoint))
@@ -138,6 +140,9 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
       })
       setResult(run)
       setResultTab('body')
+      toast(run.status < 400 ? copy.success : copy.error, {
+        tone: run.status < 400 ? 'success' : 'error'
+      })
     } finally {
       setRunning(false)
     }

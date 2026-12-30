@@ -527,51 +527,76 @@
   cursor: not-allowed;
 }
 
-/* ─── Toast ───────────────────────────────────────── */
-.ui-toaster {
+/* ─── Isla dinámica (avisos del workspace) ────────── */
+.ui-island-dock {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 90;
+  top: 12px;
+  left: 50%;
+  z-index: 200;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: min(360px, calc(100vw - 32px));
+  justify-content: center;
+  width: min(600px, calc(100vw - 24px));
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
-.ui-toast {
+.ui-island {
+  --island-tone: var(--nodi-island-info);
+  position: relative;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 10px 10px 13px;
-  border: 1px solid var(--nodi-border);
-  border-left: 3px solid var(--nodi-info);
-  border-radius: 10px;
-  background: var(--nodi-surface);
-  color: var(--nodi-ink);
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  padding: 8px 9px 9px 11px;
+  border: 1px solid var(--nodi-island-border);
+  border-radius: 999px;
+  background: var(--nodi-island-bg);
+  color: var(--nodi-island-text);
   font-family: var(--nodi-font-sans);
   font-size: 12.5px;
-  line-height: 1.45;
-  box-shadow: var(--nodi-shadow-soft);
+  line-height: 1.35;
+  box-shadow: var(--nodi-island-shadow);
+  backdrop-filter: blur(18px) saturate(1.35);
+  -webkit-backdrop-filter: blur(18px) saturate(1.35);
+  overflow: hidden;
   pointer-events: auto;
-  animation: dialogIn var(--nodi-duration-panel) var(--nodi-ease) both;
+  animation: islandIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.ui-toast--success {
-  border-left-color: var(--nodi-success);
+.ui-island--success {
+  --island-tone: var(--nodi-island-success);
 }
 
-.ui-toast--warning {
-  border-left-color: var(--nodi-warning);
+.ui-island--warning {
+  --island-tone: var(--nodi-island-warning);
 }
 
-.ui-toast--error {
-  border-left-color: var(--nodi-error);
+.ui-island--error {
+  --island-tone: var(--nodi-island-error);
 }
 
-.ui-toast__close {
+.ui-island-dock.is-leaving .ui-island {
+  animation: islandOut 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.ui-island__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--island-tone) 18%, transparent);
+  color: var(--island-tone);
+}
+
+.ui-island__message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-island__close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -580,15 +605,95 @@
   height: 22px;
   padding: 0;
   border: 0;
-  border-radius: 5px;
+  border-radius: 50%;
   background: transparent;
-  color: var(--nodi-text-subtle);
+  color: var(--nodi-island-muted);
   cursor: pointer;
+  transition:
+    background var(--nodi-duration-hover) var(--nodi-ease),
+    color var(--nodi-duration-hover) var(--nodi-ease);
 }
 
-.ui-toast__close:hover {
-  background: var(--nodi-brand-tint);
-  color: var(--nodi-brand);
+.ui-island__close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--nodi-island-text);
+}
+
+.ui-island__close:focus-visible {
+  outline: 2px solid var(--nodi-island-info);
+  outline-offset: 1px;
+}
+
+.ui-island__progress {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 3px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: var(--island-tone);
+  opacity: 0.5;
+  transform-origin: left center;
+  animation: islandProgress var(--island-duration, 3600ms) linear forwards;
+}
+
+@keyframes islandIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.86);
+    filter: blur(5px);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes islandOut {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.9);
+    filter: blur(4px);
+  }
+}
+
+@keyframes islandProgress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-island,
+  .ui-island-dock.is-leaving .ui-island {
+    animation-duration: 1ms !important;
+  }
+
+  .ui-island__progress {
+    animation: none;
+    display: none;
+  }
+}
+
+.reduce-motion .ui-island,
+.reduce-motion .ui-island-dock.is-leaving .ui-island {
+  animation-duration: 1ms !important;
+}
+
+.reduce-motion .ui-island__progress {
+  display: none;
 }
 
 /* ─── Tooltip ─────────────────────────────────────── */

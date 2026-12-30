@@ -4,86 +4,120 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useReducer,
   useRef,
-  useState,
+  type CSSProperties,
   type ReactNode
 } from 'react'
-import { X } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
 import { es } from '@/i18n/es'
+import {
+  ISLAND_DEFAULT_DURATION_MS,
+  ISLAND_EXIT_MS,
+  initialIslandState,
+  islandReducer,
+  type IslandNotice,
+  type IslandTone
+} from '@/lib/island-machine'
 
-export type ToastTone = 'info' | 'success' | 'warning' | 'error'
+export type ToastTone = IslandTone
 
 export interface ToastOptions {
   tone?: ToastTone
   durationMs?: number
 }
 
-interface ToastItem {
-  id: string
-  message: string
-  tone: ToastTone
-}
-
 interface ToastContextValue {
   toast: (message: string, options?: ToastOptions) => void
-  dismiss: (id: string) => void
+  dismiss: (id?: string) => void
 }
 
 const ToastContext = createContext<ToastContextValue | null>(null)
 
-export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<ToastItem[]>([])
-  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>())
-  const counter = useRef(0)
+const TONE_ICONS = {
+  info: Info,
+  success: CheckCircle2,
+  warning: AlertTriangle,
+  error: XCircle
+} as const
 
-  const dismiss = useCallback((id: string) => {
-    const timer = timers.current.get(id)
-    if (timer) {
-      clearTimeout(timer)
-      timers.current.delete(id)
-    }
-    setToasts((items) => items.filter((item) => item.id !== id))
+/**
+ * Proveedor de la isla dinámica flotante del workspace. Conserva la API
+ * `useToast()` para que cada acción publique avisos (guardado, error, fin de
+ * proceso…) sin pintar notificaciones persistentes: la isla permanece oculta
+ * hasta que hay un aviso y se retira con una animación suave.
+ */
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(islandReducer, initialIslandState)
+  const counter = useRef(0)
+  const notice = state.notice
+
+  const dismiss = useCallback((id?: string) => {
+    dispatch({ type: 'dismiss', id })
   }, [])
 
-  const toast = useCallback(
-    (message: string, options: ToastOptions = {}) => {
-      counter.current += 1
-      const id = `toast-${counter.current}`
-      const item: ToastItem = { id, message, tone: options.tone ?? 'info' }
-      setToasts((items) => [...items.slice(-3), item])
-      const timer = setTimeout(() => dismiss(id), options.durationMs ?? 4000)
-      timers.current.set(id, timer)
-    },
-    [dismiss]
-  )
+  const toast = useCallback((message: string, options: ToastOptions = {}) => {
+    counter.current += 1
+    const item: IslandNotice = {
+      id: `island-${counter.current}`,
+      message,
+      tone: options.tone ?? 'info',
+      durationMs: Math.max(600, options.durationMs ?? ISLAND_DEFAULT_DURATION_MS)
+    }
+    dispatch({ type: 'show', notice: item })
+  }, [])
 
   useEffect(() => {
-    const map = timers.current
-    return () => {
-      map.forEach((timer) => clearTimeout(timer))
-      map.clear()
-    }
-  }, [])
+    if (state.phase !== 'visible' || !notice) return
+    const timer = setTimeout(() => {
+      dispatch({ type: 'dismiss', id: notice.id })
+    }, notice.durationMs)
+    return () => clearTimeout(timer)
+  }, [state.phase, notice])
+
+  useEffect(() => {
+    if (state.phase !== 'leaving') return
+    const timer = setTimeout(() => dispatch({ type: 'exit' }), ISLAND_EXIT_MS)
+    return () => clearTimeout(timer)
+  }, [state.phase])
 
   const value = useMemo(() => ({ toast, dismiss }), [toast, dismiss])
+  const ToneIcon = notice ? TONE_ICONS[notice.tone] : null
 
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className="ui-toaster" aria-live="polite" aria-atomic="false">
-        {toasts.map((item) => (
-          <div key={item.id} className={`ui-toast ui-toast--${item.tone}`} role="status">
-            <span>{item.message}</span>
+      <div
+        className={`ui-island-dock${
+          state.phase === 'visible' ? ' is-visible' : state.phase === 'leaving' ? ' is-leaving' : ''
+        }`}
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {notice && ToneIcon ? (
+          <div
+            key={notice.id}
+            className={`ui-island ui-toast ui-island--${notice.tone} ui-toast--${notice.tone}`}
+            role="status"
+            data-tone={notice.tone}
+            data-state={state.phase}
+            style={{ '--island-duration': `${notice.durationMs}ms` } as CSSProperties}
+          >
+            <span className="ui-island__icon" aria-hidden="true">
+              <ToneIcon size={15} />
+            </span>
+            <span className="ui-island__message ui-toast__message">{notice.message}</span>
             <button
               type="button"
-              className="ui-toast__close"
+              className="ui-island__close ui-toast__close"
               aria-label={es.common.close}
-              onClick={() => dismiss(item.id)}
+              onClick={() => dismiss(notice.id)}
             >
-              <X size={14} aria-hidden="true" />
+              <X size={13} aria-hidden="true" />
             </button>
+            <span className="ui-island__progress" aria-hidden="true" />
           </div>
-        ))}
+        ) : null}
       </div>
     </ToastContext.Provider>
   )

@@ -18,6 +18,8 @@ import {
   getLocalAdapter,
   isStorageError,
   resetLocalAdapter,
+  BACKUP_REMINDER_THRESHOLD,
+  type BackupStatus,
   type ClearDataScope,
   type CorruptBackup,
   type LocalDataSummary,
@@ -59,6 +61,7 @@ export interface WorkspaceState {
   resolvedTheme: ResolvedTheme
   summary: LocalDataSummary
   breakdown: LocalStorageBreakdown
+  backup: BackupStatus
 
   init: () => Promise<void>
   refreshTheme: () => void
@@ -89,6 +92,8 @@ export interface WorkspaceState {
   confirmDelete: () => Promise<ActionResult<void>>
   dismissCorruptBackup: () => void
   exportBackup: () => ActionResult<string>
+  markBackupExported: () => void
+  dismissBackupReminder: () => void
   updateSettings: (patch: Partial<WorkspaceSettings>) => Promise<ActionResult<WorkspaceSettings>>
   resetSettings: () => Promise<ActionResult<WorkspaceSettings>>
   restoreBackup: (text: string) => Promise<ActionResult<void>>
@@ -135,7 +140,13 @@ function initialState() {
       environments: 0,
       apis: 0,
       settings: 0
-    } as LocalStorageBreakdown
+    } as LocalStorageBreakdown,
+    backup: {
+      changesSinceBackup: 0,
+      lastBackupAt: null,
+      reminderDue: false,
+      threshold: BACKUP_REMINDER_THRESHOLD
+    } as BackupStatus
   }
 }
 
@@ -195,6 +206,7 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         customTemplates,
         summary,
         breakdown,
+        backup: adapter.getBackupStatus(),
         usage: { usedBytes: summary.usedBytes, limitBytes: summary.limitBytes }
       })
     }
@@ -220,6 +232,7 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
             customTemplates,
             summary,
             breakdown,
+            backup: adapter.getBackupStatus(),
             usage: { usedBytes: summary.usedBytes, limitBytes: summary.limitBytes },
             settings,
             resolvedTheme,
@@ -454,6 +467,26 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         } catch (error) {
           if (isStorageError(error)) return { ok: false, code: error.code }
           return { ok: false, code: 'unknown' }
+        }
+      },
+
+      markBackupExported() {
+        const adapter = getAdapter()
+        try {
+          adapter.markBackupExported()
+          set({ backup: adapter.getBackupStatus() })
+        } catch {
+          /* el recordatorio es best-effort */
+        }
+      },
+
+      dismissBackupReminder() {
+        const adapter = getAdapter()
+        try {
+          adapter.dismissBackupReminder()
+          set({ backup: adapter.getBackupStatus() })
+        } catch {
+          /* el recordatorio es best-effort */
         }
       },
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { Tabs } from './Tabs'
 import { ToastProvider, useToast } from './Toast'
 
@@ -54,19 +54,35 @@ function ToastTrigger() {
   )
 }
 
-describe('Toast', () => {
-  it('muestra un toast y se puede cerrar', () => {
+describe('Isla dinámica de avisos (ToastProvider)', () => {
+  it('permanece oculta sin avisos y aparece con animación al lanzar uno', async () => {
+    render(
+      <ToastProvider>
+        <ToastTrigger />
+      </ToastProvider>
+    )
+    expect(screen.queryByRole('status')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Lanzar' }))
+    const toast = screen.getByRole('status')
+    expect(toast.textContent).toContain('Nodo guardado')
+    expect(toast.className).toContain('ui-island')
+    expect(toast.className).toContain('ui-toast--success')
+    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
+    await waitFor(() => {
+      expect(screen.queryByText('Nodo guardado')).toBeNull()
+    })
+  })
+
+  it('reemplaza el aviso activo por el más reciente', () => {
     render(
       <ToastProvider>
         <ToastTrigger />
       </ToastProvider>
     )
     fireEvent.click(screen.getByRole('button', { name: 'Lanzar' }))
-    const toast = screen.getByRole('status')
-    expect(toast.textContent).toContain('Nodo guardado')
-    expect(toast.className).toContain('ui-toast--success')
-    fireEvent.click(screen.getByRole('button', { name: 'Cerrar' }))
-    expect(screen.queryByText('Nodo guardado')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Lanzar' }))
+    expect(screen.getAllByRole('status')).toHaveLength(1)
+    expect(screen.getByText('Nodo guardado')).toBeTruthy()
   })
 
   it('falla de forma explícita fuera del provider', () => {

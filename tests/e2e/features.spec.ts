@@ -170,3 +170,82 @@ test('idioma del workspace: cambiar a inglés y volver a español', async ({ pag
   await expect(page.getByRole('link', { name: 'Nodos', exact: true }).first()).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
 })
+
+test('isla dinámica: oculta por defecto, aparece al guardar y se puede cerrar', async ({
+  page
+}) => {
+  await page.goto('/app/ajustes')
+  await expect(page.getByRole('heading', { name: 'Ajustes del workspace' })).toBeVisible()
+  await expect(page.locator('.ui-island')).toHaveCount(0)
+  await page.getByLabel('Reducir animaciones').check()
+  const island = page.locator('.ui-island')
+  await expect(island).toBeVisible()
+  await expect(island).toHaveAttribute('data-tone', 'success')
+  await expect(island).toContainText('Preferencia guardada')
+  await expect(page.locator('.ui-island-dock')).toHaveClass(/is-visible/)
+  await island.getByRole('button', { name: 'Cerrar' }).click()
+  await expect(page.locator('.ui-island')).toHaveCount(0)
+})
+
+test('recordatorio de backup: aparece tras 10 cambios, exporta y se pospone', async ({ page }) => {
+  await page.goto('/app')
+  await expect(page.getByRole('heading', { name: 'Tus nodos', exact: true })).toBeVisible()
+
+  const seedChanges = async (count: number) => {
+    await page.evaluate((changes) => {
+      const raw = localStorage.getItem('nodi:v1')
+      const state = raw
+        ? (JSON.parse(raw) as Record<string, unknown>)
+        : {
+            version: 1,
+            nodes: [],
+            requests: [],
+            environments: [],
+            apis: [],
+            templates: [],
+            versions: [],
+            settings: {}
+          }
+      state.changesSinceBackup = changes
+      state.backupReminderDismissedAt = null
+      localStorage.setItem('nodi:v1', JSON.stringify(state))
+    }, count)
+    await page.reload()
+  }
+
+  await seedChanges(10)
+  const banner = page.locator('.backup-reminder')
+  await expect(banner).toBeVisible()
+  await expect(banner).toContainText('Toca exportar un backup')
+  await expect(banner).toContainText('10 cambios')
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    banner.getByRole('button', { name: 'Exportar backup' }).click()
+  ])
+  expect(download.suggestedFilename()).toMatch(/^nodi-backup-.*\.json$/)
+  await expect(page.getByText('Backup exportado')).toBeVisible()
+  await expect(banner).toHaveCount(0)
+
+  // Ajustes muestra la fecha del último backup
+  await page
+    .getByRole('navigation', { name: 'Navegación del workspace' })
+    .getByRole('link', { name: 'Ajustes', exact: true })
+    .click()
+  await expect(page.locator('.st-backup-status')).toContainText('Último backup')
+  await expect(page.locator('.st-backup-status')).not.toContainText(
+    'Todavía no has exportado ninguno'
+  )
+
+  // Posponer: desaparece y sigue oculto tras recargar
+  await page
+    .getByRole('navigation', { name: 'Navegación del workspace' })
+    .getByRole('link', { name: 'Inicio', exact: true })
+    .click()
+  await seedChanges(10)
+  await expect(banner).toBeVisible()
+  await banner.getByRole('button', { name: 'Más tarde' }).click()
+  await expect(banner).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Tus nodos', exact: true })).toBeVisible()
+  await expect(banner).toHaveCount(0)
+})

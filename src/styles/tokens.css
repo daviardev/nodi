@@ -220,3 +220,16 @@ html[data-app-theme='dark'] {
   --nodi-shadow-badge: 0 2px 12px rgba(0, 0, 0, 0.3);
   --nodi-focus-ring: 0 0 0 3px rgba(124, 112, 255, 0.42);
 }
+
+/* ─── Isla dinámica de avisos ─────────────────────── */
+:root {
+  --nodi-island-bg: rgba(18, 18, 24, 0.88);
+  --nodi-island-text: #f7f7fb;
+  --nodi-island-muted: rgba(247, 247, 251, 0.62);
+  --nodi-island-border: rgba(255, 255, 255, 0.14);
+  --nodi-island-info: #a5b4fc;
+  --nodi-island-success: #5ee0a6;
+  --nodi-island-warning: #fbbf24;
+  --nodi-island-error: #fb7185;
+  --nodi-island-shadow: 0 14px 40px rgba(9, 9, 18, 0.28), 0 2px 8px rgba(9, 9, 18, 0.18);
+}

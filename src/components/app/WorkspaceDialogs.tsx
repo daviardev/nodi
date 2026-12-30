@@ -19,6 +19,7 @@ export function WorkspaceDialogs() {
   const quota = useWorkspaceStore((state) => state.quota)
   const dismissQuota = useWorkspaceStore((state) => state.dismissQuota)
   const exportBackup = useWorkspaceStore((state) => state.exportBackup)
+  const markBackupExported = useWorkspaceStore((state) => state.markBackupExported)
   const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
   const authNoticeOpen = useWorkspaceStore((state) => state.authNoticeOpen)
   const closeAuthNotice = useWorkspaceStore((state) => state.closeAuthNotice)
@@ -41,8 +42,10 @@ export function WorkspaceDialogs() {
       return
     }
     const ok = downloadTextFile(createBackupFilename(new Date(), 'backup'), result.value)
-    if (ok) toast(copy.quota.exported, { tone: 'success' })
-    else toast(copy.quota.exportError, { tone: 'error' })
+    if (ok) {
+      markBackupExported()
+      toast(copy.quota.exported, { tone: 'success' })
+    } else toast(copy.quota.exportError, { tone: 'error' })
   }
 
   const handleCreateGuest = () => {

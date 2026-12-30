@@ -16,11 +16,16 @@ La pantalla de **Ajustes** vive en [`/app/ajustes`](/app/ajustes) y reúne todas
 
 Los cambios se guardan al instante en `nodi:v1.settings` y se aplican también tras recargar.
 
+## Isla dinámica de avisos
+
+Las notificaciones tradicionales se sustituyeron por una **isla dinámica flotante** en la parte superior del workspace. Permanece oculta por defecto y aparece con una animación suave cuando una acción publica un estado: guardado, cambio aplicado, error, advertencia o fin de un proceso (por ejemplo, una respuesta recibida en el Playground o una prueba de endpoint terminada). El aviso se puede cerrar a mano, muestra una barra de progreso con su duración y se reemplaza por el más reciente; respeta `prefers-reduced-motion` y la preferencia **Reducir animaciones**.
+
 ## Almacenamiento local
 
 - **Uso:** medidor de bytes usados sobre el límite de 5 MB y porcentaje, con aviso al superar el 80 %.
 - **Contenido guardado:** contadores de nodos, plantillas propias, versiones, peticiones, entornos, APIs y endpoints, más un **desglose por tipo** en bytes (incluidos los ajustes).
 - **Copia de recuperación:** si `nodi:v1` estaba corrupto o era de una versión futura, puedes descargar el texto original o descartar la copia.
+- **Recordatorio de backup:** Nodi cuenta los cambios en datos desde el último backup y muestra un aviso en Inicio al llegar a 10 cambios sin respaldar, con acciones **Exportar backup** y **Más tarde** (lo pospone otros 10 cambios). En Ajustes se ve el estado del backup: fecha del último, cambios acumulados y recomendación.
 
 ### Backup y restauración
 

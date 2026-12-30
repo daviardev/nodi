@@ -94,6 +94,7 @@ export function NodeEditorScreen() {
   const deleteNodeVersion = useWorkspaceStore((state) => state.deleteNodeVersion)
   const defaultEditorView = useWorkspaceStore((state) => state.settings.defaultEditorView)
   const { toast } = useToast()
+  const prevSaveStatus = useRef(saveStatus)
 
   const [view, setView] = useState<EditorView>(defaultEditorView)
   const defaultViewRef = useRef<EditorView>(defaultEditorView)
@@ -247,6 +248,13 @@ export function NodeEditorScreen() {
       tone: result.value.warnings.length > 0 ? 'warning' : 'success'
     })
   }, [node, toast])
+
+  useEffect(() => {
+    if (saveStatus === 'error' && prevSaveStatus.current !== 'error') {
+      toast(saveErrorMessage(saveError), { tone: 'error' })
+    }
+    prevSaveStatus.current = saveStatus
+  }, [saveStatus, saveError, toast])
 
   useEffect(() => {
     const onExport = () => handleExport()

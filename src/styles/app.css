@@ -3202,3 +3202,86 @@ a.app-breadcrumb-link:hover {
   color: var(--nodi-text-muted);
   font-style: italic;
 }
+
+/* ─── Recordatorio de backup ──────────────────────── */
+.backup-reminder {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-color: var(--nodi-border-warning, var(--nodi-border));
+  background: var(--nodi-tint-amber);
+  flex-wrap: wrap;
+}
+
+.backup-reminder__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-surface);
+  color: var(--nodi-warning-ink);
+}
+
+.backup-reminder__copy {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.backup-reminder__copy h2 {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--nodi-ink);
+}
+
+.backup-reminder__copy p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--nodi-text-soft);
+}
+
+.backup-reminder__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.st-backup-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--nodi-border-soft);
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-bg);
+  font-size: 12px;
+}
+
+.st-backup-status div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.st-backup-status span {
+  color: var(--nodi-text-muted);
+  font-size: 11px;
+}
+
+.st-backup-status strong {
+  color: var(--nodi-text-soft);
+  font-weight: 500;
+}
+
+.st-backup-status p {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: var(--nodi-text-muted);
+  font-size: 11px;
+}

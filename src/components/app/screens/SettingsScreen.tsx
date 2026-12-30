@@ -23,6 +23,7 @@ import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
 import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
 import { es } from '@/i18n/es'
+import { formatDateTime } from '@/lib/format'
 import {
   THEME_PREFERENCES,
   createBackupFilename,
@@ -155,6 +156,8 @@ export function SettingsScreen() {
   const settings = useWorkspaceStore((state) => state.settings)
   const summary = useWorkspaceStore((state) => state.summary)
   const breakdown = useWorkspaceStore((state) => state.breakdown)
+  const backup = useWorkspaceStore((state) => state.backup)
+  const markBackupExported = useWorkspaceStore((state) => state.markBackupExported)
   const corrupt = useWorkspaceStore((state) => state.corrupt)
   const initWorkspace = useWorkspaceStore((state) => state.init)
   const updateSettings = useWorkspaceStore((state) => state.updateSettings)
@@ -228,8 +231,10 @@ export function SettingsScreen() {
     }
     const ok = downloadTextFile(createBackupFilename(new Date(), 'backup'), result.value)
     setExporting(false)
-    if (ok) toast(localCopy.exportDone, { tone: 'success' })
-    else toast(localCopy.exportError, { tone: 'error' })
+    if (ok) {
+      markBackupExported()
+      toast(localCopy.exportDone, { tone: 'success' })
+    } else toast(localCopy.exportError, { tone: 'error' })
   }
 
   const handleCorruptDownload = () => {
@@ -577,6 +582,20 @@ export function SettingsScreen() {
               </div>
             </div>
           ) : null}
+
+          <div className="st-backup-status" aria-label={localCopy.backupStatusTitle}>
+            <div>
+              <span>{localCopy.backupLast}</span>
+              <strong>
+                {backup.lastBackupAt ? formatDateTime(backup.lastBackupAt) : localCopy.backupNever}
+              </strong>
+            </div>
+            <div>
+              <span>{localCopy.backupChanges}</span>
+              <strong>{backup.changesSinceBackup}</strong>
+            </div>
+            <p>{localCopy.backupReminderHint}</p>
+          </div>
 
           <div className="st-subsection">
             <div className="st-subhead">

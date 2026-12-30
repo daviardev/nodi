@@ -64,3 +64,13 @@ export interface LocalStorageBreakdown {
 }
 
 export type ClearDataScope = 'nodes' | 'versions' | 'playground' | 'apis' | 'all'
+
+/** Número de cambios locales entre recordatorios de backup. */
+export const BACKUP_REMINDER_THRESHOLD = 10
+
+export interface BackupStatus {
+  changesSinceBackup: number
+  lastBackupAt: string | null
+  reminderDue: boolean
+  threshold: number
+}

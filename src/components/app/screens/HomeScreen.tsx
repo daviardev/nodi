@@ -17,6 +17,7 @@ import { getTemplateById } from '@/domain/node/templates'
 import { es } from '@/i18n/es'
 import type { NodeSummary } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { BackupReminderBanner } from '../BackupReminderBanner'
 import { GuestBanner } from '../GuestBanner'
 import { ImportFileButton } from '../ImportFileButton'
 import { NodeCard } from '../NodeCard'
@@ -88,6 +89,7 @@ export function HomeScreen() {
       </header>
 
       <GuestBanner />
+      <BackupReminderBanner />
 
       {showLoading ? (
         <section className="ws-card ws-loading" aria-live="polite">

@@ -33,12 +33,14 @@ export {
 } from './quota'
 export { createBackupFilename, corruptBackupText, downloadTextFile } from './backup'
 export {
+  BACKUP_REMINDER_THRESHOLD,
   DEFAULT_WORKSPACE_SETTINGS,
   EDITOR_VIEW_IDS,
   LANGUAGES,
   THEME_PREFERENCES,
   parseWorkspaceSettings,
   workspaceSettingsSchema,
+  type BackupStatus,
   type ClearDataScope,
   type LocalDataSummary,
   type LocalStorageBreakdown,

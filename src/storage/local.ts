@@ -47,9 +47,11 @@ import {
 } from './adapter'
 import { LOCAL_STORAGE_LIMIT_BYTES, isQuotaExceededError, utf8ByteLength } from './quota'
 import {
+  BACKUP_REMINDER_THRESHOLD,
   DEFAULT_WORKSPACE_SETTINGS,
   parseWorkspaceSettings,
   workspaceSettingsSchema,
+  type BackupStatus,
   type ClearDataScope,
   type LocalDataSummary,
   type LocalStorageBreakdown,
@@ -70,6 +72,9 @@ export interface LocalState {
   templates: CustomTemplate[]
   versions: NodeVersion[]
   settings: Record<string, unknown>
+  lastBackupAt?: string | null
+  changesSinceBackup?: number
+  backupReminderDismissedAt?: number | null
 }
 
 /** Datos para guardar un nodo como plantilla personalizada local. */
@@ -108,7 +113,10 @@ const stateSchema: z.ZodType<LocalState> = z.object({
   apis: z.array(storedApiProjectSchema).default([]),
   templates: z.array(customTemplateSchema).default([]),
   versions: z.array(nodeVersionSchema).default([]),
-  settings: z.record(z.string(), z.unknown()).default({})
+  settings: z.record(z.string(), z.unknown()).default({}),
+  lastBackupAt: z.string().nullable().default(null),
+  changesSinceBackup: z.number().int().nonnegative().default(0),
+  backupReminderDismissedAt: z.number().int().nonnegative().nullable().default(null)
 })
 
 export function createEmptyLocalState(): LocalState {
@@ -120,7 +128,10 @@ export function createEmptyLocalState(): LocalState {
     apis: [],
     templates: [],
     versions: [],
-    settings: {}
+    settings: {},
+    lastBackupAt: null,
+    changesSinceBackup: 0,
+    backupReminderDismissedAt: null
   }
 }
 
@@ -338,8 +349,22 @@ export class LocalStorageAdapter implements StorageAdapter {
     return JSON.stringify(state)
   }
 
-  private commit(next: LocalState): void {
-    const serialized = this.serialize(next)
+  private commit(next: LocalState, options: { trackChange?: boolean } = {}): void {
+    const dataChanged =
+      next.nodes !== this.state.nodes ||
+      next.requests !== this.state.requests ||
+      next.environments !== this.state.environments ||
+      next.apis !== this.state.apis ||
+      next.templates !== this.state.templates ||
+      next.versions !== this.state.versions
+    const effective: LocalState =
+      dataChanged && options.trackChange !== false
+        ? {
+            ...next,
+            changesSinceBackup: (this.state.changesSinceBackup ?? 0) + 1
+          }
+        : next
+    const serialized = this.serialize(effective)
     const bytes = utf8ByteLength(serialized)
     if (bytes > this.limitBytes) {
       throw new StorageError(
@@ -363,7 +388,7 @@ export class LocalStorageAdapter implements StorageAdapter {
       )
     }
 
-    this.state = next
+    this.state = effective
   }
 
   private validateName(name: string): string {
@@ -1139,15 +1164,20 @@ export class LocalStorageAdapter implements StorageAdapter {
       )
     }
     const settings = parseWorkspaceSettings(parsed.state.settings)
-    const next: LocalState = { ...parsed.state, settings: { ...settings } }
-    this.commit(next)
+    const next: LocalState = {
+      ...parsed.state,
+      settings: { ...settings },
+      changesSinceBackup: 0,
+      backupReminderDismissedAt: null
+    }
+    this.commit(next, { trackChange: false })
     this.corrupt = null
   }
 
   async clearData(scope: ClearDataScope): Promise<void> {
     this.ensureLoaded()
     if (scope === 'all') {
-      this.commit(createEmptyLocalState())
+      this.commit(createEmptyLocalState(), { trackChange: false })
       this.corrupt = null
       return
     }
@@ -1178,5 +1208,46 @@ export class LocalStorageAdapter implements StorageAdapter {
   exportBackup(): string {
     this.ensureLoaded()
     return JSON.stringify(this.state, null, 2)
+  }
+
+  /** Marca el backup como exportado y reinicia el contador de cambios sin respaldar. */
+  markBackupExported(): void {
+    this.ensureLoaded()
+    this.commit(
+      {
+        ...this.state,
+        lastBackupAt: this.now().toISOString(),
+        changesSinceBackup: 0,
+        backupReminderDismissedAt: null
+      },
+      { trackChange: false }
+    )
+  }
+
+  /** Pospone el recordatorio de backup hasta el siguiente umbral de cambios. */
+  dismissBackupReminder(): void {
+    this.ensureLoaded()
+    this.commit(
+      {
+        ...this.state,
+        backupReminderDismissedAt: this.state.changesSinceBackup ?? 0
+      },
+      { trackChange: false }
+    )
+  }
+
+  getBackupStatus(): BackupStatus {
+    this.ensureLoaded()
+    const changesSinceBackup = this.state.changesSinceBackup ?? 0
+    const dismissedAt = this.state.backupReminderDismissedAt ?? null
+    const reminderDue =
+      changesSinceBackup >= BACKUP_REMINDER_THRESHOLD &&
+      (dismissedAt === null || changesSinceBackup >= dismissedAt + BACKUP_REMINDER_THRESHOLD)
+    return {
+      changesSinceBackup,
+      lastBackupAt: this.state.lastBackupAt ?? null,
+      reminderDue,
+      threshold: BACKUP_REMINDER_THRESHOLD
+    }
   }
 }

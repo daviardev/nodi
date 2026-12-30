@@ -99,7 +99,7 @@ test('error de red/CORS muestra reintento y CTA honesto de GitHub', async ({ pag
   await page.route('https://fallo.example.dev/**', (route) => route.abort())
   await page.getByLabel('URL de la petición').fill('https://fallo.example.dev/x')
   await page.getByRole('button', { name: 'Enviar', exact: true }).click()
-  await expect(page.getByText('No se pudo completar la petición')).toBeVisible()
+  await expect(page.locator('.pg-response-error')).toContainText('No se pudo completar la petición')
   await page.locator('.pg-response-error').getByRole('button', { name: 'Conectar GitHub' }).click()
   await expect(page.locator('.ui-dialog[open] .ui-dialog__title')).toHaveText(
     'Conectado no disponible en esta instancia'

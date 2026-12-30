@@ -36,6 +36,8 @@ export function PlaygroundScreen() {
   const setMockEnabled = usePlaygroundStore((state) => state.setMockEnabled)
   const dirty = usePlaygroundStore((state) => state.dirty)
   const sending = usePlaygroundStore((state) => state.sending)
+  const response = usePlaygroundStore((state) => state.response)
+  const responseError = usePlaygroundStore((state) => state.responseError)
   const environments = usePlaygroundStore((state) => state.environments)
   const activeEnvironmentId = usePlaygroundStore((state) => state.activeEnvironmentId)
   const sessionVariables = usePlaygroundStore((state) => state.sessionVariables)
@@ -51,6 +53,7 @@ export function PlaygroundScreen() {
   const appliedQuery = useRef(false)
   const { toast } = useToast()
 
+  const prevSending = useRef(false)
   const [saving, setSaving] = useState(false)
   const [variablesOpen, setVariablesOpen] = useState(false)
   const [snippetsOpen, setSnippetsOpen] = useState(false)
@@ -62,6 +65,24 @@ export function PlaygroundScreen() {
   useEffect(() => {
     void init()
   }, [init])
+
+  useEffect(() => {
+    if (prevSending.current && !sending) {
+      if (response) {
+        toast(`${copy.response.completed} · ${response.status}`, {
+          tone: response.responseOk ? 'success' : 'warning'
+        })
+      } else if (responseError) {
+        toast(
+          responseError.kind === 'aborted'
+            ? copy.response.abortedTitle
+            : copy.response.networkTitle,
+          { tone: responseError.kind === 'aborted' ? 'warning' : 'error' }
+        )
+      }
+    }
+    prevSending.current = sending
+  }, [sending, response, responseError, toast])
 
   useEffect(() => {
     void refreshLocalApis()

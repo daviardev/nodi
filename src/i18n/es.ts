@@ -113,6 +113,11 @@ export const es = {
         guestText:
           'Tu trabajo vive solo en este navegador. Conecta GitHub para guardarlo en la nube y sincronizar repositorios.',
         connectGithub: 'Conectar GitHub',
+        backupReminderTitle: 'Toca exportar un backup',
+        backupReminderText:
+          'Llevas {count} cambios sin respaldar. Exporta una copia para no perderlos si limpias este navegador.',
+        backupReminderExport: 'Exportar backup',
+        backupReminderLater: 'Más tarde',
         loading: 'Cargando tus nodos…',
         loadError: 'No se pudo leer el almacenamiento local.',
         retry: 'Reintentar',
@@ -474,6 +479,7 @@ export const es = {
         logs: 'Logs',
         localApiLabel: 'API',
         localEndpointLabel: 'Endpoint',
+        completed: 'Respuesta recibida',
         copyBody: 'Copiar respuesta',
         copiedBody: 'Respuesta copiada',
         copyError: 'No se pudo copiar al portapapeles.',
@@ -1145,6 +1151,11 @@ export const es = {
         guestText:
           'Tu trabajo vive solo en este navegador. No se envía nada a un servidor; conecta GitHub para guardar en la nube (cuando esté disponible).',
         connect: 'Conectar GitHub',
+        backupStatusTitle: 'Estado del backup',
+        backupLast: 'Último backup',
+        backupNever: 'Todavía no has exportado ninguno',
+        backupChanges: 'Cambios desde el backup',
+        backupReminderHint: 'Se recomienda exportar un backup cada 10 cambios.',
         backupTitle: 'Backup y restauración',
         backupText:
           'Descarga un archivo JSON con nodos, plantillas propias, peticiones, entornos, APIs y preferencias, o restaura una copia anterior.',

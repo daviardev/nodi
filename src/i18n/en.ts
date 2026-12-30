@@ -125,6 +125,11 @@ export const en: Widen<typeof es> = {
         guestText:
           'Your work lives only in this browser. Connect GitHub to save it to the cloud and sync repositories.',
         connectGithub: 'Connect GitHub',
+        backupReminderTitle: 'Time to export a backup',
+        backupReminderText:
+          'You have {count} unsaved changes. Export a copy so you do not lose them if you clear this browser.',
+        backupReminderExport: 'Export backup',
+        backupReminderLater: 'Later',
         loading: 'Loading your nodes…',
         loadError: 'Could not read local storage.',
         retry: 'Retry',
@@ -483,6 +488,7 @@ export const en: Widen<typeof es> = {
         logs: 'Logs',
         localApiLabel: 'API',
         localEndpointLabel: 'Endpoint',
+        completed: 'Response received',
         copyBody: 'Copy response',
         copiedBody: 'Response copied',
         copyError: 'Could not copy to clipboard.',
@@ -1150,6 +1156,11 @@ export const en: Widen<typeof es> = {
         guestText:
           'Your work lives only in this browser. Nothing is sent to a server; connect GitHub to save to the cloud (when available).',
         connect: 'Connect GitHub',
+        backupStatusTitle: 'Backup status',
+        backupLast: 'Last backup',
+        backupNever: 'You have not exported one yet',
+        backupChanges: 'Changes since backup',
+        backupReminderHint: 'We recommend exporting a backup every 10 changes.',
         backupTitle: 'Backup and restore',
         backupText:
           'Download a JSON file with nodes, custom templates, requests, environments, APIs and preferences, or restore an earlier copy.',
