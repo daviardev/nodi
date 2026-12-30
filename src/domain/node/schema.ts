@@ -39,3 +39,12 @@ export const nodeDocumentSchema: z.ZodType<NodeDocument> = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime()
 })
+
+export const nodeVersionSchema: z.ZodType<import('./types').NodeVersion> = z.object({
+  id: z.string().min(1),
+  nodeId: z.string().min(1),
+  name: nodeNameSchema,
+  format: formatIdSchema,
+  data: dataValueSchema,
+  createdAt: z.string().min(1)
+})

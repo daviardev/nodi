@@ -1220,3 +1220,56 @@
   line-height: 1.45;
   color: var(--nodi-text-soft);
 }
+
+/* ─── Snippets, import cURL y herramientas de respuesta ─── */
+.pg-builder-actions {
+  flex-wrap: wrap;
+}
+
+.pg-body-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.pg-body-tools .pg-format-select {
+  min-width: 110px;
+}
+
+.pg-snippet {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pg-snippet-code {
+  margin: 0;
+  max-height: 360px;
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-bg);
+  color: var(--nodi-ink);
+  font-family: var(--nodi-font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre;
+  tab-size: 2;
+}
+
+.pg-snippet-code:focus-visible {
+  outline: 2px solid var(--nodi-brand-ring-soft);
+  outline-offset: 2px;
+}
+
+.pg-curl-import {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pg-curl-import .pg-body-textarea {
+  min-height: 150px;
+}

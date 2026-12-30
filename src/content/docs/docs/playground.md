@@ -42,3 +42,11 @@ Las APIs que creas en [`/app/apis`](/app/apis) se pueden ejecutar en local desde
 3. Pulsa **Enviar**: Nodi detecta la URL local del mismo origen, resuelve la API por slug y ejecuta el endpoint en **sandbox** con validación de entrada.
 
 Puedes cambiar el método o editar la URL a mano (`/api/d/pedidos-api/pedidos/2`). La respuesta muestra el estado real del flujo (200, 201, 204, 400, 404, 405…), el cuerpo serializado según el formato y una pestaña **Traza** con el resultado de cada paso y los logs. Los cambios hechos durante la ejecución no se guardan en tus nodos.
+
+
+## Snippets, importar cURL y respuesta
+
+- **Código:** genera la petición actual con las variables ya resueltas en formato **cURL**, **fetch** o **JavaScript** y cópiala al portapapeles.
+- **Importar cURL:** pega un comando `curl` habitual (`-X`, `-H`, `-d`, `--url`, `-u`, etc.) y se cargan método, URL, headers, auth y cuerpo en la petición actual.
+- **Copiar / descargar respuesta:** desde la barra del cuerpo puedes copiar la respuesta o descargarla como archivo (`.json`, `.toml`, `.xml`, `.csv` o `.txt`).
+- La petición guardada sigue viviendo solo en este navegador; los snippets se generan al vuelo con el entorno activo y las variables de sesión.

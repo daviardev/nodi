@@ -1,13 +1,24 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Save, Send, SlidersHorizontal, Square } from 'lucide-react'
+import { Code2, Save, Send, SlidersHorizontal, Square, Terminal } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { Dialog } from '@/components/ui/Dialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
+import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
-import { HTTP_METHODS, type RequestMethod } from '@/domain/request'
+import {
+  HTTP_METHODS,
+  buildCurlSnippet,
+  buildFetchSnippet,
+  buildJsSnippet,
+  buildVariables,
+  parseCurlCommand,
+  type RequestMethod
+} from '@/domain/request'
 import { es } from '@/i18n/es'
+import { prepareRequest } from '@/runtime/request-runner'
 import { usePlaygroundStore } from '@/stores/playground'
 import { PlaygroundSidebar } from './PlaygroundSidebar'
 import { RequestConfig } from './RequestConfig'
@@ -24,6 +35,7 @@ export function PlaygroundScreen() {
   const sending = usePlaygroundStore((state) => state.sending)
   const environments = usePlaygroundStore((state) => state.environments)
   const activeEnvironmentId = usePlaygroundStore((state) => state.activeEnvironmentId)
+  const sessionVariables = usePlaygroundStore((state) => state.sessionVariables)
   const init = usePlaygroundStore((state) => state.init)
   const updateCurrent = usePlaygroundStore((state) => state.updateCurrent)
   const setActiveEnvironment = usePlaygroundStore((state) => state.setActiveEnvironment)
@@ -38,6 +50,11 @@ export function PlaygroundScreen() {
 
   const [saving, setSaving] = useState(false)
   const [variablesOpen, setVariablesOpen] = useState(false)
+  const [snippetsOpen, setSnippetsOpen] = useState(false)
+  const [snippetLang, setSnippetLang] = useState<'curl' | 'fetch' | 'js'>('curl')
+  const [importOpen, setImportOpen] = useState(false)
+  const [curlText, setCurlText] = useState('')
+  const [curlError, setCurlError] = useState<string | null>(null)
 
   useEffect(() => {
     void init()
@@ -96,6 +113,66 @@ export function PlaygroundScreen() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [handleSave, send])
 
+  const snippet = useMemo(() => {
+    if (!snippetsOpen) return { ok: false as const }
+    const sessionMap: Record<string, string> = {}
+    for (const row of sessionVariables) {
+      if (!row.enabled) continue
+      const key = row.key.trim()
+      if (key.length > 0) sessionMap[key] = row.value
+    }
+    const active =
+      environments.find((environment) => environment.id === activeEnvironmentId) ?? null
+    const prepared = prepareRequest(current, buildVariables(active, sessionMap))
+    if (!prepared.ok) return { ok: false as const }
+    const request = {
+      method: prepared.value.method,
+      url: prepared.value.url,
+      headers: prepared.value.headers,
+      body: prepared.value.body
+    }
+    return {
+      ok: true as const,
+      text:
+        snippetLang === 'curl'
+          ? buildCurlSnippet(request)
+          : snippetLang === 'fetch'
+            ? buildFetchSnippet(request)
+            : buildJsSnippet(request)
+    }
+  }, [snippetsOpen, current, environments, activeEnvironmentId, sessionVariables, snippetLang])
+
+  const handleCopySnippet = async () => {
+    if (!snippet.ok) return
+    try {
+      await navigator.clipboard.writeText(snippet.text)
+      toast(copy.snippetsCopied, { tone: 'success' })
+    } catch {
+      toast(copy.snippetsError, { tone: 'error' })
+    }
+  }
+
+  const handleImportCurl = () => {
+    const parsed = parseCurlCommand(curlText)
+    if (!parsed.ok) {
+      setCurlError(`${copy.importCurlError} ${parsed.error}`)
+      return
+    }
+    updateCurrent({
+      method: parsed.value.method,
+      url: parsed.value.url,
+      params: [],
+      headers: parsed.value.headers,
+      body: parsed.value.body,
+      auth: parsed.value.auth,
+      name: parsed.value.name
+    })
+    setImportOpen(false)
+    setCurlText('')
+    setCurlError(null)
+    toast(copy.importCurlDone, { tone: 'success' })
+  }
+
   const environmentOptions = [
     { value: '', label: copy.envNone },
     ...environments.map((environment) => ({ value: environment.id, label: environment.name }))
@@ -145,6 +222,26 @@ export function PlaygroundScreen() {
                   {saveLabel ? (
                     <span className={`pg-dirty${dirty ? ' is-dirty' : ''}`}>{saveLabel}</span>
                   ) : null}
+                  <Button
+                    variant="ghost"
+                    icon={<Terminal size={15} aria-hidden="true" />}
+                    onClick={() => {
+                      setCurlError(null)
+                      setImportOpen(true)
+                    }}
+                  >
+                    {copy.importCurl}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    icon={<Code2 size={15} aria-hidden="true" />}
+                    onClick={() => {
+                      setSnippetLang('curl')
+                      setSnippetsOpen(true)
+                    }}
+                  >
+                    {copy.snippetsButton}
+                  </Button>
                   <Button
                     variant="secondary"
                     icon={<Save size={15} aria-hidden="true" />}
@@ -228,6 +325,90 @@ export function PlaygroundScreen() {
       )}
 
       <VariablesSheet open={variablesOpen} onClose={() => setVariablesOpen(false)} />
+
+      <Dialog
+        open={snippetsOpen}
+        onClose={() => setSnippetsOpen(false)}
+        title={copy.snippetsTitle}
+        description={copy.snippetsDescription}
+        size="lg"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setSnippetsOpen(false)}>
+              {es.common.close}
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!snippet.ok}
+              onClick={() => void handleCopySnippet()}
+            >
+              {copy.snippetsCopy}
+            </Button>
+          </>
+        }
+      >
+        <div className="pg-snippet">
+          <Tabs
+            label={copy.snippetsTitle}
+            items={[
+              { id: 'curl', label: copy.snippets.curl },
+              { id: 'fetch', label: copy.snippets.fetch },
+              { id: 'js', label: copy.snippets.js }
+            ]}
+            value={snippetLang}
+            onChange={(id) => setSnippetLang(id as 'curl' | 'fetch' | 'js')}
+          />
+          {snippet.ok ? (
+            <pre className="pg-snippet-code" tabIndex={0}>
+              <code>{snippet.text}</code>
+            </pre>
+          ) : (
+            <p className="pg-tab-hint">{copy.snippetsError}</p>
+          )}
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        title={copy.importCurlTitle}
+        description={copy.importCurlDescription}
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setImportOpen(false)}>
+              {es.common.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              onClick={handleImportCurl}
+              disabled={curlText.trim().length === 0}
+            >
+              {copy.importCurlSubmit}
+            </Button>
+          </>
+        }
+      >
+        <div className="pg-curl-import">
+          <textarea
+            className="ui-input pg-body-textarea"
+            aria-label={copy.importCurlTitle}
+            placeholder={copy.importCurlPlaceholder}
+            value={curlText}
+            onChange={(event) => {
+              setCurlText(event.target.value)
+              setCurlError(null)
+            }}
+            rows={7}
+            spellCheck={false}
+          />
+          {curlError ? (
+            <p className="ui-field__error" role="alert">
+              {curlError}
+            </p>
+          ) : null}
+        </div>
+      </Dialog>
     </div>
   )
 }

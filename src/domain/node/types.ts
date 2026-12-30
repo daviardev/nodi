@@ -33,3 +33,13 @@ export interface NodeDocument {
 }
 
 export const NODE_NAME_MAX_LENGTH = 120
+
+/** Snapshot local de un nodo para el historial de versiones (`nodi:v1`). */
+export interface NodeVersion {
+  id: string
+  nodeId: string
+  name: string
+  format: FormatId
+  data: DataValue
+  createdAt: string
+}

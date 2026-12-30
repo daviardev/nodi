@@ -1,8 +1,13 @@
 import { z } from 'zod'
-import { nodeDocumentSchema, formatIdSchema, nodeNameSchema } from '@/domain/node/schema'
+import {
+  formatIdSchema,
+  nodeDocumentSchema,
+  nodeNameSchema,
+  nodeVersionSchema
+} from '@/domain/node/schema'
 import { validateTree } from '@/domain/node/tree-ops'
 import { customTemplateSchema, type CustomTemplate } from '@/domain/node/templates'
-import type { DataValue, FormatId, NodeDocument } from '@/domain/node/types'
+import type { DataValue, FormatId, NodeDocument, NodeVersion } from '@/domain/node/types'
 import { deepCloneValue } from '@/domain/node/value'
 import { createDefaultEnvironment, createDefaultRequest } from '@/domain/request/types'
 import { environmentSchema, savedRequestSchema } from '@/domain/request/schema'
@@ -52,6 +57,7 @@ import {
 
 export const LOCAL_STORAGE_KEY = 'nodi:v1'
 export const CURRENT_LOCAL_VERSION = 1
+export const NODE_VERSION_LIMIT = 20
 
 /** Estado persistido en `nodi:v1` (AGENTS.md §7.4). */
 export interface LocalState {
@@ -61,6 +67,7 @@ export interface LocalState {
   environments: Environment[]
   apis: StoredApiProject[]
   templates: CustomTemplate[]
+  versions: NodeVersion[]
   settings: Record<string, unknown>
 }
 
@@ -99,6 +106,7 @@ const stateSchema: z.ZodType<LocalState> = z.object({
   environments: z.array(environmentSchema).default([]),
   apis: z.array(storedApiProjectSchema).default([]),
   templates: z.array(customTemplateSchema).default([]),
+  versions: z.array(nodeVersionSchema).default([]),
   settings: z.record(z.string(), z.unknown()).default({})
 })
 
@@ -110,6 +118,7 @@ export function createEmptyLocalState(): LocalState {
     environments: [],
     apis: [],
     templates: [],
+    versions: [],
     settings: {}
   }
 }
@@ -464,7 +473,83 @@ export class LocalStorageAdapter implements StorageAdapter {
     if (!exists) {
       throw new StorageError('node_not_found', 'El nodo no existe.')
     }
-    this.commit({ ...this.state, nodes: this.state.nodes.filter((item) => item.id !== id) })
+    this.commit({
+      ...this.state,
+      nodes: this.state.nodes.filter((item) => item.id !== id),
+      versions: this.state.versions.filter((item) => item.nodeId !== id)
+    })
+  }
+
+  private pushNodeVersion(
+    versions: NodeVersion[],
+    node: Pick<NodeDocument, 'id' | 'name' | 'format' | 'data'>
+  ): NodeVersion[] {
+    const version: NodeVersion = {
+      id: this.newId(),
+      nodeId: node.id,
+      name: node.name,
+      format: node.format,
+      data: deepCloneValue(node.data),
+      createdAt: this.now().toISOString()
+    }
+    const forNode = versions.filter((item) => item.nodeId === node.id)
+    const others = versions.filter((item) => item.nodeId !== node.id)
+    const nextForNode = [...forNode, version].slice(-NODE_VERSION_LIMIT)
+    return [...others, ...nextForNode]
+  }
+
+  async listNodeVersions(nodeId: string): Promise<NodeVersion[]> {
+    this.ensureLoaded()
+    return this.state.versions
+      .filter((item) => item.nodeId === nodeId)
+      .map((item) => cloneJson(item))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id))
+  }
+
+  /** Guarda una versión manual del estado actual del nodo (máx. 20 por nodo). */
+  async createNodeVersion(nodeId: string): Promise<NodeVersion> {
+    this.ensureLoaded()
+    const node = this.state.nodes.find((item) => item.id === nodeId)
+    if (!node) throw new StorageError('node_not_found', 'El nodo no existe.')
+    const versions = this.pushNodeVersion(this.state.versions, node)
+    const latest = versions.filter((item) => item.nodeId === nodeId).at(-1)
+    if (!latest) throw new StorageError('invalid_input', 'No se pudo guardar la versión.')
+    this.commit({ ...this.state, versions })
+    return cloneJson(latest)
+  }
+
+  /** Restaura una versión; guarda antes una copia de seguridad del estado actual. */
+  async restoreNodeVersion(versionId: string): Promise<NodeDocument> {
+    this.ensureLoaded()
+    const version = this.state.versions.find((item) => item.id === versionId)
+    if (!version) throw new StorageError('node_not_found', 'La versión no existe.')
+    const index = this.state.nodes.findIndex((item) => item.id === version.nodeId)
+    if (index === -1) throw new StorageError('node_not_found', 'El nodo no existe.')
+    const current = this.state.nodes[index] as NodeDocument
+    const timestamp = this.now().toISOString()
+    const restored: NodeDocument = {
+      ...cloneNode(current),
+      name: this.validateName(version.name),
+      format: this.validateFormat(version.format),
+      data: this.validateData(version.data),
+      updatedAt: timestamp
+    }
+    const nodes = [...this.state.nodes]
+    nodes[index] = restored
+    const versions = this.pushNodeVersion(this.state.versions, current)
+    this.commit({ ...this.state, nodes, versions })
+    return cloneNode(restored)
+  }
+
+  async deleteNodeVersion(versionId: string): Promise<void> {
+    this.ensureLoaded()
+    if (!this.state.versions.some((item) => item.id === versionId)) {
+      throw new StorageError('node_not_found', 'La versión no existe.')
+    }
+    this.commit({
+      ...this.state,
+      versions: this.state.versions.filter((item) => item.id !== versionId)
+    })
   }
 
   async listRequests(): Promise<SavedRequest[]> {
@@ -1050,7 +1135,7 @@ export class LocalStorageAdapter implements StorageAdapter {
       return
     }
     if (scope === 'nodes') {
-      this.commit({ ...this.state, nodes: [] })
+      this.commit({ ...this.state, nodes: [], versions: [] })
       return
     }
     if (scope === 'playground') {

@@ -2591,6 +2591,63 @@ a.app-breadcrumb-link:hover {
   font-size: 11px;
 }
 
+/* ─── Historial de versiones ──────────────────────── */
+.ed-history {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ed-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ed-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-bg);
+}
+
+.ed-history-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ed-history-info strong {
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ed-history-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--nodi-text-muted);
+}
+
+.ed-history-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
 /* ─── Vista de grafo ──────────────────────────────── */
 .graph-view {
   display: flex;

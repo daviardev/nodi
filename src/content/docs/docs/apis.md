@@ -70,3 +70,11 @@ Si una cadena es exactamente una expresión, devuelve el valor tipado (número, 
 - Si un paso falla sin `continueOnError`, el flujo se detiene y responde 500 con `{ error: { code, message } }` (504 para timeouts).
 - Si el flujo termina sin `response`, se devuelve 200 con `{ ok: true, data: <última salida> }` y un aviso en logs.
 - Las pruebas y las llamadas locales del Playground usan un **sandbox** en memoria: los nodos locales no se modifican.
+
+
+## Exportar, importar y OpenAPI
+
+- **Exportar API:** descarga un backup JSON portable (`<slug>.nodi-api.json`) con la configuración de la API y todos sus endpoints (entrada, flujos y respuesta), sin ids ni fechas.
+- **Importar API:** en `/app/apis`, el botón **Importar API** carga un backup `.nodi-api.json`. Si el slug ya existe se crea con un sufijo único (`-2`, `-3`…) y los endpoints se validan igual que al crearlos a mano.
+- **Exportar OpenAPI:** genera `<slug>.openapi.json` (OpenAPI 3.0.3) con rutas, parámetros de path/query/header, `requestBody` y respuestas, listo para Postman, Swagger UI u otros generadores. Las rutas usan `{param}` en OpenAPI; en Nodi se escriben como `:param`.
+- **Historial de pruebas:** la pestaña **Probar** guarda en memoria las últimas 5 ejecuciones por endpoint (hora, estado, duración y resultado) para volver a ver cualquiera de ellas.

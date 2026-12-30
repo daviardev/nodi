@@ -23,14 +23,14 @@ Los cambios se guardan al instante en `nodi:v1.settings` y se aplican también t
 
 ### Backup y restauración
 
-- **Exportar backup:** descarga `nodi-backup-<fecha>.json` con nodos, peticiones, entornos, APIs, plantillas propias y preferencias.
+- **Exportar backup:** descarga `nodi-backup-<fecha>.json` con nodos, historial de versiones, peticiones, entornos, APIs, plantillas propias y preferencias.
 - **Restaurar backup:** valida el archivo JSON, muestra un resumen de lo que contiene y pide confirmación antes de reemplazar **todos** los datos locales. Si el backup supera la cuota de 5 MB no se aplica nada.
 
 ### Gestión de datos
 
 Puedes borrar por ámbitos (con confirmación y sin tocar el resto):
 
-- Todos los **nodos** (las plantillas propias se conservan).
+- Todos los **nodos** y su historial de versiones (las plantillas propias se conservan).
 - Los datos del **Playground** (peticiones y entornos).
 - Todas las **APIs locales** y sus endpoints.
 - **Todos los datos locales**, incluidas plantillas propias y preferencias (deja el workspace como recién abierto).

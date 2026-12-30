@@ -301,6 +301,27 @@ export const es = {
       envLabel: 'Entorno',
       envNone: 'Sin entorno',
       variablesButton: 'Variables y entornos',
+      snippetsButton: 'Código',
+      snippetsTitle: 'Código de la petición',
+      snippetsDescription:
+        'Genera la petición actual con las variables ya resueltas para copiarla en tu terminal o proyecto.',
+      snippetsCopy: 'Copiar código',
+      snippetsCopied: 'Código copiado',
+      snippetsError: 'Completa una URL válida para generar el código.',
+      snippets: {
+        curl: 'cURL',
+        fetch: 'fetch',
+        js: 'JavaScript'
+      },
+      importCurl: 'Importar cURL',
+      importCurlTitle: 'Importar desde cURL',
+      importCurlDescription:
+        'Pega un comando curl con -X, -H, -d, --url o -u y se cargará en la petición actual.',
+      importCurlPlaceholder:
+        'curl -X POST https://api.ejemplo.dev/items -H \'Content-Type: application/json\' -d \'{"nombre":"Ana"}\'',
+      importCurlSubmit: 'Importar petición',
+      importCurlError: 'No se pudo interpretar el comando cURL.',
+      importCurlDone: 'Petición importada desde cURL',
       methodLabel: 'Método HTTP',
       urlLabel: 'URL de la petición',
       urlPlaceholder: 'https://api.ejemplo.dev/recurso',
@@ -425,7 +446,13 @@ export const es = {
         traceEmpty: 'Sin pasos ejecutados.',
         logs: 'Logs',
         localApiLabel: 'API',
-        localEndpointLabel: 'Endpoint'
+        localEndpointLabel: 'Endpoint',
+        copyBody: 'Copiar respuesta',
+        copiedBody: 'Respuesta copiada',
+        copyError: 'No se pudo copiar al portapapeles.',
+        downloadBody: 'Descargar respuesta',
+        downloadedBody: 'Respuesta descargada',
+        downloadError: 'No se pudo descargar la respuesta.'
       },
       shortcuts: {
         sendHint: '⌘+Enter para enviar',
@@ -461,6 +488,8 @@ export const es = {
         template: 'Desde plantilla',
         saveTemplate: 'Guardar plantilla',
         saveTemplateTitle: 'Guardar este nodo como plantilla personalizada',
+        history: 'Historial',
+        historyTitle: 'Historial de versiones del nodo',
         retrySave: 'Reintentar guardado',
         sidePanel: 'Vista previa y problemas',
         addField: 'Añadir campo',
@@ -582,6 +611,26 @@ export const es = {
         loading: 'Cargando editor de código…',
         loadError: 'No se pudo cargar el editor de código. Recarga la página e inténtalo de nuevo.'
       },
+      history: {
+        title: 'Historial de versiones',
+        description:
+          'Guarda copias del nodo en este navegador y restaura una versión anterior cuando quieras. Se conservan las últimas 20 versiones.',
+        save: 'Guardar versión actual',
+        saving: 'Guardando…',
+        saved: 'Versión guardada',
+        saveError: 'No se pudo guardar la versión.',
+        quotaError: 'No queda espacio en este navegador. Exporta un backup o elimina algún nodo.',
+        emptyTitle: 'Sin versiones guardadas',
+        emptyText: 'Pulsa «Guardar versión actual» para crear tu primera copia de seguridad.',
+        restore: 'Restaurar',
+        restoring: 'Restaurando…',
+        restored: 'Versión restaurada',
+        restoreError: 'No se pudo restaurar la versión.',
+        delete: 'Eliminar versión',
+        deleted: 'Versión eliminada',
+        deleteError: 'No se pudo eliminar la versión.',
+        versionLabel: 'Versión'
+      },
       graph: {
         ariaLabel: 'Grafo del nodo',
         hint: 'Cada nodo es un dato. Haz clic en un nodo con hijos para plegarlo o desplegarlo; arrastra el lienzo para moverte.',
@@ -647,6 +696,14 @@ export const es = {
         'Diseña endpoints con flujos visuales y pruébalos en local. Publicar una URL requiere conectar GitHub.',
       newApi: 'Nueva API',
       generateCrud: 'Generar CRUD desde nodo',
+      importApi: 'Importar API',
+      imported: 'API importada',
+      importError: 'No se pudo importar el archivo.',
+      exportApi: 'Exportar API',
+      exported: 'API exportada como JSON',
+      exportOpenApi: 'Exportar OpenAPI',
+      exportedOpenApi: 'OpenAPI exportado',
+      exportError: 'No se pudo exportar la API.',
       loading: 'Cargando APIs…',
       loadError: 'No se pudieron cargar las APIs.',
       retry: 'Reintentar',
@@ -921,7 +978,11 @@ export const es = {
         traceError: 'error',
         invalidJson: 'JSON no válido en',
         success: 'Flujo ejecutado',
-        error: 'El flujo terminó con error'
+        error: 'El flujo terminó con error',
+        historyTitle: 'Últimas pruebas',
+        historyShow: 'Ver resultado',
+        historyAt: 'Hora',
+        historyEmpty: 'Sin pruebas todavía'
       },
       toasts: { copied: 'Copiado ✓', copyError: 'No se pudo copiar' }
     },

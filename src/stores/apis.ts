@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import {
   generateCrudEndpoints,
+  parseApiExportBundle,
   slugifyResource,
   type ApiEndpoint,
   type ApiEndpointPatch,
@@ -26,6 +27,12 @@ export type ApisErrorCode = StorageErrorCode | 'unknown'
 export type ApisResult<T> =
   { ok: true; value: T } | { ok: false; code: ApisErrorCode; message: string }
 
+export interface ApiTestRun {
+  at: string
+  request: EndpointRequestData
+  result: RunResult
+}
+
 export interface ApisState {
   status: 'idle' | 'loading' | 'ready' | 'error'
   loadError: string | null
@@ -35,6 +42,7 @@ export interface ApisState {
   currentStatus: 'idle' | 'loading' | 'ready' | 'not_found' | 'error'
   currentApi: StoredApiProject | null
   currentEndpointId: string | null
+  testHistory: Record<string, ApiTestRun[]>
 
   init: () => Promise<void>
   refreshList: () => Promise<void>
@@ -45,6 +53,7 @@ export interface ApisState {
   updateApi: (id: string, patch: ApiProjectPatch) => Promise<ApisResult<StoredApiProject>>
   deleteApi: (id: string) => Promise<ApisResult<void>>
   duplicateApi: (id: string) => Promise<ApisResult<StoredApiProject>>
+  importApi: (text: string) => Promise<ApisResult<StoredApiProject>>
   generateCrud: (
     nodeId: string,
     overrides?: { name?: string; slug?: string }
@@ -138,6 +147,7 @@ export function createApisStore(deps: ApisStoreDeps = {}) {
       currentStatus: 'idle',
       currentApi: null,
       currentEndpointId: null,
+      testHistory: {},
 
       async init() {
         if (get().status === 'loading' || get().status === 'ready') return
@@ -235,6 +245,46 @@ export function createApisStore(deps: ApisStoreDeps = {}) {
           })
           try {
             for (const endpoint of source.endpoints) {
+              await adapter.createEndpoint(created.id, {
+                name: endpoint.name,
+                method: endpoint.method,
+                path: endpoint.path,
+                input: clone(endpoint.input),
+                steps: clone(endpoint.steps),
+                response: clone(endpoint.response),
+                published: false
+              })
+            }
+          } catch (error) {
+            await adapter.deleteApi(created.id).catch(() => undefined)
+            throw error
+          }
+          await refreshList()
+          const complete = await adapter.getApi(created.id)
+          return toResult(complete ?? created)
+        } catch (error) {
+          return fromError(error)
+        }
+      },
+
+      async importApi(text) {
+        const parsed = parseApiExportBundle(text)
+        if (!parsed.ok) {
+          return { ok: false, code: 'invalid_input', message: parsed.error }
+        }
+        try {
+          const adapter = getAdapter()
+          const taken = get().apis.map((item) => item.slug)
+          const slug = makeUniqueApiSlug(parsed.value.api.slug, taken)
+          const created = await adapter.createApi({
+            name: parsed.value.api.name,
+            slug,
+            description: parsed.value.api.description,
+            corsOrigins: parsed.value.api.corsOrigins,
+            rateLimitPerMin: parsed.value.api.rateLimitPerMin
+          })
+          try {
+            for (const endpoint of parsed.value.endpoints) {
               await adapter.createEndpoint(created.id, {
                 name: endpoint.name,
                 method: endpoint.method,
@@ -363,9 +413,20 @@ export function createApisStore(deps: ApisStoreDeps = {}) {
         const started = Date.now()
         const result = await runEndpointRequestLocal(endpoint, request, { adapter })
         const durationMs = Math.max(0, Date.now() - started)
+        const entry: ApiTestRun = {
+          at: new Date().toISOString(),
+          request: clone(request),
+          result
+        }
+        set((state) => ({
+          testHistory: {
+            ...state.testHistory,
+            [endpoint.id]: [entry, ...(state.testHistory[endpoint.id] ?? [])].slice(0, 5)
+          }
+        }))
         try {
           await adapter.recordEndpointRun(endpoint.id, {
-            at: new Date().toISOString(),
+            at: entry.at,
             status: result.status,
             durationMs
           })
@@ -392,6 +453,7 @@ export function resetApisStore(): void {
     nodes: [],
     currentStatus: 'idle',
     currentApi: null,
-    currentEndpointId: null
+    currentEndpointId: null,
+    testHistory: {}
   })
 }

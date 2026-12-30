@@ -6,22 +6,27 @@ import {
   BookmarkPlus,
   Code2,
   Download,
+  History,
   LayoutTemplate,
   ListTree,
   Network,
   PanelRight,
   Redo2,
   Table2,
+  Trash2,
   Undo2
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { EmptyState } from '@/components/ui/EmptyState'
+import { IconButton } from '@/components/ui/IconButton'
 import { Sheet } from '@/components/ui/Sheet'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { serializeFormat } from '@/domain/formats'
 import { BUILT_IN_TEMPLATES } from '@/domain/node/templates'
-import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
+import { FORMAT_IDS, type FormatId, type NodeVersion } from '@/domain/node/types'
 import { es } from '@/i18n/es'
+import { formatDateTime } from '@/lib/format'
 import { buildExportFile } from '@/lib/node-io'
 import { formatBytes, downloadTextFile, utf8ByteLength } from '@/storage'
 import { useEditorStore } from '@/stores/editor'
@@ -76,6 +81,10 @@ export function NodeEditorScreen() {
   const redo = useEditorStore((state) => state.redo)
   const flushSave = useEditorStore((state) => state.flushSave)
   const openCreateSheet = useWorkspaceStore((state) => state.openCreateSheet)
+  const listNodeVersions = useWorkspaceStore((state) => state.listNodeVersions)
+  const createNodeVersion = useWorkspaceStore((state) => state.createNodeVersion)
+  const restoreNodeVersion = useWorkspaceStore((state) => state.restoreNodeVersion)
+  const deleteNodeVersion = useWorkspaceStore((state) => state.deleteNodeVersion)
   const defaultEditorView = useWorkspaceStore((state) => state.settings.defaultEditorView)
   const { toast } = useToast()
 
@@ -85,6 +94,10 @@ export function NodeEditorScreen() {
   const [sideOpen, setSideOpen] = useState(false)
   const [pendingFormat, setPendingFormat] = useState<PendingFormatChange | null>(null)
   const [templateOpen, setTemplateOpen] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const [versions, setVersions] = useState<NodeVersion[]>([])
+  const [historyLoading, setHistoryLoading] = useState(false)
+  const [historyBusy, setHistoryBusy] = useState<string | null>(null)
   const [nameDraft, setNameDraft] = useState('')
   const [nameError, setNameError] = useState<string | null>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
@@ -117,6 +130,69 @@ export function NodeEditorScreen() {
     if (!node) return null
     return serializeFormat(node.format, node.data, { nodeName: node.name })
   }, [node])
+
+  const loadVersions = useCallback(
+    async (targetId: string) => {
+      setHistoryLoading(true)
+      const result = await listNodeVersions(targetId)
+      setHistoryLoading(false)
+      setVersions(result.ok ? result.value : [])
+    },
+    [listNodeVersions]
+  )
+
+  const openHistory = useCallback(async () => {
+    if (!node) return
+    await flushSave()
+    setHistoryOpen(true)
+    await loadVersions(node.id)
+  }, [node, flushSave, loadVersions])
+
+  const handleSaveVersion = async () => {
+    if (!node || historyBusy) return
+    setHistoryBusy('save')
+    await flushSave()
+    const result = await createNodeVersion(node.id)
+    setHistoryBusy(null)
+    if (result.ok) {
+      toast(editorCopy.history.saved, { tone: 'success' })
+      await loadVersions(node.id)
+    } else if (result.code === 'quota_exceeded') {
+      toast(editorCopy.history.quotaError, { tone: 'error' })
+    } else {
+      toast(editorCopy.history.saveError, { tone: 'error' })
+    }
+  }
+
+  const handleRestoreVersion = async (version: NodeVersion) => {
+    if (!node || historyBusy) return
+    setHistoryBusy(version.id)
+    await flushSave()
+    const result = await restoreNodeVersion(version.id)
+    if (result.ok) {
+      await loadNode(node.id)
+      toast(editorCopy.history.restored, { tone: 'success' })
+    } else if (result.code === 'quota_exceeded') {
+      toast(editorCopy.history.quotaError, { tone: 'error' })
+    } else {
+      toast(editorCopy.history.restoreError, { tone: 'error' })
+    }
+    setHistoryBusy(null)
+    await loadVersions(node.id)
+  }
+
+  const handleDeleteVersion = async (version: NodeVersion) => {
+    if (!node || historyBusy) return
+    setHistoryBusy(version.id)
+    const result = await deleteNodeVersion(version.id)
+    setHistoryBusy(null)
+    if (result.ok) {
+      toast(editorCopy.history.deleted, { tone: 'success' })
+      await loadVersions(node.id)
+    } else {
+      toast(editorCopy.history.deleteError, { tone: 'error' })
+    }
+  }
 
   const handleExport = useCallback(() => {
     if (!node) return
@@ -359,6 +435,14 @@ export function NodeEditorScreen() {
           </Button>
           <Button
             variant="secondary"
+            icon={<History size={15} aria-hidden="true" />}
+            onClick={() => void openHistory()}
+            title={copy.actions.historyTitle}
+          >
+            {copy.actions.history}
+          </Button>
+          <Button
+            variant="secondary"
             icon={<BookmarkPlus size={15} aria-hidden="true" />}
             onClick={async () => {
               await flushSave()
@@ -472,6 +556,71 @@ export function NodeEditorScreen() {
       />
 
       <SaveTemplateDialog open={templateOpen} node={node} onClose={() => setTemplateOpen(false)} />
+
+      <Sheet
+        open={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        title={editorCopy.history.title}
+        description={editorCopy.history.description}
+        side="right"
+      >
+        <div className="ed-history">
+          <Button
+            variant="secondary"
+            icon={<History size={15} aria-hidden="true" />}
+            loading={historyBusy === 'save'}
+            disabled={historyBusy !== null}
+            onClick={() => void handleSaveVersion()}
+          >
+            {editorCopy.history.save}
+          </Button>
+          {historyLoading ? (
+            <p className="ws-muted" aria-live="polite">
+              {editorCopy.loading}
+            </p>
+          ) : versions.length === 0 ? (
+            <EmptyState title={editorCopy.history.emptyTitle} text={editorCopy.history.emptyText} />
+          ) : (
+            <ul className="ed-history-list">
+              {versions.map((version) => (
+                <li key={version.id} className="ed-history-item">
+                  <div className="ed-history-info">
+                    <strong>{version.name}</strong>
+                    <span className="ed-history-meta">
+                      <span className="ws-format-pill" data-format={version.format}>
+                        <span className="ws-format-dot" aria-hidden="true" />
+                        {es.common.formats[version.format]}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <time dateTime={version.createdAt}>{formatDateTime(version.createdAt)}</time>
+                    </span>
+                  </div>
+                  <div className="ed-history-actions">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      loading={historyBusy === version.id}
+                      disabled={historyBusy !== null}
+                      onClick={() => void handleRestoreVersion(version)}
+                    >
+                      {editorCopy.history.restore}
+                    </Button>
+                    <IconButton
+                      label={editorCopy.history.delete}
+                      size="sm"
+                      variant="danger"
+                      disabled={historyBusy !== null}
+                      onClick={() => void handleDeleteVersion(version)}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                    </IconButton>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Sheet>
     </div>
   )
 }

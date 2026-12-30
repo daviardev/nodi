@@ -12,6 +12,7 @@ export {
 export {
   CURRENT_LOCAL_VERSION,
   LOCAL_STORAGE_KEY,
+  NODE_VERSION_LIMIT,
   LocalStorageAdapter,
   createEmptyLocalState,
   migrateLocalState,

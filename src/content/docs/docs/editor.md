@@ -31,6 +31,7 @@ En pantallas grandes hay un panel lateral con la vista previa serializada y los 
 - **Importar archivo:** crea un nodo nuevo en el formato detectado por la extensión y muestra avisos si hubo pérdidas.
 - **Desde plantilla:** crea un nodo nuevo a partir de una plantilla sin salir del editor.
 - **Guardar plantilla:** guarda el nodo actual como plantilla local reutilizable (con nombre y descripción) en **Plantillas → Mis plantillas**.
+- **Historial:** guarda versiones del nodo en `nodi:v1` (se conservan las últimas 20), restaura una versión anterior (antes guarda una copia de seguridad automática del estado actual) o elimina versiones. Las versiones se incluyen en el backup y cuentan para el límite de 5 MB.
 
 ## Huella de almacenamiento
 

@@ -9,9 +9,11 @@ import { buildSamplePath, buildSampleRequest } from '@/domain/api'
 import type { ApiEndpoint, EndpointRequestData } from '@/domain/api/types'
 import type { RunResult } from '@/domain/flows/types'
 import { es } from '@/i18n/es'
+import { useApisStore } from '@/stores/apis'
 import { JsonTextarea } from './JsonTextarea'
 
 const copy = es.app.apis.test
+const EMPTY_HISTORY: import('@/stores/apis').ApiTestRun[] = []
 
 export interface EndpointTestTabProps {
   endpoint: ApiEndpoint
@@ -80,6 +82,8 @@ function utf8Size(text: string): number {
 }
 
 export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
+  const endpointHistory = useApisStore((state) => state.testHistory[endpoint.id])
+  const history = endpointHistory ?? EMPTY_HISTORY
   const [sample, setSample] = useState(() => sampleState(endpoint))
   const [sampleVersion, setSampleVersion] = useState(0)
   const [errors, setErrors] = useState<Record<string, string | null>>({})
@@ -354,6 +358,38 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
       ) : (
         <EmptyState className="ws-card" title={copy.title} text={copy.emptyText} />
       )}
+      {history.length > 0 ? (
+        <section className="ap-panel ap-test-history" aria-labelledby="ap-test-history-title">
+          <header className="ap-panel-head">
+            <h2 id="ap-test-history-title">{copy.historyTitle}</h2>
+          </header>
+          <ul>
+            {history.map((entry, index) => (
+              <li key={`${entry.at}-${index}`}>
+                <span className="ap-test-history-time">
+                  {new Intl.DateTimeFormat('es', { timeStyle: 'medium' }).format(
+                    new Date(entry.at)
+                  )}
+                </span>
+                <Badge tone={statusTone(entry.result.status)}>{entry.result.status}</Badge>
+                <span>
+                  {entry.result.trace.reduce((total, item) => total + item.durationMs, 0)} ms
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setResult(entry.result)
+                    setResultTab('body')
+                  }}
+                >
+                  {copy.historyShow}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   )
 }

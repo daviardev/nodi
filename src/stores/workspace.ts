@@ -6,7 +6,7 @@ import {
   getTemplateById,
   type CustomTemplate
 } from '@/domain/node/templates'
-import type { NodeDocument } from '@/domain/node/types'
+import type { NodeDocument, NodeVersion } from '@/domain/node/types'
 import { applyMotionPreference } from '@/lib/motion'
 import { applyResolvedTheme, resolveThemePreference, type ResolvedTheme } from '@/lib/theme'
 import {
@@ -75,6 +75,10 @@ export interface WorkspaceState {
   ) => Promise<ActionResult<CustomTemplate>>
   duplicateCustomTemplate: (id: string) => Promise<ActionResult<CustomTemplate>>
   deleteCustomTemplate: (id: string) => Promise<ActionResult<void>>
+  listNodeVersions: (nodeId: string) => Promise<ActionResult<NodeVersion[]>>
+  createNodeVersion: (nodeId: string) => Promise<ActionResult<NodeVersion>>
+  restoreNodeVersion: (versionId: string) => Promise<ActionResult<NodeDocument>>
+  deleteNodeVersion: (versionId: string) => Promise<ActionResult<void>>
   renameNode: (id: string, name: string) => Promise<ActionResult<NodeDocument>>
   duplicateNode: (id: string) => Promise<ActionResult<NodeDocument>>
   requestDelete: (node: NodeSummary) => void
@@ -326,6 +330,43 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         try {
           await getAdapter().deleteCustomTemplate(id)
           await reload()
+          return { ok: true, value: undefined }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
+      async listNodeVersions(nodeId) {
+        try {
+          const versions = await getAdapter().listNodeVersions(nodeId)
+          return { ok: true, value: versions }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
+      async createNodeVersion(nodeId) {
+        try {
+          const version = await getAdapter().createNodeVersion(nodeId)
+          return { ok: true, value: version }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
+      async restoreNodeVersion(versionId) {
+        try {
+          const node = await getAdapter().restoreNodeVersion(versionId)
+          await reload()
+          return { ok: true, value: node }
+        } catch (error) {
+          return handleError(error)
+        }
+      },
+
+      async deleteNodeVersion(versionId) {
+        try {
+          await getAdapter().deleteNodeVersion(versionId)
           return { ok: true, value: undefined }
         } catch (error) {
           return handleError(error)

@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { ToastProvider } from '@/components/ui/Toast'
 import { AppShell } from './AppShell'
@@ -15,6 +16,16 @@ import { TemplatesScreen } from './screens/TemplatesScreen'
 
 /** Raíz de la isla React que se monta con `client:only="react"` en `/app/*`. */
 export default function App() {
+  useEffect(() => {
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
+    const register = () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => undefined)
+    }
+    if (document.readyState === 'complete') register()
+    else window.addEventListener('load', register, { once: true })
+    return () => window.removeEventListener('load', register)
+  }, [])
+
   return (
     <ToastProvider>
       <AppErrorBoundary>

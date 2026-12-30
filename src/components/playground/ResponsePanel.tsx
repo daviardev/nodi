@@ -1,7 +1,17 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
-import { AlertTriangle, Check, FileText, LoaderCircle, RefreshCw, Send } from 'lucide-react'
+import {
+  AlertTriangle,
+  Check,
+  Copy,
+  Download,
+  FileText,
+  LoaderCircle,
+  RefreshCw,
+  Send
+} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { IconButton } from '@/components/ui/IconButton'
 import { Select } from '@/components/ui/Select'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
@@ -13,7 +23,7 @@ import {
   type ResponseFormat
 } from '@/domain/request'
 import { es } from '@/i18n/es'
-import { formatBytes } from '@/storage'
+import { downloadTextFile, formatBytes } from '@/storage'
 import { usePlaygroundStore } from '@/stores/playground'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { ResponseTree } from './ResponseTree'
@@ -141,6 +151,34 @@ export function ResponsePanel() {
     }
     return { text: response.bodyText, isJson: false }
   }, [response, effectiveFormat])
+
+  const handleCopyBody = async () => {
+    if (!response) return
+    try {
+      await navigator.clipboard.writeText(prettyBody.text)
+      toast(copy.copiedBody, { tone: 'success' })
+    } catch {
+      toast(copy.copyError, { tone: 'error' })
+    }
+  }
+
+  const handleDownloadBody = () => {
+    if (!response) return
+    const extensions: Record<string, string> = {
+      json: 'json',
+      toml: 'toml',
+      xml: 'xml',
+      csv: 'csv',
+      text: 'txt'
+    }
+    const extension = extensions[effectiveFormat] ?? 'txt'
+    const ok = downloadTextFile(
+      `respuesta.${extension}`,
+      prettyBody.text,
+      response.contentType ?? undefined
+    )
+    toast(ok ? copy.downloadedBody : copy.downloadError, { tone: ok ? 'success' : 'error' })
+  }
 
   const handleConvert = async () => {
     if (!response || converting) return
@@ -322,18 +360,26 @@ export function ResponsePanel() {
                     {copy.tree}
                   </button>
                 </div>
-                {detectedFormat === null ? (
-                  <Select
-                    label={copy.formatLabel}
-                    value={formatOverride}
-                    options={formatOptions}
-                    onChange={(event) => {
-                      setFormatOverride(event.target.value as ResponseFormat)
-                      setBodyView('text')
-                    }}
-                    fieldClassName="pg-format-select"
-                  />
-                ) : null}
+                <div className="pg-body-tools">
+                  {detectedFormat === null ? (
+                    <Select
+                      label={copy.formatLabel}
+                      value={formatOverride}
+                      options={formatOptions}
+                      onChange={(event) => {
+                        setFormatOverride(event.target.value as ResponseFormat)
+                        setBodyView('text')
+                      }}
+                      fieldClassName="pg-format-select"
+                    />
+                  ) : null}
+                  <IconButton label={copy.copyBody} size="sm" onClick={() => void handleCopyBody()}>
+                    <Copy size={14} aria-hidden="true" />
+                  </IconButton>
+                  <IconButton label={copy.downloadBody} size="sm" onClick={handleDownloadBody}>
+                    <Download size={14} aria-hidden="true" />
+                  </IconButton>
+                </div>
               </div>
 
               {bodyView === 'tree' && treeAvailable && parsed?.ok ? (

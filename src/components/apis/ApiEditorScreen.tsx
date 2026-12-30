@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, Copy, Globe, Plus, Save, Send, Trash2 } from 'lucide-react'
+import { ArrowLeft, Copy, Download, Globe, Plus, Save, Send, Trash2 } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -15,6 +15,8 @@ import { useToast } from '@/components/ui/Toast'
 import {
   API_METHODS,
   apiSlugSchema,
+  buildOpenApiDocument,
+  createApiExportBundle,
   type ApiEndpoint,
   type ApiMethod,
   type EndpointRequestData
@@ -22,6 +24,7 @@ import {
 import type { RunResult } from '@/domain/flows/types'
 import { validateFlow } from '@/domain/flows/validate'
 import { es } from '@/i18n/es'
+import { downloadTextFile } from '@/storage'
 import { useApisStore } from '@/stores/apis'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { EndpointInputTab } from './EndpointInputTab'
@@ -286,6 +289,38 @@ export function ApiEditorScreen() {
     return testEndpoint(draft, request)
   }
 
+  const handleExportBundle = () => {
+    if (!currentApi) return
+    try {
+      const bundle = createApiExportBundle(currentApi, currentApi.endpoints)
+      const ok = downloadTextFile(
+        `${currentApi.slug}.nodi-api.json`,
+        JSON.stringify(bundle, null, 2),
+        'application/json'
+      )
+      toast(ok ? copy.exported : copy.exportError, { tone: ok ? 'success' : 'error' })
+    } catch {
+      toast(copy.exportError, { tone: 'error' })
+    }
+  }
+
+  const handleExportOpenApi = () => {
+    if (!currentApi) return
+    try {
+      const doc = buildOpenApiDocument(currentApi, currentApi.endpoints)
+      const ok = downloadTextFile(
+        `${currentApi.slug}.openapi.json`,
+        JSON.stringify(doc, null, 2),
+        'application/json'
+      )
+      toast(ok ? copy.exportedOpenApi : copy.exportError, {
+        tone: ok ? 'success' : 'error'
+      })
+    } catch {
+      toast(copy.exportError, { tone: 'error' })
+    }
+  }
+
   const handlePublishClick = () => setPublishOpen(true)
 
   const handleTestInPlayground = () => {
@@ -381,6 +416,22 @@ export function ApiEditorScreen() {
           </div>
         </div>
         <div className="ap-editor-head-actions">
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Download size={14} aria-hidden="true" />}
+            onClick={handleExportBundle}
+          >
+            {copy.exportApi}
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Download size={14} aria-hidden="true" />}
+            onClick={handleExportOpenApi}
+          >
+            {copy.exportOpenApi}
+          </Button>
           <Button
             variant="secondary"
             icon={<Send size={15} aria-hidden="true" />}

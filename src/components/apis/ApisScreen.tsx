@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
-import { Braces, Copy, Plus, Trash2, WandSparkles } from 'lucide-react'
+import { Braces, Copy, Plus, Trash2, Upload, WandSparkles } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -53,7 +53,9 @@ export function ApisScreen() {
   const createApi = useApisStore((state) => state.createApi)
   const deleteApi = useApisStore((state) => state.deleteApi)
   const duplicateApi = useApisStore((state) => state.duplicateApi)
+  const importApi = useApisStore((state) => state.importApi)
   const generateCrud = useApisStore((state) => state.generateCrud)
+  const importInputRef = useRef<HTMLInputElement>(null)
 
   const [newOpen, setNewOpen] = useState(false)
   const [crudOpen, setCrudOpen] = useState(false)
@@ -168,6 +170,26 @@ export function ApisScreen() {
     setCrudError(errorMessage(result.code))
   }
 
+  const handleImportFile = async (file: File | undefined) => {
+    if (!file) return
+    if (file.size > 2 * 1024 * 1024) {
+      toast(copy.importError, { tone: 'error' })
+      return
+    }
+    try {
+      const text = await file.text()
+      const result = await importApi(text)
+      if (result.ok) {
+        toast(copy.imported, { tone: 'success' })
+        navigate(`/app/apis/${result.value.id}`)
+      } else {
+        toast(`${copy.importError} ${result.message}`, { tone: 'error' })
+      }
+    } catch {
+      toast(copy.importError, { tone: 'error' })
+    }
+  }
+
   const handleDuplicate = async (api: ApiProject) => {
     const result = await duplicateApi(api.id)
     if (result.ok) toast(copy.apiDuplicated, { tone: 'success' })
@@ -193,6 +215,24 @@ export function ApisScreen() {
           <p>{copy.subtitle}</p>
         </div>
         <div className="ap-head-actions">
+          <input
+            ref={importInputRef}
+            type="file"
+            accept=".json,application/json"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              event.target.value = ''
+              void handleImportFile(file)
+            }}
+          />
+          <Button
+            variant="ghost"
+            icon={<Upload size={15} aria-hidden="true" />}
+            onClick={() => importInputRef.current?.click()}
+          >
+            {copy.importApi}
+          </Button>
           <Button
             variant="secondary"
             icon={<WandSparkles size={15} aria-hidden="true" />}

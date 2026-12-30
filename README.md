@@ -44,15 +44,15 @@ Proyecto **open source** y self-hosteable: puedes clonarlo, usarlo en invitado s
 
 | Área | Qué hace | Fase |
 |---|---|---|
-| **Editor de nodos** | CRUD de campos, anidar objetos y arreglos, reordenar con drag & drop, duplicar, colapsar, undo/redo, autosave y validación por tipo. Vistas **Árbol · Tabla · Código (Monaco con tema de marca)** y **Grafo** (nodos conectados plegables con zoom/arrastre) siempre sincronizadas. | F2/F3 + v1.1 local |
+| **Editor de nodos** | CRUD de campos, anidar objetos y arreglos, reordenar con drag & drop, duplicar, colapsar, undo/redo, autosave y validación por tipo. Vistas **Árbol · Tabla · Código (Monaco con tema de marca)** y **Grafo** (nodos conectados plegables con zoom/arrastre) siempre sincronizadas, con **historial de versiones local** (guardar, restaurar y eliminar, hasta 20 por nodo). | F2/F3 + v1.1 local |
 | **5 formatos** | Exportar, importar y cambiar entre JSON, TOML, XML, CSV y TS con avisos cuando el formato no puede representar el árbol (nunca se borran datos para “cuadrar”). | F1/F3 |
 | **Plantillas** | Galería integrada (`api_config`, `usuarios`, `producto`, `settings`, `tipos_pedido`, `pedidos`) y **plantillas propias** guardadas desde tus nodos en `nodi:v1` (crear, editar nombre/descripción, duplicar, reutilizar desde la galería o la hoja de creación y eliminar). | F1/F3 + v1.1 local |
-| **Modo invitado** | Todo se guarda en `localStorage` (límite 5 MB) con medidor de uso, recuperación de estado corrupto y backup descargable. Sin cuenta. | F2 |
+| **Modo invitado** | Todo se guarda en `localStorage` (límite 5 MB) con medidor de uso, recuperación de estado corrupto y backup descargable. Sin cuenta. Incluye manifest e iconos instalables y service worker offline para `/app` en producción. | F2/F9 |
 | **Ajustes** | Preferencias del workspace (formato por defecto, vista inicial del editor, **tema claro/oscuro/sistema**, reducir animaciones), almacenamiento local con métricas, **exportar/restaurar backup**, borrado por ámbitos, copia de recuperación, estado de cuenta/sincronización y resumen de APIs locales/credenciales. | F9 |
 | **Cuenta + nube** | Login solo con GitHub vía Supabase Auth, nodos en Supabase con RLS y migración de tus nodos locales a la nube. | F4 |
 | **GitHub** | Explorar repos, ramas y archivos; abrir un archivo como nodo, vincularlo, editar, ver el diff, commit y push a la rama elegida. | F5 |
-| **Playground** | Peticiones REST con método, URL, params, headers, body, auth y variables `{{var}}`; respuesta con estado, tiempo y tamaño; guardar peticiones; proxy para CORS; **respuesta → nodo**; pestaña **APIs** para ejecutar tus APIs locales desde `/api/d/<slug>/...` con traza en sandbox. | F6/F7 |
-| **Constructor de APIs** | Diseña APIs con endpoints `GET/POST/PUT/PATCH/DELETE`, CRUD sobre nodos, llamadas HTTP a APIs externas o de Nodi, transformaciones, condición `if/else`, **bucles `loop` por elemento** y respuesta. Generador de CRUD desde un nodo y pruebas en local o servidor con traza paso a paso. En invitado: `/app/apis` con editor de flujos, prueba local y **Probar en Playground**. | F7 |
+| **Playground** | Peticiones REST con método, URL, params, headers, body, auth y variables `{{var}}`; respuesta con estado, tiempo y tamaño; guardar peticiones; proxy para CORS; **respuesta → nodo**; snippets **cURL/fetch/JavaScript**, **importar cURL**, copiar/descargar respuesta y pestaña **APIs** para ejecutar tus APIs locales desde `/api/d/<slug>/...` con traza en sandbox. | F6/F7 |
+| **Constructor de APIs** | Diseña APIs con endpoints `GET/POST/PUT/PATCH/DELETE`, CRUD sobre nodos, llamadas HTTP a APIs externas o de Nodi, transformaciones, condición `if/else`, **bucles `loop` por elemento** y respuesta. Generador de CRUD desde un nodo y pruebas en local o servidor con traza paso a paso. En invitado: `/app/apis` con editor de flujos, prueba local con historial de últimas 5 ejecuciones, **Probar en Playground**, **exportar/importar API en JSON** y **exportar OpenAPI 3.0.3**. | F7 |
 | **Publicar APIs** | URL pública `/api/d/<apiSlug>/<ruta>`, API keys, CORS, rate limit (60 req/min por defecto), logs de 14 días sin cuerpos, secretos cifrados y protección SSRF. | F8 |
 | **Conectar APIs** | Un paso `http.request` puede llamar a una API externa con secreto o a otro endpoint publicado de Nodi. | F7/F8 |
 | **Automatizaciones** | Tareas por cron: empujar un nodo a GitHub, traer un archivo, ejecutar una petición o un endpoint. | v1.1 |
@@ -117,8 +117,8 @@ Abre <http://localhost:4321>. No necesitas `.env` ni ningún servicio externo pa
 | `pnpm lint` / `pnpm format` | ESLint / Prettier (formatea el código) | Sí |
 | `pnpm format:check` | Comprueba el formato sin modificar archivos | Sí |
 | `pnpm test` / `pnpm test:watch` | Tests unitarios con Vitest | Sí |
-| `pnpm test:coverage` | Cobertura de `src/domain/**` (actual: ~89,8 % statements / ~81,9 % branches) | Sí |
-| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 29 pruebas de editor, Playground, APIs locales, públicas/docs, ajustes, docs UI/UX, navbar píldora, plantillas propias, grafo, tema oscuro, bucles, SEO y accesibilidad | Sí (F9 local) |
+| `pnpm test:coverage` | Cobertura de `src/domain/**` (actual: ~88,6 % statements / ~81,1 % branches) | Sí |
+| `pnpm test:e2e` | Tests end-to-end con Playwright (requiere `pnpm exec playwright install chromium`): 32 pruebas de editor, Playground, APIs locales, públicas/docs, ajustes, docs UI/UX, navbar píldora, plantillas propias, grafo, tema oscuro, bucles, historial de versiones, snippets/cURL, export/OpenAPI, SEO y accesibilidad | Sí (F9 local) |
 | `pnpm supabase:start` / `pnpm supabase:reset` | Supabase local + migraciones | F4 |
 
 > F0–F3, F6 local, F7 local y F9 local están completas: tooling, tests unitarios/de componentes/E2E, CI, dominio, codecs, persistencia local, workspace invitado, editor de nodos, Playground, constructor de APIs, landing, páginas públicas y docs ya funcionan. Los scripts de Supabase se añadirán en F4.

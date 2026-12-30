@@ -83,8 +83,8 @@ export function CodePanel({ onApplied }: CodePanelProps) {
       language: monacoLanguageFor(node.format),
       theme: monacoThemeName(themeRef.current),
       automaticLayout: true,
-      readOnly: editingRef.current,
-      domReadOnly: editingRef.current,
+      readOnly: !editingRef.current,
+      domReadOnly: !editingRef.current,
       ariaLabel: copy.ariaLabel,
       fontFamily: "'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
       fontSize: 13,
@@ -106,7 +106,10 @@ export function CodePanel({ onApplied }: CodePanelProps) {
       wrappingIndent: 'indent',
       tabSize: 2,
       fixedOverflowWidgets: true,
-      editContext: false
+      editContext: false,
+      autoClosingBrackets: 'never',
+      autoClosingQuotes: 'never',
+      autoSurround: 'never'
     })
     editorRef.current = editor
     const subscription = editor.onDidChangeModelContent(() => {
@@ -123,7 +126,7 @@ export function CodePanel({ onApplied }: CodePanelProps) {
       editor.dispose()
       editorRef.current = null
     }
-  }, [monaco, node, previewOk])
+  }, [monaco, node?.id, previewOk])
 
   // Cambio de formato sin recrear el editor.
   useEffect(() => {
@@ -154,11 +157,11 @@ export function CodePanel({ onApplied }: CodePanelProps) {
     editor.updateOptions({ readOnly: !editing, domReadOnly: !editing })
     if (editing) {
       if (editor.getValue() !== draftRef.current) editor.setValue(draftRef.current)
-      editor.focus()
+      if (!editor.hasTextFocus()) editor.focus()
     } else if (editor.getValue() !== previewTextRef.current) {
       editor.setValue(previewTextRef.current)
     }
-  }, [editing])
+  }, [editing, monaco])
 
   if (!node || !preview) return null
 

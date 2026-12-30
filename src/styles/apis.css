@@ -1267,3 +1267,35 @@
     width: 100%;
   }
 }
+
+/* ─── Historial de pruebas local ──────────────────── */
+.ap-test-history ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ap-test-history li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border: 1px solid var(--nodi-border-soft);
+  border-radius: var(--nodi-radius-control);
+  background: var(--nodi-bg);
+  font-size: 12px;
+  color: var(--nodi-text-muted);
+}
+
+.ap-test-history-time {
+  font-family: var(--nodi-font-mono);
+  font-size: 11px;
+}
+
+.ap-test-history li .ui-btn {
+  margin-left: auto;
+}

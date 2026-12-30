@@ -69,6 +69,10 @@ test('SEO y compartir: OG/Twitter, canonical, robots.txt y 404 noindex', async (
   expect(robotsText).toContain('Allow: /')
   expect(robotsText).toMatch(/Sitemap: https?:\/\/.+\/sitemap-index\.xml/)
 
+  const sw = await request.get(new URL('/sw.js', page.url()).toString())
+  expect(sw.status()).toBe(200)
+  expect(await sw.text()).toContain('nodi-app-v1')
+
   await page.goto('/ruta-que-no-existe-nodi')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
 })
