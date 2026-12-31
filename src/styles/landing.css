@@ -1609,3 +1609,115 @@
     border-radius: 16px;
   }
 }
+
+/* ─── Para quién y usos ───────────────────────────── */
+.lp-audiences {
+  background:
+    radial-gradient(circle at 12% 10%, var(--nodi-blob-1), transparent 42%),
+    linear-gradient(180deg, transparent, var(--nodi-bg));
+}
+
+.lp-utility-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 30px;
+  padding: 0;
+  list-style: none;
+  max-width: 980px;
+}
+
+.lp-utility-strip li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--nodi-border);
+  border-radius: 999px;
+  background: var(--nodi-surface-glass);
+  color: var(--nodi-text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: var(--nodi-shadow-card);
+  backdrop-filter: blur(10px);
+}
+
+.lp-utility-strip li span {
+  color: var(--nodi-brand);
+  font-weight: 700;
+}
+
+.lp-audience-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.lp-audience-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border: 1px solid var(--nodi-border);
+  border-radius: 16px;
+  background: var(--nodi-surface-glass);
+  box-shadow: var(--nodi-shadow-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.lp-audience-card h3 {
+  margin: 0;
+  color: var(--nodi-ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.lp-audience-card p {
+  margin: 0;
+  color: var(--nodi-text-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.lp-audience-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 0 6px;
+  padding: 0;
+  list-style: none;
+  color: var(--nodi-text-soft);
+  font-size: 12.5px;
+}
+
+.lp-audience-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.lp-audience-list li span {
+  color: var(--nodi-brand);
+  font-family: var(--nodi-font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.lp-audience-card .lp-link {
+  margin-top: auto;
+}
+
+@media (max-width: 1040px) {
+  .lp-audience-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .lp-audience-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -176,6 +176,124 @@ const rawTemplates: NodeTemplate[] = [
         estado: 'pendiente'
       }
     ]
+  },
+  {
+    id: 'inventario',
+    name: 'Inventario',
+    description: 'Tabla CSV de stock con SKU, producto, categoría, existencias y precio.',
+    format: 'csv',
+    category: 'comercio',
+    data: [
+      {
+        sku: 'AUR-001',
+        producto: 'Auriculares inalámbricos',
+        categoria: 'Audio',
+        stock: 24,
+        precio: 59.9,
+        proveedor: 'SoundTech'
+      },
+      {
+        sku: 'TEC-014',
+        producto: 'Teclado mecánico',
+        categoria: 'Periféricos',
+        stock: 8,
+        precio: 89.5,
+        proveedor: 'KeyWorks'
+      },
+      {
+        sku: 'MON-027',
+        producto: 'Monitor 27"',
+        categoria: 'Pantallas',
+        stock: 5,
+        precio: 249,
+        proveedor: 'ViewPlus'
+      }
+    ]
+  },
+  {
+    id: 'clientes',
+    name: 'Clientes',
+    description: 'Base de clientes en JSON con contacto, empresa y estado; lista para CRUD.',
+    format: 'json',
+    category: 'comercio',
+    data: [
+      {
+        id: 1,
+        nombre: 'Ana López',
+        empresa: 'Estudio Norte',
+        email: 'ana@estudionorte.dev',
+        telefono: '+34 600 111 222',
+        estado: 'activo'
+      },
+      {
+        id: 2,
+        nombre: 'Luis Pérez',
+        empresa: 'Taller Sur',
+        email: 'luis@tallersur.dev',
+        telefono: '+34 600 333 444',
+        estado: 'activo'
+      },
+      {
+        id: 3,
+        nombre: 'Marta García',
+        empresa: 'Libre',
+        email: 'marta@example.com',
+        telefono: '+34 600 555 666',
+        estado: 'prospecto'
+      }
+    ]
+  },
+  {
+    id: 'presupuesto',
+    name: 'Presupuesto',
+    description: 'Presupuesto de proyecto por partidas con horas, precio y total calculable.',
+    format: 'json',
+    category: 'datos',
+    data: {
+      proyecto: 'Rediseño web',
+      cliente: 'Estudio Norte',
+      moneda: 'EUR',
+      fecha: '2026-12-30',
+      partidas: [
+        { concepto: 'Análisis y planificación', horas: 8, precioHora: 45 },
+        { concepto: 'Diseño de interfaz', horas: 16, precioHora: 45 },
+        { concepto: 'Desarrollo y maquetación', horas: 24, precioHora: 55 }
+      ],
+      notas: 'IVA no incluido. Validez de la oferta: 30 días.'
+    }
+  },
+  {
+    id: 'tareas',
+    name: 'Tareas',
+    description: 'Lista de tareas de un proyecto con estado, prioridad, responsable y fecha.',
+    format: 'json',
+    category: 'datos',
+    data: [
+      {
+        id: 1,
+        titulo: 'Revisar objetivos del trimestre',
+        estado: 'en_curso',
+        prioridad: 'alta',
+        responsable: 'Ana',
+        fechaLimite: '2026-12-31'
+      },
+      {
+        id: 2,
+        titulo: 'Actualizar inventario',
+        estado: 'pendiente',
+        prioridad: 'media',
+        responsable: 'Luis',
+        fechaLimite: '2027-01-05'
+      },
+      {
+        id: 3,
+        titulo: 'Enviar presupuesto al cliente',
+        estado: 'hecho',
+        prioridad: 'alta',
+        responsable: 'Marta',
+        fechaLimite: '2026-12-28'
+      }
+    ]
   }
 ]
 

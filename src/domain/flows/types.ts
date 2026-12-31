@@ -51,6 +51,8 @@ export interface FlowStep {
   name: string
   config: Record<string, unknown>
   continueOnError?: boolean
+  /** Posición de la tarjeta en el canvas libre del flujo. */
+  position?: { x: number; y: number }
 }
 
 export interface FilterConfig {

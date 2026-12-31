@@ -19,14 +19,18 @@ function deepFreeze<T>(value: T): T {
 }
 
 describe('plantillas integradas', () => {
-  it('incluye las 6 plantillas de §8.3 con ids, formatos y categorías esperados', () => {
+  it('incluye las 10 plantillas integradas con ids, formatos y categorías esperados', () => {
     expect(BUILT_IN_TEMPLATES.map((template) => template.id)).toEqual([
       'api_config',
       'usuarios',
       'producto',
       'settings',
       'tipos_pedido',
-      'pedidos'
+      'pedidos',
+      'inventario',
+      'clientes',
+      'presupuesto',
+      'tareas'
     ])
     const expectedFormats: Record<string, FormatId> = {
       api_config: 'json',
@@ -34,7 +38,11 @@ describe('plantillas integradas', () => {
       producto: 'xml',
       settings: 'toml',
       tipos_pedido: 'ts',
-      pedidos: 'json'
+      pedidos: 'json',
+      inventario: 'csv',
+      clientes: 'json',
+      presupuesto: 'json',
+      tareas: 'json'
     }
     for (const template of BUILT_IN_TEMPLATES) {
       expect(template.format).toBe(expectedFormats[template.id])

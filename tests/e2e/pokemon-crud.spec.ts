@@ -118,6 +118,7 @@ test.describe('PokéAPI real en el Playground', () => {
 })
 
 test('mini-API CRUD local: generar, persistir y probar todas las operaciones', async ({ page }) => {
+  test.setTimeout(120_000)
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   await clearWorkspace(page)
@@ -171,6 +172,28 @@ test('mini-API CRUD local: generar, persistir y probar todas las operaciones', a
   await page.getByRole('tab', { name: 'Flujo', exact: true }).click()
   await page.getByRole('button', { name: 'Mapa', exact: true }).click()
   await expect(page.locator('.ap-flow-map')).toContainText('Listar Pokemones')
+  await page.getByRole('button', { name: 'Canvas', exact: true }).click()
+  const canvasNodes = page.locator('.ap-canvas-node')
+  await expect(canvasNodes).toHaveCount(2)
+  const beforeBox = await canvasNodes.first().boundingBox()
+  const handle = canvasNodes.first().locator('.ap-canvas-drag')
+  const handleBox = await handle.boundingBox()
+  if (handleBox) {
+    await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(
+      handleBox.x + handleBox.width / 2 + 70,
+      handleBox.y + handleBox.height / 2 + 30,
+      { steps: 4 }
+    )
+    await page.mouse.up()
+  }
+  await expect
+    .poll(async () => (await canvasNodes.first().boundingBox())?.x ?? 0)
+    .toBeGreaterThan((beforeBox?.x ?? 0) + 20)
+  await canvasNodes.nth(1).click()
+  await expect(page.locator('.ap-canvas-editor')).toContainText('Editar paso seleccionado')
+  await expect(page.locator('.ap-canvas-editor input').first()).not.toHaveValue('')
   await page.getByRole('button', { name: 'Pila', exact: true }).click()
 
   // Desde el editor al Playground

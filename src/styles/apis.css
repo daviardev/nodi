@@ -1462,3 +1462,176 @@
   border-color: var(--nodi-brand);
   background: var(--nodi-brand-soft);
 }
+
+/* ─── Canvas libre de flujos ──────────────────────── */
+.ap-canvas-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ap-canvas-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ap-canvas-scroll {
+  overflow: auto;
+  max-height: 560px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-card);
+  background-color: var(--nodi-surface);
+  background-image: radial-gradient(var(--nodi-border-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.ap-canvas {
+  position: relative;
+  min-width: 100%;
+}
+
+.ap-canvas-edges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ap-canvas-edge {
+  fill: none;
+  stroke: var(--nodi-brand);
+  stroke-width: 1.6;
+  opacity: 0.55;
+}
+
+.ap-canvas-arrow {
+  fill: var(--nodi-brand);
+  opacity: 0.75;
+}
+
+.ap-canvas-edge-label {
+  fill: var(--nodi-text-muted);
+  font-family: var(--nodi-font-mono);
+  font-size: 10px;
+}
+
+.ap-canvas-node {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--nodi-border);
+  border-radius: var(--nodi-radius-card);
+  background: var(--nodi-surface);
+  box-shadow: var(--nodi-shadow-card);
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  transition:
+    border-color var(--nodi-duration-hover) var(--nodi-ease),
+    box-shadow var(--nodi-duration-hover) var(--nodi-ease),
+    transform var(--nodi-duration-hover) var(--nodi-ease);
+}
+
+.ap-canvas-node:hover {
+  border-color: var(--nodi-brand-ring-soft);
+}
+
+.ap-canvas-node:focus-visible {
+  box-shadow: var(--nodi-focus-ring);
+}
+
+.ap-canvas-node.is-selected {
+  border-color: var(--nodi-brand);
+  box-shadow:
+    0 0 0 2px var(--nodi-brand-ring-soft),
+    var(--nodi-shadow-card);
+}
+
+.ap-canvas-node.is-dragging {
+  transform: scale(1.02);
+  box-shadow: var(--nodi-shadow-soft);
+  z-index: 2;
+}
+
+.ap-canvas-node-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ap-canvas-drag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  color: var(--nodi-text-muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+.ap-canvas-drag:hover {
+  background: var(--nodi-brand-soft);
+  color: var(--nodi-brand);
+}
+
+.ap-canvas-type {
+  font-size: 9.5px;
+}
+
+.ap-canvas-branch {
+  margin-left: auto;
+  padding: 1px 5px;
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-tint-amber);
+  color: var(--nodi-warning-ink);
+  font-family: var(--nodi-font-mono);
+  font-size: 9px;
+}
+
+.ap-canvas-name {
+  overflow: hidden;
+  color: var(--nodi-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ap-canvas-summary {
+  overflow: hidden;
+  color: var(--nodi-text-muted);
+  font-family: var(--nodi-font-mono);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ap-canvas-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--nodi-border-soft);
+  border-radius: var(--nodi-radius-card);
+  background: var(--nodi-bg);
+}
+
+.ap-canvas-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ap-canvas-editor-head h3 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--nodi-text-soft);
+}

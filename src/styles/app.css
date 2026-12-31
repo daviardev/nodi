@@ -3494,3 +3494,27 @@ a.app-breadcrumb-link:hover {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 8px;
 }
+
+.ct-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ct-sort-btn:hover,
+.ct-sort-btn.is-active {
+  color: var(--nodi-brand);
+}
+
+.ct-sort-btn:focus-visible {
+  outline: 2px solid var(--nodi-brand-ring-soft);
+  outline-offset: 2px;
+  border-radius: 4px;
+}

@@ -8,6 +8,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Añadido
 
+- **Home orientada a usuarios y usos:** nueva sección «Para quién y para qué» con seis perfiles (comercios, freelancers, docentes/estudiantes, desarrolladores/makers, equipos de operaciones y uso personal), utilidades concretas y accesos directos a plantillas, APIs y creación en blanco; copy de producto actualizado.
+- **Plantillas integradas ampliadas:** de 6 a 10 plantillas (`inventario` CSV, `clientes` JSON, `presupuesto` JSON y `tareas` JSON) listas para probar CRUD y exportar.
+- **Canvas libre de flujos:** tercera vista **Canvas** en el editor de endpoints con arrastre de tarjetas, guardado de posiciones por paso, aristas con etiquetas `then/else/loop` y editor del paso seleccionado; `FlowEditor` conserva la pila y el mapa.
+- **Tabla más útil:** orden ascendente/descendente por columna con indicador `aria-sort` y duplicado de filas desde el editor.
+
 - **i18n completo de errores:** capa de traducción al inglés para errores y avisos de dominio (formatos, storage, flujos, validaciones y respuesta del Playground), además de fechas con el locale activo; el diccionario inglés cubre también los nuevos textos.
 - **Nodos:** multiselección con exportación JSON y borrado en bloque, **buscar y reemplazar en todos los nodos**, **exportar el grafo** como SVG/PNG, **validación con JSON Schema** desde el editor (tipos, required, properties, items, enum, rangos, longitudes, pattern y additionalProperties) y exportar/importar plantillas individuales como `.nodi-template.json`.
 - **Versiones:** etiquetas opcionales al guardar versiones, comparación entre **dos versiones cualesquiera** además de versión vs actual y ajuste de **versiones automáticas** (copia al salir del editor si hubo cambios).

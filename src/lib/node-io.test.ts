@@ -30,7 +30,7 @@ describe('sanitizeFilename y nombre sugerido', () => {
 })
 
 describe('buildExportFile', () => {
-  it('exporta las 6 plantillas en su formato con nombre y media type', () => {
+  it('exporta todas las plantillas en su formato con nombre y media type', () => {
     for (const template of [
       getTemplateById('api_config'),
       getTemplateById('usuarios'),

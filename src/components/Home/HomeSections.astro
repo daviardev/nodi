@@ -301,6 +301,47 @@ const templatePreviews = BUILT_IN_TEMPLATES.map((template) => {
   </section>
 
   <!-- ─── Cómo funciona ────────────────────────────── -->
+  <!-- ─── Para quién y usos ─────────────────────── -->
+  <section class="lp-section lp-audiences" id="para-quien" aria-labelledby="lp-audiences-title">
+    <div class="lp-wrap">
+      <header class="lp-head lp-head--center">
+        <span class="lp-eyebrow">{landing.audiences.eyebrow}</span>
+        <h2 id="lp-audiences-title">
+          {landing.audiences.title} <em>{landing.audiences.accent}</em>
+        </h2>
+        <p>{landing.audiences.text}</p>
+      </header>
+      <ul class="lp-utility-strip" aria-label={landing.audiences.eyebrow}>
+        {landing.audiences.highlights.map((item) => (
+          <li>
+            <span aria-hidden="true">✓</span>
+            {item}
+          </li>
+        ))}
+      </ul>
+      <div class="lp-audience-grid">
+        {landing.audiences.cards.map((card) => (
+          <article class="lp-audience-card">
+            <span class="lp-tag">{card.tag}</span>
+            <h3>{card.title}</h3>
+            <p>{card.text}</p>
+            <ul class="lp-audience-list">
+              {card.bullets.map((bullet) => (
+                <li>
+                  <span aria-hidden="true">→</span>
+                  {bullet}
+                </li>
+              ))}
+            </ul>
+            <a class="lp-link" href={card.href}>
+              {card.cta} <span aria-hidden="true">→</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <section class="lp-section lp-how" id="como-funciona" aria-labelledby="lp-how-title">
     <div class="lp-wrap">
       <header class="lp-head">

@@ -7,7 +7,8 @@ export const flowStepSchema: z.ZodType<FlowStep> = z.lazy(() =>
     type: z.enum(STEP_TYPES),
     name: z.string(),
     config: z.record(z.string(), z.unknown()),
-    continueOnError: z.boolean().optional()
+    continueOnError: z.boolean().optional(),
+    position: z.object({ x: z.number(), y: z.number() }).optional()
   })
 )
 

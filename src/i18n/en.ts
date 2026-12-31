@@ -743,7 +743,11 @@ export const en: Widen<typeof es> = {
         cellAria: 'Cell',
         numberInvalid: 'Invalid number',
         cellNullHint: 'null',
-        showMore: 'Show more rows'
+        showMore: 'Show more rows',
+        sortBy: 'Sort by',
+        sortAsc: 'ascending',
+        sortDesc: 'descending',
+        duplicateRow: 'Duplicate row'
       },
       code: {
         ariaLabel: 'Code editor',
@@ -1097,6 +1101,12 @@ export const en: Widen<typeof es> = {
         mapHint: 'Each value can use {{loop.item}} and {{loop.index}}.',
         viewStack: 'Stack',
         viewMap: 'Map',
+        viewCanvas: 'Canvas',
+        canvasTitle: 'Flow canvas',
+        canvasHint:
+          'Drag cards from the handle to place them freely. Click a card to edit it below; positions are saved with the endpoint.',
+        canvasEditTitle: 'Edit selected step',
+        canvasBranchesHint: 'Condition branches and loop bodies are edited in Stack view.',
         mapTitle: 'Flow map',
         mapNotice: 'Read-only view: switch to Stack to edit steps.',
         loop: {

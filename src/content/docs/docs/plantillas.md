@@ -1,9 +1,9 @@
 ---
 title: Plantillas
-description: Las seis plantillas integradas de Nodi, las plantillas propias y cómo usarlas como punto de partida.
+description: Las diez plantillas integradas de Nodi, las plantillas propias y cómo usarlas como punto de partida.
 ---
 
-Nodi incluye seis plantillas integradas validadas con Zod y permite guardar tus propios nodos como plantillas locales. Puedes verlas en [`/plantillas`](/plantillas) o dentro del workspace en `/app/plantillas`.
+Nodi incluye diez plantillas integradas validadas con Zod y permite guardar tus propios nodos como plantillas locales. Puedes verlas en [`/plantillas`](/plantillas) o dentro del workspace en `/app/plantillas`.
 
 | Plantilla | Formato | Categoría | Para qué sirve |
 |---|---|---|---|

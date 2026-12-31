@@ -20,6 +20,7 @@ import {
   extractStepVariables,
   type FlowTemplateId
 } from './flow-helpers'
+import { FlowCanvas } from './FlowCanvas'
 import { StepConfigFields } from './StepConfigFields'
 
 const copy = es.app.apis.flow
@@ -134,7 +135,12 @@ function cloneWithFreshIds(step: FlowStep, used: Set<string>): FlowStep {
     const loopSteps = Array.isArray(config.steps) ? (config.steps as FlowStep[]) : []
     config.steps = loopSteps.map((child) => cloneWithFreshIds(child, used))
   }
-  return { ...step, id, config }
+  return {
+    ...step,
+    id,
+    config,
+    ...(step.position ? { position: { x: step.position.x + 32, y: step.position.y + 32 } } : {})
+  }
 }
 
 interface FlowListProps {
@@ -601,7 +607,7 @@ export interface FlowEditorProps {
 
 export function FlowEditor({ steps, onChange, nodes, onDraftInvalidChange }: FlowEditorProps) {
   const [jsonErrors, setJsonErrors] = useState<Record<string, string>>({})
-  const [view, setView] = useState<'stack' | 'map'>('stack')
+  const [view, setView] = useState<'stack' | 'map' | 'canvas'>('stack')
 
   const handleJsonError = useCallback((key: string, message: string | null) => {
     setJsonErrors((prev) => {
@@ -642,6 +648,14 @@ export function FlowEditor({ steps, onChange, nodes, onDraftInvalidChange }: Flo
         >
           {copy.viewMap}
         </button>
+        <button
+          type="button"
+          className={`ap-flow-switch-btn${view === 'canvas' ? ' is-active' : ''}`}
+          aria-pressed={view === 'canvas'}
+          onClick={() => setView('canvas')}
+        >
+          {copy.viewCanvas}
+        </button>
       </div>
       {view === 'stack' ? (
         <FlowList
@@ -653,7 +667,7 @@ export function FlowEditor({ steps, onChange, nodes, onDraftInvalidChange }: Flo
           depth={0}
           issues={validation.issues}
         />
-      ) : (
+      ) : view === 'map' ? (
         <div className="ap-flow-map" role="region" aria-label={copy.mapTitle}>
           <p className="ap-field-hint">{copy.mapNotice}</p>
           {steps.length === 0 ? (
@@ -662,6 +676,8 @@ export function FlowEditor({ steps, onChange, nodes, onDraftInvalidChange }: Flo
             <FlowMap steps={steps} nodes={nodes} />
           )}
         </div>
+      ) : (
+        <FlowCanvas steps={steps} onChange={onChange} nodes={nodes} onJsonError={handleJsonError} />
       )}
 
       {validation.ok && !hasJsonErrors ? (

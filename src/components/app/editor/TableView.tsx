@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Table2, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, Table2, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { IconButton } from '@/components/ui/IconButton'
@@ -19,6 +19,18 @@ const copy = es.app.editor.table
 const searchCopy = es.app.editor.search
 const TABLE_ROW_PAGE = 100
 
+function compareCells(a: DataValue | undefined, b: DataValue | undefined): number {
+  if (a === b) return 0
+  if (a === null || a === undefined) return 1
+  if (b === null || b === undefined) return -1
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  if (typeof a === 'boolean' && typeof b === 'boolean') return Number(a) - Number(b)
+  if (typeof a === 'string' && typeof b === 'string') {
+    return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  }
+  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
+}
+
 function rowTemplate(columns: string[]): DataObject {
   if (columns.length === 0) return { [es.app.editor.tree.newKeyBase]: '' }
   const row: DataObject = {}
@@ -33,11 +45,16 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [replacement, setReplacement] = useState('')
   const [visibleCount, setVisibleCount] = useState(TABLE_ROW_PAGE)
+  const [sort, setSort] = useState<{ column: string; dir: 'asc' | 'desc' } | null>(null)
   const nodeId = node?.id
 
   useEffect(() => {
     setVisibleCount(TABLE_ROW_PAGE)
   }, [nodeId, searchQuery])
+
+  useEffect(() => {
+    setSort(null)
+  }, [nodeId])
 
   if (!node) return null
 
@@ -93,8 +110,34 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
     ? rows.map((row, index) => ({ row, index })).filter(({ index }) => matchedRows.has(index))
     : rows.map((row, index) => ({ row, index }))
 
-  const shownRows = visibleRows.slice(0, visibleCount)
-  const hiddenRows = visibleRows.length - shownRows.length
+  const sortedRows = sort
+    ? [...visibleRows].sort((a, b) => {
+        const result = compareCells(
+          (a.row as DataObject)[sort.column],
+          (b.row as DataObject)[sort.column]
+        )
+        return sort.dir === 'asc' ? result : -result
+      })
+    : visibleRows
+  const shownRows = sortedRows.slice(0, visibleCount)
+  const hiddenRows = sortedRows.length - shownRows.length
+
+  const toggleSort = (column: string) => {
+    setSort((current) => {
+      if (!current || current.column !== column) return { column, dir: 'asc' }
+      if (current.dir === 'asc') return { column, dir: 'desc' }
+      return null
+    })
+  }
+
+  const duplicateRow = (rowIndex: number) => {
+    const next: DataValue[] = [
+      ...rows.slice(0, rowIndex + 1),
+      JSON.parse(JSON.stringify(rows[rowIndex])) as DataValue,
+      ...rows.slice(rowIndex + 1)
+    ]
+    updateData(next)
+  }
 
   const handleReplaceAll = () => {
     const result = replaceTreeStrings(node.data, searchQuery, replacement)
@@ -168,24 +211,47 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
               <th scope="col" className="ct-table-index">
                 #
               </th>
-              {columns.map((column) => (
-                <th key={column} scope="col">
-                  {column}
-                </th>
-              ))}
+              {columns.map((column) => {
+                const active = sort?.column === column
+                return (
+                  <th
+                    key={column}
+                    scope="col"
+                    aria-sort={
+                      active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined
+                    }
+                  >
+                    <button
+                      type="button"
+                      className={`ct-sort-btn${active ? ' is-active' : ''}`}
+                      aria-label={`${copy.sortBy} ${column} (${active && sort.dir === 'asc' ? copy.sortDesc : copy.sortAsc})`}
+                      onClick={() => toggleSort(column)}
+                    >
+                      <span>{column}</span>
+                      {active ? (
+                        sort.dir === 'asc' ? (
+                          <ArrowUp size={12} aria-hidden="true" />
+                        ) : (
+                          <ArrowDown size={12} aria-hidden="true" />
+                        )
+                      ) : null}
+                    </button>
+                  </th>
+                )
+              })}
               <th scope="col" className="ct-table-actions-head">
                 <span className="sr-only">{es.app.editor.tree.actionsLabel}</span>
               </th>
             </tr>
           </thead>
           <tbody>
-            {shownRows.map(({ row, index: rowIndex }) => (
+            {shownRows.map(({ row, index: rowIndex }, position) => (
               <tr key={rowIndex}>
-                <td className="ct-table-index">{rowIndex + 1}</td>
+                <td className="ct-table-index">{position + 1}</td>
                 {columns.map((column) => (
                   <td key={column}>
                     <TableCell
-                      rowIndex={rowIndex}
+                      displayIndex={position}
                       column={column}
                       value={row[column] ?? ''}
                       hasValue={Object.prototype.hasOwnProperty.call(row, column)}
@@ -196,7 +262,14 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
                 ))}
                 <td className="ct-table-actions">
                   <IconButton
-                    label={`${copy.deleteRow} ${rowIndex + 1}`}
+                    label={`${copy.duplicateRow} ${position + 1}`}
+                    size="sm"
+                    onClick={() => duplicateRow(rowIndex)}
+                  >
+                    <Copy size={14} aria-hidden="true" />
+                  </IconButton>
+                  <IconButton
+                    label={`${copy.deleteRow} ${position + 1}`}
                     size="sm"
                     variant="danger"
                     onClick={() => removeRow(rowIndex)}
@@ -237,7 +310,7 @@ export function TableView({ onSwitchToTree }: TableViewProps) {
 }
 
 interface TableCellProps {
-  rowIndex: number
+  displayIndex: number
   column: string
   value: DataValue
   hasValue: boolean
@@ -246,14 +319,14 @@ interface TableCellProps {
 }
 
 function TableCell({
-  rowIndex,
+  displayIndex,
   column,
   value,
   hasValue,
   onChange,
   onSwitchToTree
 }: TableCellProps) {
-  const label = `${copy.cellAria} ${column} ${copy.rowLabel} ${rowIndex + 1}`
+  const label = `${copy.cellAria} ${column} ${copy.rowLabel} ${displayIndex + 1}`
   const [draft, setDraft] = useState('')
   const [invalid, setInvalid] = useState(false)
 

@@ -242,3 +242,25 @@ test('versiones automáticas: guarda una copia al salir del editor si hubo cambi
   await page.getByRole('button', { name: 'Historial', exact: true }).click()
   await expect(page.locator('.ed-history-item')).toContainText('Automática · al salir')
 })
+
+test('tabla: ordenar por columna y duplicar fila', async ({ page }) => {
+  await page.goto('/app')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await createPastedNode(
+    page,
+    'Tabla ordenada',
+    JSON.stringify([
+      { id: 2, nombre: 'Zeta' },
+      { id: 1, nombre: 'Alfa' }
+    ])
+  )
+  await page.getByRole('tab', { name: 'Tabla' }).click()
+  await expect(page.locator('.ct-table tbody tr')).toHaveCount(2)
+  await page.getByRole('button', { name: /Ordenar por id \(ascendente\)/ }).click()
+  await expect(page.getByLabel('Celda nombre fila 1')).toHaveValue('Alfa')
+  await page.getByRole('button', { name: /Ordenar por id \(descendente\)/ }).click()
+  await expect(page.getByLabel('Celda nombre fila 1')).toHaveValue('Zeta')
+  await page.getByRole('button', { name: 'Duplicar fila 1' }).click()
+  await expect(page.locator('.ct-table tbody tr')).toHaveCount(3)
+})

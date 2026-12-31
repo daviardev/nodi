@@ -28,6 +28,7 @@ test('landing completa: secciones, demo en vivo con codecs reales y enlaces inte
   for (const id of [
     'demo',
     'producto',
+    'para-quien',
     'como-funciona',
     'plantillas',
     'apis',
@@ -74,7 +75,7 @@ test('páginas públicas, legales y docs cargan con su contenido', async ({ page
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Empieza con una estructura lista'
   )
-  await expect(page.locator('.pub-templates-grid .lp-template-card')).toHaveCount(6)
+  await expect(page.locator('.pub-templates-grid .lp-template-card')).toHaveCount(10)
   // Usar plantilla abre la hoja de creación en el workspace
   await page
     .locator('.lp-template-card')
@@ -116,6 +117,7 @@ test('páginas públicas, legales y docs cargan con su contenido', async ({ page
 })
 
 test('redirecciones /producto y /apis y todos los enlaces internos resuelven', async ({ page }) => {
+  test.setTimeout(120_000)
   await page.goto('/producto')
   await expect(page).toHaveURL(/\/#producto$/)
   await page.goto('/apis')

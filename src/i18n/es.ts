@@ -734,7 +734,11 @@ export const es = {
         cellAria: 'Celda',
         numberInvalid: 'Número no válido',
         cellNullHint: 'null',
-        showMore: 'Mostrar más filas'
+        showMore: 'Mostrar más filas',
+        sortBy: 'Ordenar por',
+        sortAsc: 'ascendente',
+        sortDesc: 'descendente',
+        duplicateRow: 'Duplicar fila'
       },
       code: {
         ariaLabel: 'Editor de código',
@@ -1092,6 +1096,13 @@ export const es = {
         mapHint: 'Cada valor puede usar {{loop.item}} y {{loop.index}}.',
         viewStack: 'Pila',
         viewMap: 'Mapa',
+        viewCanvas: 'Canvas',
+        canvasTitle: 'Canvas del flujo',
+        canvasHint:
+          'Arrastra las tarjetas desde el asa para colocarlas libremente. Haz clic en una tarjeta para editarla abajo; las posiciones se guardan con el endpoint.',
+        canvasEditTitle: 'Editar paso seleccionado',
+        canvasBranchesHint:
+          'Las ramas de condición y los cuerpos de bucle se editan en la vista Pila.',
         mapTitle: 'Mapa del flujo',
         mapNotice: 'Vista de solo lectura: cambia a Pila para editar los pasos.',
         loop: {
@@ -1660,7 +1671,7 @@ export const es = {
         eyebrow: 'Producto',
         title: 'Todo lo que necesitas para ordenar datos y APIs',
         accent: 'en un solo sitio.',
-        text: 'Editor visual, formatos, Playground y constructor de APIs. Sin cuenta para empezar; con tu nube y GitHub cuando quieras.',
+        text: 'Del inventario de tu negocio a una API local: ordena datos, conviértelos entre formatos y pruébalos sin cuenta.',
         cards: {
           editor: {
             tag: 'Editor',
@@ -1700,6 +1711,94 @@ export const es = {
           }
         }
       },
+      audiences: {
+        eyebrow: 'Para quién y para qué',
+        title: 'Un espacio de trabajo útil',
+        accent: 'según lo que haces.',
+        text: 'Nodi no es solo un editor: resuelve tareas concretas de negocios, profesionales, docentes, desarrolladores y uso personal sin obligarte a montar un backend.',
+        highlights: [
+          'Organizar datos sin código',
+          'Convertir entre 5 formatos',
+          'Probar APIs reales',
+          'Crear tu API local con CRUD',
+          'Exportar a OpenAPI, Postman o Node',
+          'Trabajar sin cuenta y sin conexión'
+        ],
+        cards: [
+          {
+            tag: 'Ventas y stock',
+            title: 'Comercios y pequeños negocios',
+            text: 'Lleva inventario, pedidos y clientes en tablas claras y convierte tu catálogo en una API local para consultarlo desde otras herramientas.',
+            bullets: [
+              'Inventario y stock en CSV',
+              'Pedidos y clientes con CRUD local',
+              'Exporta a CSV o JSON para tu hoja de cálculo'
+            ],
+            href: '/app?plantilla=inventario',
+            cta: 'Probar con inventario'
+          },
+          {
+            tag: 'Proyectos y clientes',
+            title: 'Freelancers y profesionales',
+            text: 'Prepara presupuestos, organiza tareas y guarda fichas de clientes; exporta en el formato que pida cada cliente o herramienta.',
+            bullets: [
+              'Presupuestos por partidas',
+              'Tareas y seguimiento',
+              'Plantillas propias y backup reutilizable'
+            ],
+            href: '/app?plantilla=presupuesto',
+            cta: 'Probar con presupuesto'
+          },
+          {
+            tag: 'Aprender y enseñar',
+            title: 'Estudiantes, docentes e investigadores',
+            text: 'Practica y enseña JSON, CSV, XML, TOML y TS con datos reales, sin instalar nada y sin crear cuenta.',
+            bullets: [
+              'Ejercicios, rúbricas y datasets',
+              'Los 5 formatos en el navegador',
+              'Validación con JSON Schema'
+            ],
+            href: '/app?plantilla=usuarios',
+            cta: 'Probar con usuarios'
+          },
+          {
+            tag: 'APIs y prototipos',
+            title: 'Desarrolladores y makers',
+            text: 'Prototipa APIs con flujos visuales, pruébalas en el Playground y expórtalas a OpenAPI, Postman o un servidor Node listo para ejecutar.',
+            bullets: [
+              'CRUD local en segundos',
+              'Flujos, canvas, traza y mock de respuestas',
+              'OpenAPI · Postman · servidor Node standalone'
+            ],
+            href: '/app/apis',
+            cta: 'Abrir constructor de APIs'
+          },
+          {
+            tag: 'Datos y catálogos',
+            title: 'Equipos de operaciones y contenido',
+            text: 'Normaliza catálogos, convierte configuraciones y comparte plantillas o backups JSON con tu equipo sin depender de la nube.',
+            bullets: [
+              'Catálogos y configuraciones',
+              'Conversión entre formatos con avisos de pérdida',
+              'Plantillas y backups portables'
+            ],
+            href: '/app/plantillas',
+            cta: 'Explorar plantillas'
+          },
+          {
+            tag: 'Organizar el día a día',
+            title: 'Uso personal y doméstico',
+            text: 'Guarda listas, inventario del hogar, suscripciones o recetas en un sitio privado que vive en tu navegador.',
+            bullets: [
+              'Listas, tareas y presupuestos',
+              'Funciona sin conexión (PWA)',
+              'Recordatorio de backup local'
+            ],
+            href: '/app?nuevo=1',
+            cta: 'Crear algo en blanco'
+          }
+        ]
+      },
       how: {
         eyebrow: 'Cómo funciona',
         title: 'Crea. Conecta.',
@@ -1734,7 +1833,7 @@ export const es = {
         eyebrow: 'Plantillas',
         title: 'Empieza con una estructura lista',
         accent: 'y edítala después.',
-        text: 'Seis plantillas integradas para configuraciones, listas, comercio y tipos.',
+        text: 'Diez plantillas integradas para configuraciones, listas, comercio, presupuestos y tareas.',
         all: 'Ver todas las plantillas',
         use: 'Usar plantilla',
         formatLabel: 'Formato'
@@ -1902,7 +2001,7 @@ export const es = {
       eyebrow: 'Plantillas',
       heading: 'Empieza con una estructura lista',
       accent: 'y edítala después.',
-      lead: 'Seis plantillas integradas para configuraciones, listas, comercio y tipos. Se abren en modo invitado en tu navegador, sin cuenta.',
+      lead: 'Diez plantillas integradas para configuraciones, listas, comercio, presupuestos y tareas. Se abren en modo invitado en tu navegador, sin cuenta.',
       use: 'Usar plantilla',
       blank: 'Crear nodo en blanco',
       note: 'Al usar una plantilla se crea un nodo en tu navegador. Puedes editarlo, exportarlo en 5 formatos o convertirlo en API.'
@@ -1992,7 +2091,7 @@ export const es = {
           items: [
             'Editor de nodos con vistas Árbol · Tabla · Código sincronizadas, undo/redo, autosave y export/import en JSON, TOML, XML, CSV y TS.',
             'Workspace invitado con dashboard, plantillas, CRUD local, límite de 5 MB y recuperación de estado corrupto.',
-            'Dominio puro con codecs reales, parser TS sin eval, 6 plantillas y generador CRUD.',
+            'Dominio puro con codecs reales, parser TS sin eval, 10 plantillas y generador CRUD.',
             'Landing open source con demo interactiva, comunidad, licencia MIT y CI.'
           ]
         }
