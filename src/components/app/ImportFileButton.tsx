@@ -8,7 +8,6 @@ import { formatPath } from '@/domain/node/path'
 import type { FormatWarning } from '@/domain/formats'
 import { es } from '@/i18n/es'
 import { localizeMessage, localizeWarning } from '@/i18n/translate'
-import { MAX_IMPORT_FILE_BYTES, parseImportedFile } from '@/lib/node-io'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 interface ImportFileButtonProps {
@@ -46,6 +45,7 @@ export function ImportFileButton({
     event.target.value = ''
     if (!file) return
 
+    const { MAX_IMPORT_FILE_BYTES, parseImportedFile } = await import('@/lib/node-io')
     if (file.size > MAX_IMPORT_FILE_BYTES) {
       showError('archivo_demasiado_grande', copy.tooBig)
       return

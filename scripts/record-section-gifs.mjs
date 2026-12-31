@@ -44,9 +44,10 @@ async function makeGif(name, frames, width = 900) {
       effort: 7
     })
     .toBuffer()
-  const file = `${OUT_DIR}/${name}.gif`
-  await writeFile(file, gif)
-  console.log(`${file}: ${(gif.length / 1024).toFixed(0)} kB (${frames.length} fotogramas)`)
+  const webp = await sharp(gif, { animated: true }).webp({ quality: 72, effort: 5 }).toBuffer()
+  const file = `${OUT_DIR}/${name}.webp`
+  await writeFile(file, webp)
+  console.log(`${file}: ${(webp.length / 1024).toFixed(0)} kB (${frames.length} fotogramas)`)
 }
 
 async function newPage(browser) {

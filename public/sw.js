@@ -1,5 +1,5 @@
 /* Nodi · service worker del workspace (solo producción). */
-const CACHE = 'nodi-app-v1'
+const CACHE = 'nodi-app-v2'
 const CORE = [
   '/',
   '/app',
@@ -70,7 +70,8 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.startsWith('/_astro/') ||
     url.pathname.startsWith('/fonts/') ||
-    url.pathname.startsWith('/icons/')
+    url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/monaco/')
   ) {
     event.respondWith(
       caches.match(request).then(

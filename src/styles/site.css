@@ -16,28 +16,6 @@ body {
   min-height: 100vh;
 }
 
-.skip-link {
-  position: fixed;
-  top: 10px;
-  left: 10px;
-  z-index: 100;
-  padding: 10px 16px;
-  border-radius: var(--nodi-radius-pill);
-  background: var(--nodi-brand);
-  color: var(--nodi-on-brand);
-  font-family: var(--nodi-font-sans);
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-  box-shadow: var(--nodi-shadow-glow);
-  transform: translateY(-160%);
-  transition: transform var(--nodi-duration-control) var(--nodi-ease);
-}
-
-.skip-link:focus-visible {
-  transform: translateY(0);
-}
-
 /* ─── Navbar píldora · isla dinámica de nodos ─────── */
 .site-nav-dock {
   --pn-smooth: cubic-bezier(0.22, 1, 0.36, 1);

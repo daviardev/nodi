@@ -1,3 +1,8 @@
+import apisCss from '@/styles/apis.css?url'
+import { ensureStylesheet } from '@/lib/ensure-stylesheet'
+
+ensureStylesheet(apisCss)
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { ArrowLeft, Copy, Download, Globe, Plus, Save, Send, Server, Trash2 } from 'lucide-react'

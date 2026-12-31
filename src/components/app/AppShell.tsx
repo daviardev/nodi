@@ -21,7 +21,6 @@ import {
 import { useToast } from '@/components/ui/Toast'
 import { es } from '@/i18n/es'
 import { localizeMessage } from '@/i18n/translate'
-import { MAX_IMPORT_FILE_BYTES, parseImportedFile } from '@/lib/node-io'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { BrandLogo } from './BrandLogo'
 import { CommandPalette } from './CommandPalette'
@@ -139,6 +138,7 @@ export function AppShell({ children }: AppShellProps) {
       if (!file) return
       const importCopy = es.app.editor.import
       const handleFile = async () => {
+        const { MAX_IMPORT_FILE_BYTES, parseImportedFile } = await import('@/lib/node-io')
         if (file.size > MAX_IMPORT_FILE_BYTES) {
           toast(importCopy.tooBig, { tone: 'error' })
           return

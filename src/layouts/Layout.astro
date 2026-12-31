@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css'
+import '@/styles/site.css'
 import { es } from '@/i18n/es'
 
 interface Props {
@@ -14,6 +15,35 @@ const fullTitle = `${es.app.name} • ${title}`
 const base = Astro.site ?? new URL(Astro.url.origin)
 const canonical = new URL(Astro.url.pathname, base).toString()
 const ogImage = new URL(image, base).toString()
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${base.origin}/#website`,
+      url: base.origin,
+      name: es.app.name,
+      description,
+      inLanguage: 'es'
+    },
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${base.origin}/#software`,
+      name: es.app.name,
+      applicationCategory: 'DeveloperApplication',
+      operatingSystem: 'Web',
+      description: es.meta.home.description,
+      url: base.origin,
+      image: new URL('/og-image.png', base).toString(),
+      screenshot: new URL('/og-image.png', base).toString(),
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      license: 'https://opensource.org/licenses/MIT',
+      isAccessibleForFree: true,
+      featureList: es.home.landing.audiences.highlights
+    }
+  ]
+}
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c')
 ---
 
 <!doctype html>
@@ -27,8 +57,12 @@ const ogImage = new URL(image, base).toString()
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
-    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <meta
+      name="robots"
+      content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'}
+    />
     <link rel="canonical" href={canonical} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#5B4FE8" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={es.app.name} />
@@ -40,31 +74,34 @@ const ogImage = new URL(image, base).toString()
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={es.meta.ogImageAlt} />
+    <meta property="og:image:type" content="image/png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={es.meta.ogImageAlt} />
     <title>{fullTitle}</title>
+    <meta name="application-name" content={es.app.name} />
+    <script type="application/ld+json" set:html={structuredDataJson} />
     <link
       rel="preload"
-      href="/fonts/Gilroy-Regular.woff"
+      href="/fonts/Gilroy-Regular.woff2"
       as="font"
-      type="font/woff"
+      type="font/woff2"
       crossorigin="anonymous"
     />
     <link
       rel="preload"
-      href="/fonts/Gilroy-Medium.woff"
+      href="/fonts/Gilroy-Medium.woff2"
       as="font"
-      type="font/woff"
+      type="font/woff2"
       crossorigin="anonymous"
     />
     <link
       rel="preload"
-      href="/fonts/Gilroy-Bold.woff"
+      href="/fonts/Gilroy-Bold.woff2"
       as="font"
-      type="font/woff"
+      type="font/woff2"
       crossorigin="anonymous"
     />
     <link

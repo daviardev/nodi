@@ -1,5 +1,6 @@
 ---
 import '@/styles/global.css'
+import '@/styles/ui.css'
 import '@/styles/app.css'
 import { es } from '@/i18n/es'
 
@@ -23,6 +24,7 @@ const { title, description } = Astro.props
     <meta name="theme-color" content="#5B4FE8" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+    <meta name="robots" content="noindex, nofollow" />
     <title>{es.app.name} • {title}</title>
     <script is:inline>
       ;(() => {

@@ -1,3 +1,8 @@
+import settingsCss from '@/styles/settings.css?url'
+import { ensureStylesheet } from '@/lib/ensure-stylesheet'
+
+ensureStylesheet(settingsCss)
+
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router'
 import {

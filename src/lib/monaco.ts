@@ -1,3 +1,4 @@
+import { ensureStylesheet } from '@/lib/ensure-stylesheet'
 import type { ResolvedTheme } from '@/lib/theme'
 import type { FormatId } from '@/domain/node/types'
 
@@ -139,7 +140,8 @@ function defineThemes(monaco: MonacoModule): void {
 export function loadMonaco(): Promise<MonacoModule> {
   if (!monacoPromise) {
     monacoPromise = (async () => {
-      const [monaco, editorWorker, jsonWorker, tsWorker] = await Promise.all([
+      const [, monaco, editorWorker, jsonWorker, tsWorker] = await Promise.all([
+        ensureStylesheet('/monaco/editor.main.css'),
         import('monaco-editor/editor/editor.api'),
         import('monaco-editor/editor/editor.worker?worker'),
         import('monaco-editor/language/json/json.worker?worker'),

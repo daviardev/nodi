@@ -64,7 +64,7 @@ Nunca prefijes con `PUBLIC_` nada secreto: Astro expone esas variables al client
 
 1. Importa el repositorio en Vercel.
 2. Define las variables de entorno del paso anterior.
-3. Despliega. La landing se sirve estática y `/app` funciona como isla React; el modo invitado no necesita Supabase.
+3. Despliega. La landing se sirve estática y `/app` funciona como isla React; el modo invitado no necesita Supabase. `vercel.json` aplica caché inmutable a `/_astro/*` y caché larga a fuentes, Monaco y animaciones; en otros hostings usa `public/_headers`.
 
 ## Estado actual del roadmap
 

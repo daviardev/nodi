@@ -529,7 +529,10 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
     let W,
       H,
       nodes2d,
-      t = 0
+      t = 0,
+      visible = true,
+      running = false,
+      lastFrame = 0
 
     function resize() {
       W = canvas.width = parent.clientWidth
@@ -624,13 +627,40 @@ const demoCopyJson = JSON.stringify(demoCopy).replace(/</g, '\\u003c')
         ctx.fillStyle = `rgba(255,255,255,.8)`
         ctx.fill()
       })
-
-      requestAnimationFrame(draw)
     }
 
+    function frame(time) {
+      if (!visible || document.hidden) {
+        running = false
+        return
+      }
+      if (time - lastFrame >= 32) {
+        lastFrame = time
+        draw()
+      }
+      requestAnimationFrame(frame)
+    }
+
+    function start() {
+      if (running || !visible || document.hidden) return
+      running = true
+      requestAnimationFrame(frame)
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((entry) => entry.isIntersecting)
+        if (visible) start()
+      },
+      { threshold: 0.01 }
+    )
+    observer.observe(canvas)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) start()
+    })
     window.addEventListener('resize', resize)
     resize()
-    draw()
+    start()
   }
 
   initCanvas('canvas-left', 'left')

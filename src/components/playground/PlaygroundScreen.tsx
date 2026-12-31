@@ -1,3 +1,8 @@
+import playgroundCss from '@/styles/playground.css?url'
+import { ensureStylesheet } from '@/lib/ensure-stylesheet'
+
+ensureStylesheet(playgroundCss)
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Code2, Database, Save, Send, SlidersHorizontal, Square, Terminal } from 'lucide-react'

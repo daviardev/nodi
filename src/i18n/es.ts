@@ -1,3 +1,5 @@
+import { HERO_DEMO_MESSAGES } from '../lib/hero-demo-messages'
+
 /**
  * Nodi · Diccionario de UI en español (D-07).
  * Fuente única del copy visible: los componentes no deben hardcodear textos.
@@ -1532,9 +1534,9 @@ export const es = {
   },
   meta: {
     home: {
-      title: 'Inicio',
+      title: 'Editor visual de datos, formatos y APIs sin código',
       description:
-        'Edita estructuras sin código - Conecta nodos, organiza datos y exporta a JSON, TOML, XML, CSV o TS — o conviértelos en una API. Visual, o en código cuando quieras.'
+        'Edita estructuras sin código: JSON, TOML, XML, CSV y TS, Playground, APIs locales y plantillas. Open source, sin cuenta y con backup en tu navegador.'
     },
     ogImageAlt: 'Nodi · Edita estructuras sin escribir código'
   },
@@ -1621,14 +1623,7 @@ export const es = {
         apiHint: 'Pulsa Enviar para simular la petición',
         statusOk: '200 OK',
         tryWith: 'Probar con',
-        messages: {
-          tomlRoot: 'TOML necesita un objeto en la raíz para exportarse.',
-          csvRoot: 'CSV necesita una lista de objetos en la raíz para exportarse.',
-          xmlTypes: 'XML guarda los valores como texto: al reimportar pueden cambiar de tipo.',
-          xmlSanitized: 'Algunos nombres de etiqueta no eran válidos en XML y se han saneado.',
-          tomlNull: 'Las claves con valor null se omiten en TOML.',
-          csvJsonCell: 'Las celdas con objetos o listas se guardan como JSON.'
-        }
+        messages: HERO_DEMO_MESSAGES
       }
     },
     authNotice: {
@@ -1997,7 +1992,7 @@ export const es = {
     templates: {
       title: 'Plantillas',
       description:
-        'Plantillas de Nodi listas para editar: configuración API, lista de usuarios CSV, producto XML, settings TOML, tipos TS y pedidos.',
+        'Diez plantillas de Nodi listas para editar: inventario CSV, clientes, pedidos, presupuesto, tareas, producto XML, settings TOML y tipos TS.',
       eyebrow: 'Plantillas',
       heading: 'Empieza con una estructura lista',
       accent: 'y edítala después.',

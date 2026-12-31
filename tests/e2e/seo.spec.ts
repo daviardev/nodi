@@ -24,7 +24,10 @@ test('SEO y compartir: OG/Twitter, canonical, robots.txt y 404 noindex', async (
     'summary_large_image'
   )
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#5B4FE8')
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'index, follow')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    'content',
+    'index, follow, max-image-preview:large'
+  )
   const canonical = await page.locator('link[rel="canonical"]').getAttribute('href')
   expect(canonical).toMatch(/^https?:\/\/.+\/$/)
 
@@ -67,11 +70,40 @@ test('SEO y compartir: OG/Twitter, canonical, robots.txt y 404 noindex', async (
   const robotsText = await robots.text()
   expect(robotsText).toContain('User-agent: *')
   expect(robotsText).toContain('Allow: /')
+  expect(robotsText).toContain('Disallow: /app')
   expect(robotsText).toMatch(/Sitemap: https?:\/\/.+\/sitemap-index\.xml/)
+
+  // Datos estructurados y docs con imagen social y fuentes precargadas
+  const jsonLd = await page.evaluate(() => {
+    const script = document.querySelector('script[type="application/ld+json"]')
+    return script ? (JSON.parse(script.textContent ?? '{}') as unknown) : null
+  })
+  expect(jsonLd).not.toBeNull()
+  const graph = (jsonLd as { '@graph'?: Array<{ '@type': string }> })['@graph'] ?? []
+  expect(graph.map((node) => node['@type'])).toEqual(
+    expect.arrayContaining(['WebSite', 'SoftwareApplication'])
+  )
+  await page.goto('/docs/')
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    /og-image\.png$/
+  )
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    'content',
+    /og-image\.png$/
+  )
+  await expect(page.locator('link[rel="preload"][href="/fonts/Gilroy-Regular.woff2"]')).toHaveCount(
+    1
+  )
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1)
+
+  // El workspace no se indexa
+  await page.goto('/app')
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
 
   const sw = await request.get(new URL('/sw.js', page.url()).toString())
   expect(sw.status()).toBe(200)
-  expect(await sw.text()).toContain('nodi-app-v1')
+  expect(await sw.text()).toContain('nodi-app-v2')
 
   await page.goto('/ruta-que-no-existe-nodi')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')

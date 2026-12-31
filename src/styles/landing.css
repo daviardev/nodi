@@ -16,6 +16,8 @@
   overflow: hidden;
   padding: 88px 0;
   border-top: 1px solid var(--nodi-border-soft);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 720px;
 }
 
 .lp-wrap {

@@ -1,4 +1,4 @@
-import { es } from '@/i18n/es'
+import { HERO_DEMO_MESSAGES } from './hero-demo-messages'
 
 /**
  * Demo interactiva del hero: datos de ejemplo y serializadores ligeros
@@ -92,7 +92,7 @@ export const DEMO_NODES: Record<DemoNodeId, DemoNode> = {
   }
 }
 
-const messages = es.home.hero.demo.messages
+const messages = HERO_DEMO_MESSAGES
 
 function isPlainObject(value: DemoValue): value is { [key: string]: DemoValue } {
   return typeof value === 'object' && value !== null && !Array.isArray(value)

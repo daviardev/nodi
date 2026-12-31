@@ -1,14 +1,9 @@
 @import './tokens.css';
-@import './site.css';
-@import './ui.css';
-@import './playground.css';
-@import './apis.css';
-@import './settings.css';
 
 /* ─── Fuentes locales ─────────────────────────────── */
 @font-face {
   font-family: 'Gilroy';
-  src: url('/fonts/Gilroy-Regular.woff') format('woff');
+  src: url('/fonts/Gilroy-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -16,7 +11,7 @@
 
 @font-face {
   font-family: 'Gilroy';
-  src: url('/fonts/Gilroy-Medium.woff') format('woff');
+  src: url('/fonts/Gilroy-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -24,7 +19,7 @@
 
 @font-face {
   font-family: 'Gilroy';
-  src: url('/fonts/Gilroy-Bold.woff') format('woff');
+  src: url('/fonts/Gilroy-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -55,6 +50,28 @@
 }
 
 /* ─── Base ────────────────────────────────────────── */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: var(--nodi-radius-pill);
+  background: var(--nodi-brand);
+  color: var(--nodi-on-brand);
+  font-family: var(--nodi-font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: var(--nodi-shadow-glow);
+  transform: translateY(-160%);
+  transition: transform var(--nodi-duration-control) var(--nodi-ease);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
 *,
 *::before,
 *::after {

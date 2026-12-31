@@ -26,7 +26,7 @@ const copy = es.app.editor.graph
 
 const NODE_WIDTH = 168
 const NODE_HEIGHT = 50
-const MIN_SCALE = 0.35
+const MIN_SCALE = 0.12
 const MAX_SCALE = 1.8
 
 interface ViewState {
