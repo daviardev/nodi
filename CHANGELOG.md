@@ -6,6 +6,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado
+
+- **Tailwind 4 y deuda técnica post-1.0.0:** migración de Tailwind 3 + `@astrojs/tailwind` 5 (incompatible con Astro 7) a **Tailwind CSS 4.3.5** con `@tailwindcss/vite` y configuración CSS-first (`@theme` en `src/styles/global.css`); se elimina `tailwind.config.mjs` y el workaround `cssMinify: 'esbuild'` (Vite 8 usa lightningcss por defecto). Overrides de seguridad añadidos para `css-what>=8.1.0`, `esbuild>=0.28.1` y `@astrojs/markdown-satteri>=0.5.1`: `pnpm audit` queda en **0 avisos** y desaparecen los warnings de peers. GitHub Actions actualizadas a `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7` y `pnpm/action-setup@v6` (sin avisos de Node 20).
+- **Home:** retirado el recorrido interactivo AppTour (`#recorrido`) y su código asociado.
+
 ## [1.0.0] - 2027-01-02
 
 ### Añadido

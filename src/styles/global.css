@@ -1,4 +1,30 @@
+@import 'tailwindcss';
 @import './tokens.css';
+
+/* Tokens expuestos como utilidades de Tailwind 4 (CSS-first). */
+@theme {
+  --color-brand: var(--nodi-brand);
+  --color-brand-soft: var(--nodi-brand-soft);
+  --color-brand-hover: var(--nodi-brand-hover);
+  --color-ink: var(--nodi-ink);
+  --color-canvas: var(--nodi-bg);
+  --color-surface: var(--nodi-surface);
+  --color-line: var(--nodi-border);
+  --color-success: var(--nodi-success);
+  --color-warning: var(--nodi-warning);
+  --color-danger: var(--nodi-error);
+  --color-info: var(--nodi-info);
+  --font-sans: var(--nodi-font-sans);
+  --font-serif: var(--nodi-font-serif);
+  --font-mono: var(--nodi-font-mono);
+  --radius-control: var(--nodi-radius-control);
+  --radius-card: var(--nodi-radius-card);
+  --radius-pill: var(--nodi-radius-pill);
+  --shadow-soft: var(--nodi-shadow-soft);
+  --shadow-card: var(--nodi-shadow-card);
+  --shadow-glow: var(--nodi-shadow-glow);
+  --ease-brand: var(--nodi-ease);
+}
 
 /* ─── Fuentes locales ─────────────────────────────── */
 @font-face {

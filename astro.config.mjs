@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'astro/config'
 import react from '@astrojs/react'
-import tailwind from '@astrojs/tailwind'
+import tailwindcss from '@tailwindcss/vite'
 import starlight from '@astrojs/starlight'
 import sitemap from '@astrojs/sitemap'
 
@@ -81,15 +81,9 @@ function skipMonacoCss() {
 export default defineConfig({
   site,
   vite: {
-    plugins: [skipMonacoCss()],
-    build: {
-      // Vite 8 usa lightningcss por defecto; esbuild mantiene compatibilidad con
-      // el CSS generado por Tailwind 3 + @astrojs/tailwind.
-      cssMinify: 'esbuild'
-    }
+    plugins: [skipMonacoCss(), tailwindcss()]
   },
   integrations: [
-    tailwind(),
     react(),
     sitemap({
       filter: (page) => {
