@@ -3,10 +3,6 @@ title: Inicio rápido
 description: Crea tu primer nodo, cámbialo de formato y conviértelo en una API local en pocos minutos.
 ---
 
-## Recorrido interactivo en la home
-
-Antes de entrar al workspace, la portada incluye la sección **Recorrido por `/app`**: elige cualquiera de sus 8 pestañas (Inicio, Nodos, Editor, Plantillas, Playground, APIs, Ajustes y GitHub) para ver qué hace, casos de uso reales y una demo interactiva con la que probar el flujo sin tocar tus datos.
-
 ## 1. Crea un nodo
 
 1. Entra en [`/app`](/app) y pulsa **Crear nuevo nodo** (o usa una plantilla desde la galería).

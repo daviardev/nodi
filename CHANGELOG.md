@@ -6,10 +6,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
-### Añadido
-
-- **Recorrido interactivo por `/app` en la homepage:** nueva sección `#recorrido` (`AppTour.astro` + `src/lib/app-tour.ts`) con 8 pestañas (Inicio, Nodos, Editor, Plantillas, Playground, APIs, Ajustes y GitHub) que explican para qué sirve cada apartado, casos de uso reales, cómo se usa, atajos, enlaces a la guía y una demo interactiva propia: crear nodos y llenar el medidor de 5 MB, buscar/filtrar/exportar nodos, editar `host`/`port`/`ssl` sincronizados entre Árbol, Tabla, Código y Grafo, elegir plantillas con vista previa real, simular peticiones del Playground (200/201/404 y sandbox local), probar endpoints de APIs con flujo/traza/respuesta, alternar tema/idioma y acciones de backup/diagnóstico/proyecto, y previsualizar archivos y commit de GitHub. Pestañas accesibles con teclado (flechas/Home/End), responsive, `prefers-reduced-motion` y E2E nuevo `tests/e2e/app-tour.spec.ts`.
-
 ## [1.0.0] - 2027-01-02
 
 ### Añadido
