@@ -143,7 +143,7 @@ export default defineConfig({
         {
           tag: 'script',
           content:
-            "document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('button[data-open-modal]').forEach((btn)=>{const kbd=btn.querySelector('kbd');if(kbd){btn.setAttribute('aria-label',(btn.getAttribute('aria-label')||'')+' '+kbd.textContent.replace(/\\s+/g,' ').trim());}});});"
+            "(()=>{const sync=()=>{document.querySelectorAll('button[data-open-modal]').forEach((btn)=>{const kbd=btn.querySelector('kbd');if(!kbd)return;const parts=Array.from(kbd.querySelectorAll('kbd')).map((el)=>(el.textContent||'').trim()).filter(Boolean);const shortcut=(parts.length?parts.join(' '):(kbd.textContent||'')).replace(/\\s+/g,' ').trim();const label=(btn.getAttribute('aria-label')||'').replace(/\\s*(Ctrl|⌘|⌥|Alt|Shift).*$/,'').trim()||'Buscar';btn.setAttribute('aria-label',shortcut?`${label} ${shortcut}`:label);});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',sync);else sync();window.addEventListener('load',sync);})();"
         }
       ],
       customCss: ['./src/styles/starlight.css'],
