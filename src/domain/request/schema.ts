@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ASSERTION_KINDS } from '@/domain/runner/types'
 import { AUTH_TYPES, BODY_TYPES, HTTP_METHODS } from './types'
 
 export const requestMethodSchema = z.enum(HTTP_METHODS)
@@ -62,6 +63,21 @@ export const storedHistoryEntrySchema = z.object({
   request: historyRequestSnapshotSchema.optional()
 })
 
+export const requestAssertionSchema = z.object({
+  id: z.string().min(1),
+  kind: z.enum(ASSERTION_KINDS),
+  target: z.string().optional(),
+  value: z.string().optional(),
+  enabled: z.boolean().default(true)
+})
+
+export const requestExtractSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1).max(120),
+  path: z.string().trim().min(1),
+  enabled: z.boolean().default(true)
+})
+
 export const savedRequestSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1).max(120),
@@ -73,6 +89,8 @@ export const savedRequestSchema = z.object({
   auth: authConfigSchema,
   folder: z.string().nullable().optional(),
   mock: mockResponseSchema.nullable().optional(),
+  tests: z.array(requestAssertionSchema).optional(),
+  extracts: z.array(requestExtractSchema).optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional()
 })

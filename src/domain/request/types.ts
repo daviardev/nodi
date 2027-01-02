@@ -1,5 +1,7 @@
 /** Nodi · Dominio de peticiones del Playground (AGENTS.md §11). */
 
+import type { RequestAssertion, RequestExtract } from '@/domain/runner/types'
+
 export const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'] as const
 export type RequestMethod = (typeof HTTP_METHODS)[number]
 
@@ -37,6 +39,10 @@ export interface SavedRequest {
   auth: AuthConfig
   folder?: string | null
   mock?: MockResponse | null
+  /** Aserciones del runner local (opcionales). */
+  tests?: RequestAssertion[]
+  /** Extracciones de variables para encadenar peticiones del runner. */
+  extracts?: RequestExtract[]
   createdAt?: string
   updatedAt?: string
 }
@@ -87,6 +93,8 @@ export interface NewSavedRequestInput {
   auth?: AuthConfig
   folder?: string | null
   mock?: MockResponse | null
+  tests?: RequestAssertion[]
+  extracts?: RequestExtract[]
 }
 
 export interface EnvironmentVariable {

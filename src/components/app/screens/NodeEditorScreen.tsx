@@ -30,6 +30,7 @@ import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { parseFormat, serializeFormat } from '@/domain/formats'
 import { validateJsonSchema, type JsonSchemaIssue } from '@/domain/node/json-schema'
+import { inferJsonSchema } from '@/domain/node/json-schema-infer'
 import { diffTrees, TREE_DIFF_LIMIT } from '@/domain/node/diff'
 import { formatGraphValue } from '@/domain/node/graph-layout'
 import { formatPath } from '@/domain/node/path'
@@ -309,6 +310,13 @@ export function NodeEditorScreen() {
     } else {
       toast(editorCopy.history.deleteError, { tone: 'error' })
     }
+  }
+
+  const handleGenerateSchema = () => {
+    if (!node) return
+    setSchemaText(JSON.stringify(inferJsonSchema(node.data), null, 2))
+    setSchemaError(null)
+    setSchemaIssues(null)
   }
 
   const handleValidateSchema = () => {
@@ -760,6 +768,9 @@ export function NodeEditorScreen() {
           <>
             <Button variant="ghost" onClick={() => setSchemaOpen(false)}>
               {es.common.close}
+            </Button>
+            <Button variant="secondary" onClick={handleGenerateSchema}>
+              {copy.schema.generate}
             </Button>
             <Button variant="primary" onClick={handleValidateSchema}>
               {copy.schema.validate}

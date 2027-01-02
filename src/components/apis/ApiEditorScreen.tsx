@@ -5,7 +5,18 @@ ensureStylesheet(apisCss)
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
-import { ArrowLeft, Copy, Download, Globe, Plus, Save, Send, Server, Trash2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  Copy,
+  Download,
+  Globe,
+  Play,
+  Plus,
+  Save,
+  Send,
+  Server,
+  Trash2
+} from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
@@ -35,6 +46,7 @@ import { buildStandaloneServer } from '@/lib/standalone'
 import { downloadTextFile, getLocalAdapter } from '@/storage'
 import { useApisStore } from '@/stores/apis'
 import { useWorkspaceStore } from '@/stores/workspace'
+import { RunnerReportDialog } from '@/components/runner/RunnerReportDialog'
 import { EndpointInputTab } from './EndpointInputTab'
 import { EndpointResponseTab } from './EndpointResponseTab'
 import { EndpointTestTab } from './EndpointTestTab'
@@ -74,6 +86,10 @@ export function ApiEditorScreen() {
   const deleteEndpoint = useApisStore((state) => state.deleteEndpoint)
   const duplicateEndpoint = useApisStore((state) => state.duplicateEndpoint)
   const testEndpoint = useApisStore((state) => state.testEndpoint)
+  const runnerRunning = useApisStore((state) => state.runnerRunning)
+  const runnerReport = useApisStore((state) => state.runnerReport)
+  const runApiEndpoints = useApisStore((state) => state.runApiEndpoints)
+  const clearRunnerReport = useApisStore((state) => state.clearRunnerReport)
 
   const [apiName, setApiName] = useState('')
   const [apiSlug, setApiSlug] = useState('')
@@ -196,7 +212,8 @@ export function ApiEditorScreen() {
       path: draft.path,
       input: draft.input,
       steps: draft.steps,
-      response: draft.response
+      response: draft.response,
+      tests: draft.tests
     })
     setSaving(false)
     if (result.ok) {
@@ -626,6 +643,17 @@ export function ApiEditorScreen() {
                     {dirty ? editorCopy.unsaved : editorCopy.saved}
                   </span>
                   <Button
+                    variant="secondary"
+                    size="sm"
+                    icon={<Play size={14} aria-hidden="true" />}
+                    disabled={!id || dirty || runnerRunning}
+                    onClick={() => {
+                      if (id) void runApiEndpoints(id)
+                    }}
+                  >
+                    {runnerRunning ? es.app.runner.running : es.app.runner.runApi}
+                  </Button>
+                  <Button
                     variant="primary"
                     loading={saving}
                     icon={<Save size={15} aria-hidden="true" />}
@@ -667,7 +695,12 @@ export function ApiEditorScreen() {
                 ) : null}
 
                 {activeTab === 'test' ? (
-                  <EndpointTestTab key={draft.id} endpoint={draft} onRun={handleRun} />
+                  <EndpointTestTab
+                    key={draft.id}
+                    endpoint={draft}
+                    onRun={handleRun}
+                    onTestsChange={(tests) => updateDraft({ tests })}
+                  />
                 ) : null}
               </div>
             </>
@@ -761,6 +794,12 @@ export function ApiEditorScreen() {
             </Button>
           </>
         }
+      />
+
+      <RunnerReportDialog
+        report={runnerReport}
+        running={runnerRunning}
+        onClose={clearRunnerReport}
       />
 
       {selectedEndpoint && draft ? (

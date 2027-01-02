@@ -40,6 +40,7 @@ import {
   createBackupFilename,
   downloadTextFile,
   formatBytes,
+  getLocalAdapter,
   type ClearDataScope,
   type ThemePreference,
   type AppLanguage,
@@ -50,6 +51,24 @@ import { useApisStore, resetApisStore } from '@/stores/apis'
 import { useEditorStore } from '@/stores/editor'
 import { resetPlaygroundStore, usePlaygroundStore } from '@/stores/playground'
 import { useWorkspaceStore } from '@/stores/workspace'
+
+type SelectionKey = 'nodes' | 'requests' | 'environments' | 'apis' | 'templates'
+interface SelectionGroup {
+  key: SelectionKey
+  title: string
+  items: Array<{ id: string; label: string }>
+}
+type SelectionState = Record<SelectionKey, Set<string>>
+
+function emptySelection(): SelectionState {
+  return {
+    nodes: new Set(),
+    requests: new Set(),
+    environments: new Set(),
+    apis: new Set(),
+    templates: new Set()
+  }
+}
 
 const copy = es.app.settings
 const prefsCopy = copy.preferences
@@ -186,6 +205,7 @@ export function SettingsScreen() {
 
   const { toast } = useToast()
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const selectionFileRef = useRef<HTMLInputElement>(null)
 
   const [resetPrefsOpen, setResetPrefsOpen] = useState(false)
   const [resetPrefsLoading, setResetPrefsLoading] = useState(false)
@@ -203,6 +223,10 @@ export function SettingsScreen() {
   const [encryptedRestorePassword, setEncryptedRestorePassword] = useState('')
   const [encryptedRestoreError, setEncryptedRestoreError] = useState<string | null>(null)
   const [encryptedRestoreBusy, setEncryptedRestoreBusy] = useState(false)
+  const [selectionOpen, setSelectionOpen] = useState(false)
+  const [selectionLoading, setSelectionLoading] = useState(false)
+  const [selectionGroups, setSelectionGroups] = useState<SelectionGroup[]>([])
+  const [selected, setSelected] = useState<SelectionState>(emptySelection)
 
   useEffect(() => {
     void initWorkspace()
@@ -382,6 +406,148 @@ export function SettingsScreen() {
     setEncryptedRestoreText(null)
     setEncryptedRestorePassword('')
     prepareRestore(result.value)
+  }
+
+  const openSelectionDialog = async () => {
+    setSelectionOpen(true)
+    setSelectionLoading(true)
+    setSelected(emptySelection())
+    try {
+      const adapter = getLocalAdapter()
+      const [nodes, requests, environments, apis, templates] = await Promise.all([
+        adapter.listNodes(),
+        adapter.listRequests(),
+        adapter.listEnvironments(),
+        adapter.listApis(),
+        adapter.listCustomTemplates()
+      ])
+      setSelectionGroups([
+        {
+          key: 'nodes',
+          title: localCopy.nodes,
+          items: nodes.map((node) => ({
+            id: node.id,
+            label: `${node.name} (${es.common.formats[node.format]})`
+          }))
+        },
+        {
+          key: 'requests',
+          title: localCopy.requests,
+          items: requests.map((request) => ({
+            id: request.id,
+            label: `${request.method} ${request.name}`
+          }))
+        },
+        {
+          key: 'environments',
+          title: localCopy.environments,
+          items: environments.map((environment) => ({
+            id: environment.id,
+            label: environment.name
+          }))
+        },
+        {
+          key: 'apis',
+          title: localCopy.apis,
+          items: apis.map((api) => ({ id: api.id, label: `${api.name} (${api.slug})` }))
+        },
+        {
+          key: 'templates',
+          title: localCopy.templates,
+          items: templates.map((template) => ({ id: template.id, label: template.name }))
+        }
+      ])
+    } finally {
+      setSelectionLoading(false)
+    }
+  }
+
+  const toggleSelected = (key: SelectionKey, id: string, checked: boolean) => {
+    setSelected((current) => {
+      const next = new Set(current[key])
+      if (checked) next.add(id)
+      else next.delete(id)
+      return { ...current, [key]: next }
+    })
+  }
+
+  const toggleSelectionGroup = (key: SelectionKey, ids: string[], checked: boolean) => {
+    setSelected((current) => ({ ...current, [key]: new Set(checked ? ids : []) }))
+  }
+
+  const selectedCount = (Object.keys(selected) as SelectionKey[]).reduce(
+    (total, key) => total + selected[key].size,
+    0
+  )
+
+  const handleExportSelection = () => {
+    try {
+      const text = getLocalAdapter().exportProjectBundle({
+        nodeIds: [...selected.nodes],
+        requestIds: [...selected.requests],
+        environmentIds: [...selected.environments],
+        apiIds: [...selected.apis],
+        templateIds: [...selected.templates]
+      })
+      const filename = createBackupFilename(new Date(), 'proyecto')
+      const ok = downloadTextFile(filename, text)
+      if (!ok) {
+        toast(localCopy.selectionImportError, { tone: 'error' })
+        return
+      }
+      setSelectionOpen(false)
+      const bundle = JSON.parse(text) as {
+        nodes: unknown[]
+        requests: unknown[]
+        environments: unknown[]
+        apis: unknown[]
+        templates: unknown[]
+      }
+      const summary = localCopy.selectionSummary
+        .replace('{nodes}', String(bundle.nodes.length))
+        .replace('{requests}', String(bundle.requests.length))
+        .replace('{environments}', String(bundle.environments.length))
+        .replace('{apis}', String(bundle.apis.length))
+        .replace('{templates}', String(bundle.templates.length))
+      toast(localCopy.selectionExported, { tone: 'success', detail: summary })
+    } catch {
+      toast(localCopy.selectionImportError, { tone: 'error' })
+    }
+  }
+
+  const handleSelectionFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    if (file.size > 5 * 1024 * 1024) {
+      toast(localCopy.restoreTooBig, { tone: 'error' })
+      return
+    }
+    let text: string
+    try {
+      text = await file.text()
+    } catch {
+      toast(localCopy.restoreReadError, { tone: 'error' })
+      return
+    }
+    try {
+      const summary = await getLocalAdapter().importProjectBundle(text)
+      await useWorkspaceStore.getState().refresh()
+      await syncOtherStores()
+      const detail = localCopy.selectionSummary
+        .replace('{nodes}', String(summary.nodes))
+        .replace('{requests}', String(summary.requests))
+        .replace('{environments}', String(summary.environments))
+        .replace('{apis}', String(summary.apis))
+        .replace('{templates}', String(summary.templates))
+      toast(localCopy.selectionImported, { tone: 'success', detail })
+    } catch (error) {
+      const quota =
+        error && typeof error === 'object' && 'code' in error && error.code === 'quota_exceeded'
+      toast(quota ? es.app.workspace.create.quotaError : localCopy.selectionImportError, {
+        tone: 'error'
+      })
+    }
   }
 
   const handleDiagnostics = () => {
@@ -780,6 +946,42 @@ export function SettingsScreen() {
 
           <div className="st-subsection">
             <div className="st-subhead">
+              <Upload size={15} aria-hidden="true" />
+              <div>
+                <h3>{localCopy.selectionTitle}</h3>
+                <p>{localCopy.selectionText}</p>
+              </div>
+            </div>
+            <div className="st-row-actions">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Download size={14} aria-hidden="true" />}
+                onClick={() => void openSelectionDialog()}
+              >
+                {localCopy.exportSelection}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Upload size={14} aria-hidden="true" />}
+                onClick={() => selectionFileRef.current?.click()}
+              >
+                {localCopy.importSelection}
+              </Button>
+              <input
+                ref={selectionFileRef}
+                type="file"
+                accept="application/json,.json"
+                className="sr-only"
+                aria-label={localCopy.importSelection}
+                onChange={(event) => void handleSelectionFileChange(event)}
+              />
+            </div>
+          </div>
+
+          <div className="st-subsection">
+            <div className="st-subhead">
               <ShieldAlert size={15} aria-hidden="true" />
               <div>
                 <h3>{localCopy.dataTitle}</h3>
@@ -1050,6 +1252,84 @@ export function SettingsScreen() {
         onConfirm={() => void handleRestore()}
         onCancel={() => setRestorePending(null)}
       />
+
+      <Dialog
+        open={selectionOpen}
+        onClose={() => setSelectionOpen(false)}
+        title={localCopy.selectionDialogTitle}
+        description={localCopy.selectionDialogDescription}
+        size="md"
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setSelectionOpen(false)}>
+              {es.common.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              loading={false}
+              disabled={selectionLoading || selectedCount === 0}
+              onClick={handleExportSelection}
+            >
+              {localCopy.exportSelection}
+            </Button>
+          </>
+        }
+      >
+        <div className="st-selection">
+          {selectionLoading ? (
+            <p className="ws-loading">
+              <span className="ws-loading-dot" aria-hidden="true" />
+              {es.common.loading}
+            </p>
+          ) : selectionGroups.every((group) => group.items.length === 0) ? (
+            <p className="st-hint">{localCopy.selectionEmpty}</p>
+          ) : (
+            selectionGroups
+              .filter((group) => group.items.length > 0)
+              .map((group) => {
+                const selectedIds = selected[group.key]
+                const allSelected =
+                  group.items.length > 0 && group.items.every((item) => selectedIds.has(item.id))
+                return (
+                  <fieldset key={group.key} className="st-selection-group">
+                    <legend>
+                      <label className="st-selection-all">
+                        <input
+                          type="checkbox"
+                          checked={allSelected}
+                          onChange={(event) =>
+                            toggleSelectionGroup(
+                              group.key,
+                              group.items.map((item) => item.id),
+                              event.target.checked
+                            )
+                          }
+                        />
+                        <span>
+                          {group.title} ({group.items.length})
+                        </span>
+                      </label>
+                    </legend>
+                    <div className="st-selection-items">
+                      {group.items.map((item) => (
+                        <label key={item.id} className="st-selection-item">
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.has(item.id)}
+                            onChange={(event) =>
+                              toggleSelected(group.key, item.id, event.target.checked)
+                            }
+                          />
+                          <span>{item.label}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                )
+              })
+          )}
+        </div>
+      </Dialog>
 
       <Dialog
         open={encryptedExportOpen}

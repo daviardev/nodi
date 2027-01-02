@@ -14,6 +14,7 @@ const authCopy = es.app.authNotice
 /** Diálogos globales del workspace: borrado, cuota llena y aviso de auth. */
 export function WorkspaceDialogs() {
   const deleteTarget = useWorkspaceStore((state) => state.deleteTarget)
+  const deleteReferences = useWorkspaceStore((state) => state.deleteReferences)
   const deleteLoading = useWorkspaceStore((state) => state.deleteLoading)
   const cancelDelete = useWorkspaceStore((state) => state.cancelDelete)
   const confirmDelete = useWorkspaceStore((state) => state.confirmDelete)
@@ -28,6 +29,20 @@ export function WorkspaceDialogs() {
   const closeAuthNotice = useWorkspaceStore((state) => state.closeAuthNotice)
   const { toast } = useToast()
   const navigate = useNavigate()
+  const deleteText = deleteTarget
+    ? `«${deleteTarget.name}» — ${copy.delete.text}`
+    : copy.delete.text
+  const referencesText =
+    deleteReferences.length > 0
+      ? `\n\n${copy.delete.usedBy.replace('{count}', String(deleteReferences.length))}\n${deleteReferences
+          .slice(0, 6)
+          .map((ref) => `• ${ref.apiName}: ${ref.method} ${ref.path}`)
+          .join('\n')}${
+          deleteReferences.length > 6
+            ? `\n${copy.delete.usedByMore.replace('{count}', String(deleteReferences.length - 6))}`
+            : ''
+        }\n${copy.delete.usedByHint}`
+      : ''
 
   const handleConfirmDelete = async () => {
     const target = deleteTarget
@@ -92,7 +107,7 @@ export function WorkspaceDialogs() {
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title={copy.delete.title}
-        text={deleteTarget ? `«${deleteTarget.name}» — ${copy.delete.text}` : copy.delete.text}
+        text={`${deleteText}${referencesText}`}
         confirmLabel={copy.delete.confirm}
         cancelLabel={copy.delete.cancel}
         loading={deleteLoading}

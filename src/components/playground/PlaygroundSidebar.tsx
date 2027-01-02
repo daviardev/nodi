@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Copy, Download, Plus, Star, Trash2, Upload } from 'lucide-react'
+import { Copy, Download, Play, Plus, Star, Trash2, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -11,13 +11,16 @@ import { useToast } from '@/components/ui/Toast'
 import { es } from '@/i18n/app-es'
 import {
   buildPostmanRequestsCollection,
+  parseHarRequests,
   parseRequestsCollection,
+  type NewSavedRequestInput,
   type SavedRequest
 } from '@/domain/request'
 import { downloadTextFile } from '@/storage'
 import { usePlaygroundStore } from '@/stores/playground'
 
 const copy = es.app.playground
+const runnerCopy = es.app.runner
 
 function normalize(text: string): string {
   return text
@@ -46,6 +49,8 @@ export function PlaygroundSidebar() {
   const localApis = usePlaygroundStore((state) => state.localApis)
   const useLocalEndpoint = usePlaygroundStore((state) => state.useLocalEndpoint)
   const importRequests = usePlaygroundStore((state) => state.importRequests)
+  const runnerRunning = usePlaygroundStore((state) => state.runnerRunning)
+  const runCollection = usePlaygroundStore((state) => state.runCollection)
   const { toast } = useToast()
   const fileInputRef = useRef<HTMLInputElement>(null)
 
@@ -68,15 +73,16 @@ export function PlaygroundSidebar() {
   }, [savedRequests, needle])
 
   const grouped = useMemo(() => {
-    const groups: Array<{ name: string; items: SavedRequest[] }> = []
+    const groups: Array<{ name: string; folder: string | null; items: SavedRequest[] }> = []
     const byFolder = new Map<string, SavedRequest[]>()
     for (const request of filtered) {
-      const name = request.folder?.trim() || copy.noFolder
+      const folder = request.folder?.trim() || null
+      const name = folder ?? copy.noFolder
       let list = byFolder.get(name)
       if (!list) {
         list = []
         byFolder.set(name, list)
-        groups.push({ name, items: list })
+        groups.push({ name, folder, items: list })
       }
       list.push(request)
     }
@@ -85,12 +91,24 @@ export function PlaygroundSidebar() {
 
   const handleImportFile = async (file: File) => {
     const text = await file.text()
-    const parsed = parseRequestsCollection(text)
-    if (!parsed.ok) {
-      toast(`${copy.importCollectionError} ${parsed.error}`, { tone: 'error' })
-      return
+    const isHar = file.name.toLowerCase().endsWith('.har') || /^\s*\{\s*"log"/.test(text)
+    let requests: NewSavedRequestInput[]
+    if (isHar) {
+      const parsed = parseHarRequests(text)
+      if (!parsed.ok) {
+        toast(`${copy.importCollectionError} ${parsed.error}`, { tone: 'error' })
+        return
+      }
+      requests = parsed.value
+    } else {
+      const parsed = parseRequestsCollection(text)
+      if (!parsed.ok) {
+        toast(`${copy.importCollectionError} ${parsed.error}`, { tone: 'error' })
+        return
+      }
+      requests = parsed.value.requests
     }
-    const result = await importRequests(parsed.value.requests)
+    const result = await importRequests(requests)
     if (result.ok) {
       toast(`${copy.importedCollection}: ${result.value}`, { tone: 'success' })
     } else {
@@ -180,10 +198,19 @@ export function PlaygroundSidebar() {
             >
               {copy.exportCollection}
             </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              icon={<Play size={14} aria-hidden="true" />}
+              disabled={savedRequests.length === 0 || runnerRunning}
+              onClick={() => void runCollection({ scope: runnerCopy.allScope })}
+            >
+              {runnerRunning ? runnerCopy.running : runnerCopy.runAll}
+            </Button>
             <input
               ref={fileInputRef}
               type="file"
-              accept="application/json,.json"
+              accept="application/json,.json,.har"
               className="sr-only"
               aria-label={copy.importCollectionAria}
               onChange={(event) => {
@@ -216,7 +243,19 @@ export function PlaygroundSidebar() {
             <div className="pg-saved-groups">
               {grouped.map((group) => (
                 <section key={group.name} className="pg-folder">
-                  <h3 className="pg-folder-title">{group.name}</h3>
+                  <div className="pg-folder-head">
+                    <h3 className="pg-folder-title">{group.name}</h3>
+                    <IconButton
+                      label={`${runnerCopy.runFolder}: ${group.name}`}
+                      size="sm"
+                      disabled={runnerRunning}
+                      onClick={() =>
+                        void runCollection({ folder: group.folder, scope: group.name })
+                      }
+                    >
+                      <Play size={12} aria-hidden="true" />
+                    </IconButton>
+                  </div>
                   <ul className="pg-saved-list">
                     {group.items.map((request) => (
                       <li key={request.id}>

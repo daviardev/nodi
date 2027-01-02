@@ -26,6 +26,7 @@ import type {
   SavedRequestPatch
 } from '@/domain/request/types'
 import { validateFlow } from '@/domain/flows/validate'
+import { collectNodeIdsFromSteps, remapNodeIdsInSteps } from '@/domain/api/references'
 import type { FlowStep } from '@/domain/flows/types'
 import {
   apiEndpointSchema,
@@ -33,6 +34,13 @@ import {
   type StoredApiProject
 } from '@/domain/api/schema'
 import { normalizedApiPath } from './api-helpers'
+import {
+  PROJECT_BUNDLE_KIND,
+  PROJECT_BUNDLE_VERSION,
+  projectBundleSchema,
+  type ProjectImportSummary,
+  type ProjectSelection
+} from './project-bundle-schema'
 import type {
   ApiEndpoint,
   EndpointLastRun,
@@ -616,6 +624,8 @@ export class LocalStorageAdapter implements StorageAdapter {
       auth: input.auth ?? defaults.auth,
       folder: input.folder ?? null,
       mock: input.mock ?? null,
+      ...(input.tests ? { tests: input.tests } : {}),
+      ...(input.extracts ? { extracts: input.extracts } : {}),
       id: this.newId(),
       name: input.name.trim(),
       createdAt: timestamp,
@@ -925,6 +935,7 @@ export class LocalStorageAdapter implements StorageAdapter {
       steps,
       response: input.response ?? defaultResponseConfig(),
       published: input.published ?? false,
+      ...(input.tests ? { tests: input.tests } : {}),
       createdAt: timestamp,
       updatedAt: timestamp
     }
@@ -1229,6 +1240,202 @@ export class LocalStorageAdapter implements StorageAdapter {
     return {
       usedBytes: utf8ByteLength(this.serialize(this.state)),
       limitBytes: this.limitBytes
+    }
+  }
+
+  /** Exporta una selección de datos como bundle portable; incluye nodos usados por APIs. */
+  exportProjectBundle(selection: ProjectSelection): string {
+    this.ensureLoaded()
+    const nodeIds = new Set(selection.nodeIds ?? [])
+    const requestIds = new Set(selection.requestIds ?? [])
+    const environmentIds = new Set(selection.environmentIds ?? [])
+    const apiIds = new Set(selection.apiIds ?? [])
+    const templateIds = new Set(selection.templateIds ?? [])
+    const apis = this.state.apis.filter((api) => apiIds.has(api.id))
+    for (const api of apis) {
+      for (const endpoint of api.endpoints) {
+        for (const nodeId of collectNodeIdsFromSteps(endpoint.steps)) {
+          if (this.state.nodes.some((node) => node.id === nodeId)) nodeIds.add(nodeId)
+        }
+      }
+    }
+    const bundle = {
+      kind: PROJECT_BUNDLE_KIND,
+      version: PROJECT_BUNDLE_VERSION,
+      exportedAt: this.now().toISOString(),
+      nodes: this.state.nodes.filter((node) => nodeIds.has(node.id)).map(cloneJson),
+      requests: this.state.requests.filter((item) => requestIds.has(item.id)).map(cloneJson),
+      environments: this.state.environments
+        .filter((item) => environmentIds.has(item.id))
+        .map(cloneJson),
+      apis: apis.map(cloneJson),
+      templates: this.state.templates.filter((item) => templateIds.has(item.id)).map(cloneJson)
+    }
+    return JSON.stringify(bundle, null, 2)
+  }
+
+  /** Importa un bundle de selección, resolviendo colisiones de ids/slugs y remapeando APIs. */
+  async importProjectBundle(text: string): Promise<ProjectImportSummary> {
+    this.ensureLoaded()
+    let raw: unknown
+    try {
+      raw = JSON.parse(text) as unknown
+    } catch {
+      throw new StorageError('invalid_input', 'El archivo no es un bundle JSON válido.')
+    }
+    const parsed = projectBundleSchema.safeParse(raw)
+    if (!parsed.success) {
+      throw new StorageError(
+        'invalid_input',
+        parsed.error.issues[0]?.message ?? 'El bundle no es válido.'
+      )
+    }
+    const bundle = parsed.data
+    const nowIso = this.now().toISOString()
+
+    const takenNodeIds = new Set(this.state.nodes.map((node) => node.id))
+    const nodeMap = new Map<string, string>()
+    const nodes = [...this.state.nodes]
+    for (const node of bundle.nodes) {
+      let id = node.id
+      if (takenNodeIds.has(id)) {
+        id = this.newId()
+        let guard = 0
+        while (takenNodeIds.has(id) && guard < 1000) {
+          id = this.newId()
+          guard += 1
+        }
+      }
+      takenNodeIds.add(id)
+      if (id !== node.id) nodeMap.set(node.id, id)
+      nodes.push({ ...cloneJson(node), id })
+    }
+
+    const takenRequestIds = new Set(this.state.requests.map((item) => item.id))
+    const requests = [...this.state.requests]
+    for (const request of bundle.requests) {
+      let id = request.id
+      if (takenRequestIds.has(id)) {
+        id = this.newId()
+        let guard = 0
+        while (takenRequestIds.has(id) && guard < 1000) {
+          id = this.newId()
+          guard += 1
+        }
+      }
+      takenRequestIds.add(id)
+      requests.push({ ...cloneJson(request), id })
+    }
+
+    const takenEnvironmentIds = new Set(this.state.environments.map((item) => item.id))
+    const environments = [...this.state.environments]
+    for (const environment of bundle.environments) {
+      let id = environment.id
+      if (takenEnvironmentIds.has(id)) {
+        id = this.newId()
+        let guard = 0
+        while (takenEnvironmentIds.has(id) && guard < 1000) {
+          id = this.newId()
+          guard += 1
+        }
+      }
+      takenEnvironmentIds.add(id)
+      environments.push({ ...cloneJson(environment), id })
+    }
+
+    const takenTemplateIds = new Set(this.state.templates.map((item) => item.id))
+    const templates = [...this.state.templates]
+    for (const template of bundle.templates) {
+      let id = template.id
+      if (takenTemplateIds.has(id)) {
+        const suffix =
+          this.newId()
+            .replace(/[^a-z0-9]/gi, '')
+            .toLowerCase()
+            .slice(0, 16) || 'copia'
+        id = `custom_${suffix}`
+        let guard = 2
+        while (takenTemplateIds.has(id)) {
+          id = `custom_${suffix}${guard}`
+          guard += 1
+        }
+      }
+      takenTemplateIds.add(id)
+      templates.push({ ...cloneJson(template), id })
+    }
+
+    const takenApiIds = new Set(this.state.apis.map((item) => item.id))
+    const takenSlugs = new Set(this.state.apis.map((item) => item.slug))
+    const takenEndpointIds = new Set(
+      this.state.apis.flatMap((item) => item.endpoints.map((endpoint) => endpoint.id))
+    )
+    const apis = [...this.state.apis]
+    for (const api of bundle.apis) {
+      let apiId = api.id
+      if (takenApiIds.has(apiId)) {
+        apiId = this.newId()
+        let guard = 0
+        while (takenApiIds.has(apiId) && guard < 1000) {
+          apiId = this.newId()
+          guard += 1
+        }
+      }
+      takenApiIds.add(apiId)
+      let slug = api.slug
+      if (takenSlugs.has(slug)) {
+        let counter = 2
+        while (takenSlugs.has(`${api.slug.slice(0, 36).replace(/-+$/g, '')}-${counter}`)) {
+          counter += 1
+        }
+        slug = `${api.slug.slice(0, 36).replace(/-+$/g, '')}-${counter}`.slice(0, 40)
+      }
+      takenSlugs.add(slug)
+      const endpoints = api.endpoints.map((endpoint) => {
+        let endpointId = this.newId()
+        let guard = 0
+        while (takenEndpointIds.has(endpointId) && guard < 1000) {
+          endpointId = this.newId()
+          guard += 1
+        }
+        takenEndpointIds.add(endpointId)
+        return {
+          ...cloneJson(endpoint),
+          id: endpointId,
+          apiId,
+          steps: remapNodeIdsInSteps(endpoint.steps, nodeMap)
+        }
+      })
+      apis.push({
+        ...cloneJson(api),
+        id: apiId,
+        slug,
+        endpoints,
+        updatedAt: nowIso
+      })
+    }
+
+    const nextState: LocalState = {
+      ...this.state,
+      nodes,
+      requests,
+      environments,
+      apis,
+      templates
+    }
+    const validated = stateSchema.safeParse(nextState)
+    if (!validated.success) {
+      throw new StorageError(
+        'invalid_input',
+        validated.error.issues[0]?.message ?? 'El bundle importado no es válido.'
+      )
+    }
+    this.commit(validated.data)
+    return {
+      nodes: bundle.nodes.length,
+      requests: bundle.requests.length,
+      environments: bundle.environments.length,
+      apis: bundle.apis.length,
+      templates: bundle.templates.length
     }
   }
 

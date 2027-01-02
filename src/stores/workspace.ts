@@ -9,6 +9,7 @@ import {
 } from '@/domain/node/templates'
 import type { DataValue, FormatId, NodeDocument, NodeVersion } from '@/domain/node/types'
 import { replaceTreeStrings } from '@/domain/node/search'
+import { findNodeReferences, type NodeReference } from '@/domain/api/references'
 import { applyLanguage } from '@/i18n'
 import { applyMotionPreference } from '@/lib/motion'
 import { applyResolvedTheme, resolveThemePreference, type ResolvedTheme } from '@/lib/theme'
@@ -57,6 +58,7 @@ export interface WorkspaceState {
   createSheetTemplateId: string | null
   deleteTarget: NodeSummary | null
   deleteLoading: boolean
+  deleteReferences: NodeReference[]
   quota: QuotaState | null
   authNoticeOpen: boolean
   settings: WorkspaceSettings
@@ -130,6 +132,7 @@ function initialState() {
     createSheetTemplateId: null as string | null,
     deleteTarget: null as NodeSummary | null,
     deleteLoading: false,
+    deleteReferences: [] as NodeReference[],
     quota: null as QuotaState | null,
     authNoticeOpen: false,
     settings: { ...DEFAULT_WORKSPACE_SETTINGS },
@@ -461,12 +464,23 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
       },
 
       requestDelete(node) {
-        set({ deleteTarget: node })
+        set({ deleteTarget: node, deleteReferences: [] })
+        void getAdapter()
+          .listApis()
+          .then(async (apis) => {
+            if (get().deleteTarget?.id !== node.id) return
+            const detailed = (
+              await Promise.all(apis.map((api) => getAdapter().getApi(api.id)))
+            ).filter((api) => api !== null)
+            if (get().deleteTarget?.id !== node.id) return
+            set({ deleteReferences: findNodeReferences(node.id, detailed) })
+          })
+          .catch(() => undefined)
       },
 
       cancelDelete() {
         if (get().deleteLoading) return
-        set({ deleteTarget: null })
+        set({ deleteTarget: null, deleteReferences: [] })
       },
 
       async confirmDelete() {
@@ -476,7 +490,7 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         try {
           await getAdapter().deleteNode(target.id)
           await reload()
-          set({ deleteTarget: null, deleteLoading: false })
+          set({ deleteTarget: null, deleteLoading: false, deleteReferences: [] })
           return { ok: true, value: undefined }
         } catch (error) {
           const result = await handleError(error)

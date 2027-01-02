@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/Toast'
 import { buildSamplePath, buildSampleRequest } from '@/domain/api'
 import type { ApiEndpoint, EndpointRequestData } from '@/domain/api/types'
 import type { RunResult } from '@/domain/flows/types'
+import type { RequestAssertion } from '@/domain/runner/types'
 import { es } from '@/i18n/app-es'
 import { localizeMessage } from '@/i18n/translate'
 import { useApisStore } from '@/stores/apis'
@@ -21,6 +22,7 @@ const EMPTY_HISTORY: import('@/stores/apis').ApiTestRun[] = []
 export interface EndpointTestTabProps {
   endpoint: ApiEndpoint
   onRun: (request: EndpointRequestData) => Promise<RunResult>
+  onTestsChange?: (tests: RequestAssertion[]) => void
 }
 
 function sampleState(endpoint: ApiEndpoint) {
@@ -84,7 +86,7 @@ function utf8Size(text: string): number {
   return new TextEncoder().encode(text).length
 }
 
-export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
+export function EndpointTestTab({ endpoint, onRun, onTestsChange }: EndpointTestTabProps) {
   const { toast } = useToast()
   const endpointHistory = useApisStore((state) => state.testHistory[endpoint.id])
   const history = endpointHistory ?? EMPTY_HISTORY
@@ -94,8 +96,12 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
   const [running, setRunning] = useState(false)
   const [result, setResult] = useState<RunResult | null>(null)
   const [resultTab, setResultTab] = useState('body')
-  const [expectStatus, setExpectStatus] = useState('')
-  const [expectContains, setExpectContains] = useState('')
+  const storedStatus =
+    endpoint.tests?.find((item) => item.kind === 'status' && item.enabled !== false)?.value ?? ''
+  const storedContains =
+    endpoint.tests?.find((item) => item.kind === 'contains' && item.enabled !== false)?.value ?? ''
+  const [expectStatus, setExpectStatus] = useState(storedStatus)
+  const [expectContains, setExpectContains] = useState(storedContains)
   const [traceIndex, setTraceIndex] = useState<number | null>(null)
   const [tracePlaying, setTracePlaying] = useState(false)
 
@@ -124,6 +130,21 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
     setResult(null)
     setTraceIndex(null)
     setTracePlaying(false)
+  }
+
+  const emitTests = (nextStatus: string, nextContains: string) => {
+    if (!onTestsChange) return
+    const others = (endpoint.tests ?? []).filter(
+      (item) => item.kind !== 'status' && item.kind !== 'contains'
+    )
+    const next: RequestAssertion[] = [...others]
+    if (nextStatus.trim().length > 0) {
+      next.push({ id: 'status', kind: 'status', value: nextStatus.trim(), enabled: true })
+    }
+    if (nextContains.trim().length > 0) {
+      next.push({ id: 'contains', kind: 'contains', value: nextContains, enabled: true })
+    }
+    onTestsChange(next)
   }
 
   const handleRun = async () => {
@@ -276,13 +297,21 @@ export function EndpointTestTab({ endpoint, onRun }: EndpointTestTabProps) {
               placeholder={copy.expectStatusPlaceholder}
               value={expectStatus}
               inputMode="numeric"
-              onChange={(event) => setExpectStatus(event.target.value.replace(/[^0-9]/g, ''))}
+              onChange={(event) => {
+                const value = event.target.value.replace(/[^0-9]/g, '')
+                setExpectStatus(value)
+                emitTests(value, expectContains)
+              }}
             />
             <Input
               label={copy.expectContains}
               placeholder={copy.expectContainsPlaceholder}
               value={expectContains}
-              onChange={(event) => setExpectContains(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value
+                setExpectContains(value)
+                emitTests(expectStatus, value)
+              }}
             />
           </div>
           {result ? (

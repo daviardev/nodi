@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { FLOW_RESPONSE_FORMATS } from '@/domain/flows/types'
 import { flowStepSchema } from '@/domain/flows/schema'
 import { dataValueSchema } from '@/domain/node/schema'
+import { requestAssertionSchema } from '@/domain/request/schema'
 import { API_METHODS, INPUT_LOCATIONS, INPUT_TYPES } from './types'
 
 export const apiSlugSchema = z
@@ -75,6 +76,7 @@ export const apiEndpointSchema: z.ZodType<import('./types').ApiEndpoint> = z.obj
   steps: z.array(flowStepSchema).default([]),
   response: responseConfigSchema,
   published: z.boolean().default(false),
+  tests: z.array(requestAssertionSchema).optional(),
   lastRun: z
     .object({
       at: z.string().min(1),

@@ -176,7 +176,7 @@ test('playground: extraer variable, importar OpenAPI y entorno de Postman', asyn
       }
     })
   )
-  await page.getByLabel('Importar colección Postman u OpenAPI (JSON)').setInputFiles(openApiPath)
+  await page.getByLabel(/Importar colección Postman u OpenAPI/).setInputFiles(openApiPath)
   await expect(page.locator('.ui-island')).toContainText('Peticiones importadas: 1')
   await expect(page.locator('.pg-folder-title')).toContainText('OpenAPI · Demo OpenAPI')
   await expect(page.getByRole('button', { name: 'GET Obtener item' })).toBeVisible()

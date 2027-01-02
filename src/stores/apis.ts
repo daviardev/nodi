@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import type { LocalStorageAdapter } from '@/storage/local'
 import {
+  buildSamplePath,
+  buildSampleRequest,
   generateCrudEndpoints,
   parseApiDocument,
   slugifyResource,
@@ -14,6 +16,8 @@ import {
   type StoredApiProject
 } from '@/domain/api'
 import type { RunResult } from '@/domain/flows/types'
+import { evaluateAssertions, itemPassed } from '@/domain/runner/assertions'
+import type { RunnerReport, RunnerResponse, RunItemResult } from '@/domain/runner/types'
 import { runEndpointRequestLocal } from '@/runtime/api-local'
 import { getLocalAdapter, isStorageError, type NodeSummary, type StorageErrorCode } from '@/storage'
 
@@ -38,6 +42,8 @@ export interface ApisState {
   currentApi: StoredApiProject | null
   currentEndpointId: string | null
   testHistory: Record<string, ApiTestRun[]>
+  runnerRunning: boolean
+  runnerReport: RunnerReport | null
 
   init: () => Promise<void>
   refreshList: () => Promise<void>
@@ -60,6 +66,8 @@ export interface ApisState {
   duplicateEndpoint: (apiId: string, id: string) => Promise<ApisResult<ApiEndpoint>>
 
   testEndpoint: (endpoint: ApiEndpoint, request: EndpointRequestData) => Promise<RunResult>
+  runApiEndpoints: (apiId: string) => Promise<RunnerReport | null>
+  clearRunnerReport: () => void
 }
 
 export interface ApisStoreDeps {
@@ -143,6 +151,8 @@ export function createApisStore(deps: ApisStoreDeps = {}) {
       currentApi: null,
       currentEndpointId: null,
       testHistory: {},
+      runnerRunning: false,
+      runnerReport: null,
 
       async init() {
         if (get().status === 'loading' || get().status === 'ready') return
@@ -403,6 +413,113 @@ export function createApisStore(deps: ApisStoreDeps = {}) {
         }
       },
 
+      async runApiEndpoints(apiId) {
+        if (get().runnerRunning) return get().runnerReport
+        let api: StoredApiProject | null
+        try {
+          api = await getAdapter().getApi(apiId)
+        } catch {
+          return null
+        }
+        if (!api || api.endpoints.length === 0) return null
+        const adapter = getAdapter()
+        const startedAt = new Date().toISOString()
+        const items: RunItemResult[] = []
+        const scope = `${api.name} · /api/d/${api.slug}`
+        const buildReport = (finishedAt: string): RunnerReport => ({
+          startedAt,
+          finishedAt,
+          scope,
+          total: items.length,
+          passed: items.filter((item) => item.ok).length,
+          failed: items.filter((item) => !item.ok).length,
+          items: items.map((item) => ({ ...item }))
+        })
+        set({
+          runnerRunning: true,
+          runnerReport: {
+            startedAt,
+            finishedAt: '',
+            scope,
+            total: api.endpoints.length,
+            passed: 0,
+            failed: 0,
+            items: []
+          }
+        })
+
+        for (const endpoint of api.endpoints) {
+          const sample = buildSampleRequest(endpoint.input)
+          const started = Date.now()
+          let response: RunnerResponse | null = null
+          let errorMessage: string | undefined
+          try {
+            const run = await runEndpointRequestLocal(endpoint, sample, { adapter })
+            const bodyText =
+              typeof run.body === 'string'
+                ? run.body
+                : run.body === undefined
+                  ? ''
+                  : JSON.stringify(run.body, null, 2)
+            response = {
+              status: run.status,
+              bodyText,
+              headers: run.headers,
+              durationMs:
+                run.trace.reduce((total, entry) => total + entry.durationMs, 0) ||
+                Math.max(0, Date.now() - started)
+            }
+          } catch (error) {
+            errorMessage = error instanceof Error ? error.message : 'Error al ejecutar'
+          }
+          const url = `/api/d/${api.slug}${buildSamplePath(endpoint.path, sample.params)}`
+          if (!response) {
+            items.push({
+              requestId: endpoint.id,
+              name: endpoint.name,
+              method: endpoint.method,
+              url,
+              ok: false,
+              status: null,
+              durationMs: Math.max(0, Date.now() - started),
+              error: errorMessage ?? 'Error al ejecutar',
+              assertions: evaluateAssertions(
+                endpoint.tests?.map((assertion) => ({ ...assertion, enabled: true })),
+                { status: 0, bodyText: '', headers: {}, durationMs: 0 }
+              ).map((result) => ({
+                ...result,
+                passed: false,
+                detail: errorMessage ?? 'Error al ejecutar'
+              })),
+              extracts: {}
+            })
+          } else {
+            const assertions = evaluateAssertions(endpoint.tests, response)
+            items.push({
+              requestId: endpoint.id,
+              name: endpoint.name,
+              method: endpoint.method,
+              url,
+              ok: itemPassed(response.status >= 200 && response.status < 400, assertions),
+              status: response.status,
+              durationMs: response.durationMs,
+              assertions,
+              extracts: {}
+            })
+          }
+          set({ runnerReport: buildReport(new Date().toISOString()) })
+        }
+        set({ runnerRunning: false })
+        const finalReport = buildReport(new Date().toISOString())
+        set({ runnerReport: finalReport })
+        return finalReport
+      },
+
+      clearRunnerReport() {
+        if (get().runnerRunning) return
+        set({ runnerReport: null })
+      },
+
       async testEndpoint(endpoint, request) {
         const adapter = getAdapter()
         const started = Date.now()
@@ -449,6 +566,8 @@ export function resetApisStore(): void {
     currentStatus: 'idle',
     currentApi: null,
     currentEndpointId: null,
-    testHistory: {}
+    testHistory: {},
+    runnerRunning: false,
+    runnerReport: null
   })
 }

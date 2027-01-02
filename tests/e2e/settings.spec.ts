@@ -121,7 +121,7 @@ test('ajustes: preferencias, backup/restauración, gestión de datos, cuenta y A
   await expect(page.locator('html')).not.toHaveClass(/reduce-motion/)
 
   // Restaurar backup: pide confirmación con resumen y devuelve datos + preferencias
-  await page.locator('input[type="file"]').setInputFiles(backupPath)
+  await page.getByLabel('Restaurar backup').setInputFiles(backupPath)
   const restoreDialog = page.locator('.ui-dialog[open]')
   await expect(restoreDialog.locator('.ui-dialog__title')).toContainText('¿Restaurar este backup?')
   await expect(restoreDialog.locator('.ui-dialog__description')).toContainText(
@@ -279,7 +279,7 @@ test('ajustes: backup cifrado con contraseña y diagnóstico exportable', async 
   await expect(
     page.locator('.st-metric').filter({ hasText: 'Nodos' }).locator('strong')
   ).toHaveText('0')
-  await page.locator('input[type="file"]').setInputFiles(encryptedPath)
+  await page.getByLabel('Restaurar backup').setInputFiles(encryptedPath)
   const restoreDialog = page.locator('.ui-dialog[open]')
   await expect(restoreDialog.locator('.ui-dialog__title')).toContainText('Backup cifrado')
   await restoreDialog.locator('input[type="password"]').fill('incorrecta')

@@ -1,5 +1,6 @@
 import type { FlowResponseFormat, FlowStep } from '@/domain/flows'
 import type { DataValue } from '@/domain/node/types'
+import type { RequestAssertion } from '@/domain/runner/types'
 
 export const API_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
 export type ApiMethod = (typeof API_METHODS)[number]
@@ -56,6 +57,7 @@ export interface ApiEndpoint {
   steps: FlowStep[]
   response: ResponseConfig
   published: boolean
+  tests?: RequestAssertion[]
   lastRun?: EndpointLastRun
   createdAt: string
   updatedAt: string
@@ -79,6 +81,7 @@ export interface NewApiEndpointInput {
   steps?: FlowStep[]
   response?: ResponseConfig
   published?: boolean
+  tests?: RequestAssertion[]
 }
 
 export type ApiEndpointPatch = Partial<

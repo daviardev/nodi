@@ -24,6 +24,8 @@ import {
   resolveLocalApiCall,
   type LocalApiEntry
 } from '@/runtime/api-playground'
+import { evaluateAssertions, extractVariables, itemPassed } from '@/domain/runner/assertions'
+import type { RunnerReport, RunnerResponse, RunItemResult } from '@/domain/runner/types'
 import { useWorkspaceStore } from './workspace'
 
 export type PlaygroundErrorCode =
@@ -100,6 +102,17 @@ export interface PlaygroundState {
   saveMockFromResponse: () => boolean
   clearMock: () => void
   importRequests: (requests: NewSavedRequestInput[]) => Promise<PlaygroundResult<number>>
+
+  runnerRunning: boolean
+  runnerReport: RunnerReport | null
+  runCollection: (options?: RunnerCollectionOptions) => Promise<RunnerReport | null>
+  clearRunnerReport: () => void
+}
+
+export interface RunnerCollectionOptions {
+  folder?: string | null
+  ids?: string[]
+  scope?: string
 }
 
 export interface PlaygroundStoreDeps {
@@ -135,7 +148,9 @@ function initialData() {
     lastMissing: [] as string[],
     history: [] as HistoryEntry[],
     localApis: [] as LocalApiEntry[],
-    mockEnabled: false
+    mockEnabled: false,
+    runnerRunning: false,
+    runnerReport: null as RunnerReport | null
   }
 }
 
@@ -290,7 +305,9 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
           body: current.body,
           auth: current.auth,
           folder: current.folder ?? null,
-          mock: current.mock ?? null
+          mock: current.mock ?? null,
+          tests: current.tests,
+          extracts: current.extracts
         }
         try {
           const adapter = getAdapter()
@@ -305,7 +322,9 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
                 body: current.body,
                 auth: current.auth,
                 folder: current.folder ?? null,
-                mock: current.mock ?? null
+                mock: current.mock ?? null,
+                tests: current.tests,
+                extracts: current.extracts
               })
           set({ current: cloneRequest(saved), dirty: false })
           await refreshCollections()
@@ -333,7 +352,9 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
             body: current.body,
             auth: current.auth,
             folder: current.folder ?? null,
-            mock: current.mock ?? null
+            mock: current.mock ?? null,
+            tests: current.tests,
+            extracts: current.extracts
           })
           set({ current: cloneRequest(created), dirty: false })
           await refreshCollections()
@@ -736,6 +757,205 @@ export function createPlaygroundStore(deps: PlaygroundStoreDeps = {}) {
           dirty: true,
           mockEnabled: false
         })
+      },
+
+      async runCollection(options = {}) {
+        if (get().runnerRunning) return get().runnerReport
+        const all = get().savedRequests
+        const matchesFolder = (request: SavedRequest, folder: string | null | undefined) =>
+          (request.folder ?? '').trim() === (folder ?? '').trim()
+        let targets = all
+        if (options.ids) {
+          const ids = new Set(options.ids)
+          targets = all.filter((request) => ids.has(request.id))
+        } else if (options.folder !== undefined) {
+          targets = all.filter((request) => matchesFolder(request, options.folder))
+        }
+        // Orden de creación para que las variables extraídas encadenen de forma predecible.
+        targets = [...targets].sort((a, b) => {
+          if (!a.createdAt || !b.createdAt) return 0
+          return a.createdAt.localeCompare(b.createdAt)
+        })
+        if (targets.length === 0) return null
+
+        const startedAt = new Date().toISOString()
+        const scope = options.scope ?? ''
+        const items: RunItemResult[] = []
+        const commitReport = (finishedAt: string): RunnerReport => {
+          const report: RunnerReport = {
+            startedAt,
+            finishedAt,
+            scope,
+            total: items.length,
+            passed: items.filter((item) => item.ok).length,
+            failed: items.filter((item) => !item.ok).length,
+            items: items.map((item) => ({ ...item }))
+          }
+          set({ runnerReport: report })
+          return report
+        }
+        set({
+          runnerRunning: true,
+          runnerReport: {
+            startedAt,
+            finishedAt: '',
+            scope,
+            total: targets.length,
+            passed: 0,
+            failed: 0,
+            items: []
+          }
+        })
+
+        for (const target of targets) {
+          const state = get()
+          const activeEnvironment =
+            state.environments.find((env) => env.id === state.activeEnvironmentId) ?? null
+          const sessionMap: Record<string, string> = {}
+          for (const row of state.sessionVariables) {
+            if (!row.enabled) continue
+            const key = row.key.trim()
+            if (key.length > 0) sessionMap[key] = row.value
+          }
+          const variables = buildVariables(activeEnvironment, sessionMap)
+          const prepared = prepareRequest(
+            target,
+            variables,
+            deps.origin ? { baseUrl: deps.origin } : {}
+          )
+          const started = Date.now()
+          if (!prepared.ok) {
+            const failedAssertions = evaluateAssertions(
+              target.tests?.map((assertion) => ({ ...assertion, enabled: true })),
+              { status: 0, bodyText: '', headers: {}, durationMs: 0 }
+            ).map((result) => ({ ...result, passed: false, detail: prepared.error.message }))
+            items.push({
+              requestId: target.id,
+              name: target.name,
+              method: target.method,
+              url: target.url,
+              ok: false,
+              status: null,
+              durationMs: 0,
+              error: prepared.error.message,
+              assertions: failedAssertions,
+              extracts: {}
+            })
+            commitReport(new Date().toISOString())
+            continue
+          }
+
+          let response: RunnerResponse | null = null
+          let responseOk = false
+          let errorMessage: string | undefined
+          if (target.mock) {
+            const headersRecord = Object.fromEntries(
+              target.mock.headers
+                .filter((header) => header.key.trim().length > 0)
+                .map((header) => [header.key, header.value])
+            )
+            response = {
+              status: target.mock.status,
+              bodyText: target.mock.body,
+              headers: headersRecord,
+              durationMs: 0
+            }
+            responseOk = target.mock.status >= 200 && target.mock.status < 400
+          } else {
+            const localResult = isLocalApiCandidate(prepared.value.url, deps.origin)
+              ? await resolveLocalApiCall(prepared.value, {
+                  adapter: getAdapter(),
+                  origin: deps.origin
+                })
+              : null
+            if (localResult) {
+              response = {
+                status: localResult.status,
+                bodyText: localResult.bodyText,
+                headers: localResult.headersRecord,
+                durationMs: localResult.durationMs
+              }
+              responseOk = localResult.responseOk
+            } else {
+              const controller = new AbortController()
+              const timer = setTimeout(() => controller.abort(), 15_000)
+              try {
+                const outcome = await executeRequest(prepared.value, {
+                  fetchImpl: deps.fetchImpl,
+                  signal: controller.signal,
+                  now: deps.now
+                })
+                if (outcome.ok) {
+                  const result = outcome.value
+                  response = {
+                    status: result.status,
+                    bodyText: result.bodyText,
+                    headers: result.headersRecord,
+                    durationMs: result.durationMs
+                  }
+                  responseOk = result.responseOk
+                } else {
+                  errorMessage = outcome.error.message
+                }
+              } catch (error) {
+                errorMessage = error instanceof Error ? error.message : 'Error de red'
+              } finally {
+                clearTimeout(timer)
+              }
+            }
+          }
+
+          const durationMs = response?.durationMs ?? Math.max(0, Date.now() - started)
+          if (!response) {
+            items.push({
+              requestId: target.id,
+              name: target.name,
+              method: target.method,
+              url: target.url,
+              ok: false,
+              status: null,
+              durationMs,
+              error: errorMessage ?? 'Error de red',
+              assertions: evaluateAssertions(
+                target.tests?.map((assertion) => ({ ...assertion, enabled: true })),
+                { status: 0, bodyText: '', headers: {}, durationMs }
+              ).map((result) => ({
+                ...result,
+                passed: false,
+                detail: errorMessage ?? 'Error de red'
+              })),
+              extracts: {}
+            })
+            commitReport(new Date().toISOString())
+            continue
+          }
+
+          const assertions = evaluateAssertions(target.tests, response)
+          const extracts = extractVariables(target.extracts, response)
+          for (const [name, value] of Object.entries(extracts)) {
+            get().setSessionVariable(name, value)
+          }
+          items.push({
+            requestId: target.id,
+            name: target.name,
+            method: prepared.value.method,
+            url: prepared.value.url,
+            ok: itemPassed(responseOk, assertions),
+            status: response.status,
+            durationMs,
+            assertions,
+            extracts
+          })
+          commitReport(new Date().toISOString())
+        }
+
+        set({ runnerRunning: false })
+        return commitReport(new Date().toISOString())
+      },
+
+      clearRunnerReport() {
+        if (get().runnerRunning) return
+        set({ runnerReport: null })
       },
 
       async importRequests(requests) {

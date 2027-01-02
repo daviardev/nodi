@@ -49,3 +49,4 @@ export {
   type ResponseToNodeInput,
   type ResponseToNodeResult
 } from './response-to-node'
+export { parseHarRequests } from './har'

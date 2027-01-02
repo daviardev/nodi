@@ -5,7 +5,16 @@ ensureStylesheet(playgroundCss)
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Code2, Database, Save, Send, SlidersHorizontal, Square, Terminal } from 'lucide-react'
+import {
+  Code2,
+  Database,
+  ListChecks,
+  Save,
+  Send,
+  SlidersHorizontal,
+  Square,
+  Terminal
+} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -27,7 +36,9 @@ import { prepareRequest } from '@/runtime/request-runner'
 import { usePlaygroundStore } from '@/stores/playground'
 import { PlaygroundSidebar } from './PlaygroundSidebar'
 import { RequestConfig } from './RequestConfig'
+import { RequestTestsDialog } from './RequestTestsDialog'
 import { ResponsePanel } from './ResponsePanel'
+import { RunnerReportDialog } from '@/components/runner/RunnerReportDialog'
 import { VariablesSheet } from './VariablesSheet'
 
 const copy = es.app.playground
@@ -54,6 +65,9 @@ export function PlaygroundScreen() {
   const cancel = usePlaygroundStore((state) => state.cancel)
   const refreshLocalApis = usePlaygroundStore((state) => state.refreshLocalApis)
   const useLocalEndpoint = usePlaygroundStore((state) => state.useLocalEndpoint)
+  const runnerRunning = usePlaygroundStore((state) => state.runnerRunning)
+  const runnerReport = usePlaygroundStore((state) => state.runnerReport)
+  const clearRunnerReport = usePlaygroundStore((state) => state.clearRunnerReport)
   const [searchParams, setSearchParams] = useSearchParams()
   const appliedQuery = useRef(false)
   const { toast } = useToast()
@@ -66,6 +80,8 @@ export function PlaygroundScreen() {
   const [importOpen, setImportOpen] = useState(false)
   const [curlText, setCurlText] = useState('')
   const [curlError, setCurlError] = useState<string | null>(null)
+  const [testsOpen, setTestsOpen] = useState(false)
+  const prevRunnerRunning = useRef(false)
 
   useEffect(() => {
     void init()
@@ -92,6 +108,19 @@ export function PlaygroundScreen() {
     }
     prevSending.current = sending
   }, [sending, response, responseError, toast])
+
+  useEffect(() => {
+    if (prevRunnerRunning.current && !runnerRunning && runnerReport) {
+      const summary = es.app.runner.reportSummary
+        .replace('{passed}', String(runnerReport.passed))
+        .replace('{total}', String(runnerReport.total))
+      toast(summary, {
+        tone: runnerReport.failed === 0 ? 'success' : 'warning',
+        detail: runnerReport.scope
+      })
+    }
+    prevRunnerRunning.current = runnerRunning
+  }, [runnerRunning, runnerReport, toast])
 
   useEffect(() => {
     void refreshLocalApis()
@@ -300,6 +329,13 @@ export function PlaygroundScreen() {
                     {copy.snippetsButton}
                   </Button>
                   <Button
+                    variant="ghost"
+                    icon={<ListChecks size={15} aria-hidden="true" />}
+                    onClick={() => setTestsOpen(true)}
+                  >
+                    {es.app.runner.testsButton}
+                  </Button>
+                  <Button
                     variant="secondary"
                     icon={<Save size={15} aria-hidden="true" />}
                     loading={saving}
@@ -501,6 +537,20 @@ export function PlaygroundScreen() {
           ) : null}
         </div>
       </Dialog>
+
+      <RequestTestsDialog
+        open={testsOpen}
+        onClose={() => setTestsOpen(false)}
+        tests={current.tests ?? []}
+        extracts={current.extracts ?? []}
+        onApply={(tests, extracts) => updateCurrent({ tests, extracts })}
+      />
+
+      <RunnerReportDialog
+        report={runnerReport}
+        running={runnerRunning}
+        onClose={clearRunnerReport}
+      />
     </div>
   )
 }

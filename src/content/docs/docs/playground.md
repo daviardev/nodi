@@ -24,9 +24,15 @@ La respuesta muestra estado, tiempo, tamaño, cabeceras y cuerpo con resaltado J
 
 - Guarda peticiones con **Guardar** (`⌘S` / `Ctrl+S`), con búsqueda, duplicar y eliminar.
 - **Carpetas:** asigna una carpeta a cada petición (con sugerencias de las existentes) y el sidebar las agrupa por carpeta.
-- **Colecciones Postman y OpenAPI:** importa una colección Postman v2.0/v2.1 exportada como JSON (carpetas, método, URL, query, headers, body y auth bearer/basic/apiKey) o un documento **OpenAPI 3.x** (convierte paths, query, headers y body de ejemplo en peticiones guardadas con su URL base) y exporta tus peticiones guardadas como colección Postman (`nodi-coleccion.json`).
+- **Colecciones Postman, OpenAPI y HAR:** importa una colección Postman v2.0/v2.1 exportada como JSON (carpetas, método, URL, query, headers, body y auth bearer/basic/apiKey), un documento **OpenAPI 3.x** (convierte paths, query, headers y body de ejemplo en peticiones guardadas con su URL base) o un archivo **HAR** del navegador (convierte peticiones XHR/fetch, agrupadas por host y descartando recursos estáticos) y exporta tus peticiones guardadas como colección Postman (`nodi-coleccion.json`).
 - **Mocks:** guarda una respuesta recibida como **mock** en la petición y activa **Usar mock** para volver a probar sin red, incluso si la API no está disponible.
 - El historial guarda las últimas **20** ejecuciones en `nodi:v1`, sobrevive a recargas, permite **marcar favoritas**, **repetir la petición** con un clic y se limpia desde el propio historial.
+
+## Pruebas y runner de colección
+
+- **Pruebas guardadas:** el botón **Pruebas** abre un editor de **aserciones** (estado HTTP, texto contenido, ruta JSON o cabecera) y **extracciones de variables** por ruta JSON. Se guardan con la petición en `nodi:v1`.
+- **Ejecutar carpeta o todas:** desde el sidebar puedes lanzar **Ejecutar todas** o **Ejecutar carpeta** en una carpeta concreta. Las peticiones se ejecutan en orden de creación, comparten las variables de sesión extraídas (encadenando `{{token}}`, etc.) y respetan los mocks guardados.
+- **Informe:** se abre un informe con resumen de superadas/fallidas, estado, duración y el detalle de cada aserción y variable extraída. Sin aserciones, una petición se considera superada si responde con estado < 400.
 
 ## Extraer variables de la respuesta
 

@@ -43,3 +43,5 @@ export type {
   NewCustomTemplateInput,
   StorageLike
 } from './local'
+
+export type { ProjectBundle, ProjectImportSummary, ProjectSelection } from './project-bundle-schema'
