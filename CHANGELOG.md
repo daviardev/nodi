@@ -2,9 +2,11 @@
 
 Todos los cambios relevantes de Nodi se documentan en este archivo.
 
-El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/). Mientras no exista la v1.0.0, los cambios se agrupan en `Unreleased`.
+El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/). Los cambios no publicados se agrupan en `Unreleased`; las versiones publicadas llevan fecha y enlace al tag correspondiente.
 
 ## [Unreleased]
+
+## [1.0.0] - 2027-01-02
 
 ### Añadido
 
@@ -96,9 +98,12 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ### Cambiado
 
+- **Stack y seguridad de dependencias:** actualizado a **Astro 7.5.8**, **Starlight 0.43.4**, `@astrojs/react` 7.1.13 y `sharp` 0.35.6; overrides de `dompurify` y `domutils`; minificación CSS con esbuild por compatibilidad con Tailwind 3; scripts/Playwright usan `astro dev --ignore-lock`; menú móvil de docs adaptado a Starlight 0.43. `pnpm audit` baja de 30 avisos (1 crítico, 9 altos) a **4 avisos (1 low, 3 moderate; 0 críticos/altos)**. Primera release estable `v1.0.0` del modo invitado/local.
+- **CI:** nuevo job `visual` de regresión visual con baseline Linux (`*-chromium-linux.png`) generada con `.github/workflows/visual-baseline.yml` y comprobada en cada push/PR; el job de calidad añade `check:dist` y cobertura.
 - El paquete pasa a llamarse `nodi` y `pnpm-lock.yaml` se versiona.
 - `Layout.astro` usa `lang="es"`, fuentes locales y `PageLayout`/`AppLayout` como layouts de landing y workspace.
 - El hero mantiene su composición y atmósfera originales, ahora construido con tokens y sin estilos inline con hex.
 - Se retiran el hint `⌘N`/`⌘E` del home y la fuente DM Sans.
 
 [Unreleased]: https://github.com/daviardev/nodi/commits/main
+[1.0.0]: https://github.com/daviardev/nodi/releases/tag/v1.0.0

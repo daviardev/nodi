@@ -44,6 +44,6 @@ El modelo de seguridad completo, con el detalle técnico, está en [`AGENTS.md` 
 
 ## Versiones soportadas
 
-Nodi está en desarrollo temprano (v0.x). Las correcciones de seguridad se aplican sobre la rama `main`; todavía no hay versiones estables con soporte de largo plazo.
+La versión estable actual es **1.0.x** (`v1.0.0`, modo invitado/local). Las correcciones de seguridad se aplican sobre la rama `main` y se publicarán como parches de la serie 1.0.x. Las fases con backend (F4/F5/F8) siguen pendientes y se revisarán antes de exponer rutas de servidor.
 
 Gracias por ayudar a mantener Nodi seguro.
