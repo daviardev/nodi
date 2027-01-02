@@ -1,5 +1,4 @@
-import { z } from 'zod'
-import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
+import type { FormatId } from '@/domain/node/types'
 
 export const EDITOR_VIEW_IDS = ['tree', 'table', 'code', 'graph'] as const
 export type WorkspaceEditorView = (typeof EDITOR_VIEW_IDS)[number]
@@ -27,21 +26,6 @@ export const DEFAULT_WORKSPACE_SETTINGS: WorkspaceSettings = {
   reduceMotion: false,
   language: 'es',
   autoVersions: false
-}
-
-export const workspaceSettingsSchema: z.ZodType<WorkspaceSettings> = z.object({
-  defaultFormat: z.enum(FORMAT_IDS).default('json'),
-  defaultEditorView: z.enum(EDITOR_VIEW_IDS).default('tree'),
-  theme: z.enum(THEME_PREFERENCES).default('light'),
-  reduceMotion: z.boolean().default(false),
-  language: z.enum(LANGUAGES).default('es'),
-  autoVersions: z.boolean().default(false)
-})
-
-/** Normaliza las preferencias guardadas; cualquier valor ausente/inválido vuelve al default. */
-export function parseWorkspaceSettings(raw: unknown): WorkspaceSettings {
-  const parsed = workspaceSettingsSchema.safeParse(raw)
-  return parsed.success ? parsed.data : { ...DEFAULT_WORKSPACE_SETTINGS }
 }
 
 export interface LocalDataSummary {

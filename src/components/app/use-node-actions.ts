@@ -1,5 +1,5 @@
 import { useToast } from '@/components/ui/Toast'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import type { NodeSummary } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
 

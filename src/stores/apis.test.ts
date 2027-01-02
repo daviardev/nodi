@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cloneTemplateData, getTemplateById } from '@/domain/node/templates'
-import { LocalStorageAdapter, type StorageLike } from '@/storage'
+import { LocalStorageAdapter, type StorageLike } from '@/storage/local'
 import { createApisStore, makeUniqueApiSlug } from './apis'
 
 class MemoryStorage implements StorageLike {

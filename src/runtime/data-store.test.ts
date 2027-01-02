@@ -3,7 +3,7 @@ import { FLOW_ERROR_CODES } from '@/domain/flows/errors'
 import type { FlowStep } from '@/domain/flows/types'
 import { MemoryDataStore } from './data-store'
 import { runEndpointLocal } from './local'
-import { LocalStorageAdapter, type StorageLike } from '@/storage'
+import { LocalStorageAdapter, type StorageLike } from '@/storage/local'
 
 class MemoryStorage implements StorageLike {
   map = new Map<string, string>()

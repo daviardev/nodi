@@ -92,7 +92,8 @@ export default defineConfig({
         if (path === '/app' || path.startsWith('/app/')) return false
         if (path === '/producto' || path === '/apis') return false
         return true
-      }
+      },
+      serialize: (item) => ({ ...item, lastmod: new Date().toISOString() })
     }),
     starlight({
       title: 'Nodi Docs',

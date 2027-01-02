@@ -12,7 +12,7 @@ import {
   type ReactNode
 } from 'react'
 import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { localizeMessage } from '@/i18n/translate'
 import {
   ISLAND_DEFAULT_DURATION_MS,

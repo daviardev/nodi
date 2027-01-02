@@ -31,7 +31,10 @@ Las notificaciones tradicionales se sustituyeron por una **isla dinámica flotan
 ### Backup y restauración
 
 - **Exportar backup:** descarga `nodi-backup-<fecha>.json` con nodos, historial de versiones, peticiones, entornos, APIs, plantillas propias y preferencias.
-- **Restaurar backup:** valida el archivo JSON, muestra un resumen de lo que contiene y pide confirmación antes de reemplazar **todos** los datos locales. Si el backup supera la cuota de 5 MB no se aplica nada.
+- **Restaurar backup:** valida el archivo JSON, muestra un resumen de lo que contiene y pide confirmación antes de reemplazar **todos** los datos locales. Si el backup supera la cuota de 5 MB no se aplica nada. Acepta también **backups cifrados** pidiendo la contraseña.
+- **Backup cifrado:** exporta una copia protegida con AES-GCM (clave derivada con PBKDF2-SHA256 y sal aleatoria). La contraseña no se guarda en ningún sitio; sin ella no se puede restaurar. Al importar un backup cifrado se solicita la contraseña y se descifra antes de validar.
+- **Diagnóstico:** exporta un JSON con versión, idioma, tema, navegador y contadores/desglose de almacenamiento (sin el contenido de nodos, peticiones ni secretos) para adjuntar en un reporte de bug.
+- **PWA y caché:** el service worker se genera en cada build con una versión de caché única, precachea el shell y cachea assets de `_astro`, fuentes, iconos, animaciones y Monaco para uso offline; las cabeceras de `vercel.json`/`public/_headers` aplican caché inmutable a `_astro` y `no-cache` a `sw.js`.
 
 ### Gestión de datos
 

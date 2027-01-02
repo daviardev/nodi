@@ -2,7 +2,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import type { KeyValueEntry } from '@/domain/request'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 
 interface KeyValueEditorProps {
   entries: KeyValueEntry[]

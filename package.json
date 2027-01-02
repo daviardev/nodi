@@ -18,7 +18,8 @@
     "demo:gif": "node scripts/record-demo.mjs",
     "test:visual": "playwright test --config playwright.visual.config.ts",
     "test:visual:update": "playwright test --config playwright.visual.config.ts --update-snapshots",
-    "gifs:record": "node scripts/record-section-gifs.mjs"
+    "gifs:record": "node scripts/record-section-gifs.mjs",
+    "check:dist": "node scripts/check-dist.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^4.4.2",

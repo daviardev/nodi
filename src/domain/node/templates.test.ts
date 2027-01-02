@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseFormat, serializeFormat } from '@/domain/formats'
-import {
-  BUILT_IN_TEMPLATES,
-  cloneTemplateData,
-  getTemplateById,
-  nodeTemplateSchema,
-  templateIdSchema
-} from './templates'
+import { BUILT_IN_TEMPLATES, cloneTemplateData, getTemplateById } from './templates'
+import { nodeTemplateSchema, templateIdSchema } from './templates-schema'
 import { validateTree } from './tree-ops'
 import type { DataValue, FormatId } from './types'
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { LocalStorageAdapter, type StorageLike } from '@/storage'
+import { LocalStorageAdapter, type StorageLike } from '@/storage/local'
 import type { DataValue } from '@/domain/node/types'
 import { AUTOSAVE_DEBOUNCE_MS, EDITOR_HISTORY_LIMIT, createEditorStore } from './editor'
 

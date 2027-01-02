@@ -14,7 +14,7 @@ import {
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { getTemplateById } from '@/domain/node/templates'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import type { NodeSummary } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { BackupReminderBanner } from '../BackupReminderBanner'

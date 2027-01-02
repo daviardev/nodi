@@ -6,7 +6,8 @@ import {
   nodeVersionSchema
 } from '@/domain/node/schema'
 import { validateTree } from '@/domain/node/tree-ops'
-import { customTemplateSchema, type CustomTemplate } from '@/domain/node/templates'
+import { customTemplateSchema } from '@/domain/node/templates-schema'
+import type { CustomTemplate } from '@/domain/node/templates'
 import type { DataValue, FormatId, NodeDocument, NodeVersion } from '@/domain/node/types'
 import { deepCloneValue } from '@/domain/node/value'
 import { createDefaultEnvironment, createDefaultRequest } from '@/domain/request/types'
@@ -28,10 +29,10 @@ import { validateFlow } from '@/domain/flows/validate'
 import type { FlowStep } from '@/domain/flows/types'
 import {
   apiEndpointSchema,
-  normalizedApiPath,
   storedApiProjectSchema,
   type StoredApiProject
-} from './api-helpers'
+} from '@/domain/api/schema'
+import { normalizedApiPath } from './api-helpers'
 import type {
   ApiEndpoint,
   EndpointLastRun,
@@ -43,6 +44,7 @@ import type {
   NewApiProjectInput
 } from '@/domain/api/types'
 import {
+  LOCAL_STORAGE_KEY,
   StorageError,
   type NewNodeInput,
   type NodePatch,
@@ -54,16 +56,15 @@ import { LOCAL_STORAGE_LIMIT_BYTES, isQuotaExceededError, utf8ByteLength } from 
 import {
   BACKUP_REMINDER_THRESHOLD,
   DEFAULT_WORKSPACE_SETTINGS,
-  parseWorkspaceSettings,
-  workspaceSettingsSchema,
   type BackupStatus,
   type ClearDataScope,
   type LocalDataSummary,
   type LocalStorageBreakdown,
   type WorkspaceSettings
 } from './settings'
+import { parseWorkspaceSettings, workspaceSettingsSchema } from './settings-schema'
 
-export const LOCAL_STORAGE_KEY = 'nodi:v1'
+export { LOCAL_STORAGE_KEY }
 export const CURRENT_LOCAL_VERSION = 1
 export const NODE_VERSION_LIMIT = 20
 

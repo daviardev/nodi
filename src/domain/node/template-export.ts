@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { customTemplateSchema, type CustomTemplate } from './templates'
+import { customTemplateSchema } from './templates-schema'
+import type { CustomTemplate } from './templates'
 import { formatIdSchema, dataValueSchema } from './schema'
 
 export const TEMPLATE_BUNDLE_KIND = 'nodi-template'

@@ -6,7 +6,7 @@ import { Dialog } from '@/components/ui/Dialog'
 import { useToast } from '@/components/ui/Toast'
 import { formatPath } from '@/domain/node/path'
 import type { FormatWarning } from '@/domain/formats'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { localizeMessage, localizeWarning } from '@/i18n/translate'
 import { useWorkspaceStore } from '@/stores/workspace'
 

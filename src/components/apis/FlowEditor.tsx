@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/Input'
 import { flattenFlowSteps, validateFlow, type FlowValidationIssue } from '@/domain/flows/validate'
 import type { FlowStep, StepType } from '@/domain/flows/types'
 import type { NodeSummary } from '@/storage'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { localizeMessage } from '@/i18n/translate'
 import {
   FLOW_TEMPLATES,

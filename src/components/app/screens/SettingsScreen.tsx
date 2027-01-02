@@ -23,19 +23,23 @@ import {
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
+import { Dialog } from '@/components/ui/Dialog'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { useToast } from '@/components/ui/Toast'
+import { parseLocalState } from '@/storage/local'
 import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { localizeMessage } from '@/i18n/translate'
+import { decryptBackup, encryptBackup, isEncryptedBackup } from '@/lib/backup-crypto'
+import { APP_VERSION, buildDiagnostics } from '@/lib/diagnostics'
 import { formatDateTime } from '@/lib/format'
 import {
   THEME_PREFERENCES,
   createBackupFilename,
   downloadTextFile,
   formatBytes,
-  parseLocalState,
   type ClearDataScope,
   type ThemePreference,
   type AppLanguage,
@@ -173,6 +177,7 @@ export function SettingsScreen() {
   const exportBackup = useWorkspaceStore((state) => state.exportBackup)
   const dismissCorruptBackup = useWorkspaceStore((state) => state.dismissCorruptBackup)
   const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
+  const resolvedTheme = useWorkspaceStore((state) => state.resolvedTheme)
 
   const apis = useApisStore((state) => state.apis)
   const endpointsByApi = useApisStore((state) => state.endpointsByApi)
@@ -189,6 +194,15 @@ export function SettingsScreen() {
   const [restorePending, setRestorePending] = useState<RestorePending | null>(null)
   const [restoring, setRestoring] = useState(false)
   const [exporting, setExporting] = useState(false)
+  const [encryptedExportOpen, setEncryptedExportOpen] = useState(false)
+  const [encryptedExportPassword, setEncryptedExportPassword] = useState('')
+  const [encryptedExportPassword2, setEncryptedExportPassword2] = useState('')
+  const [encryptedExportError, setEncryptedExportError] = useState<string | null>(null)
+  const [encryptedExportBusy, setEncryptedExportBusy] = useState(false)
+  const [encryptedRestoreText, setEncryptedRestoreText] = useState<string | null>(null)
+  const [encryptedRestorePassword, setEncryptedRestorePassword] = useState('')
+  const [encryptedRestoreError, setEncryptedRestoreError] = useState<string | null>(null)
+  const [encryptedRestoreBusy, setEncryptedRestoreBusy] = useState(false)
 
   useEffect(() => {
     void initWorkspace()
@@ -261,6 +275,40 @@ export function SettingsScreen() {
     toast(localCopy.corruptDismissed, { tone: 'success' })
   }
 
+  const prepareRestore = useCallback(
+    (text: string): boolean => {
+      const parsed = parseLocalState(text)
+      if (!parsed.ok) {
+        toast(`${localCopy.restoreInvalid} ${localizeMessage(parsed.message)}`, { tone: 'error' })
+        return false
+      }
+      const endpoints = parsed.state.apis.reduce((total, api) => total + api.endpoints.length, 0)
+      const preview = {
+        nodes: parsed.state.nodes.length,
+        templates: parsed.state.templates.length,
+        requests: parsed.state.requests.length,
+        environments: parsed.state.environments.length,
+        apis: parsed.state.apis.length,
+        endpoints
+      }
+      if (
+        preview.nodes +
+          preview.templates +
+          preview.requests +
+          preview.environments +
+          preview.apis +
+          preview.endpoints ===
+        0
+      ) {
+        toast(localCopy.restoreEmpty, { tone: 'error' })
+        return false
+      }
+      setRestorePending({ text, summary: preview })
+      return true
+    },
+    [toast]
+  )
+
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     event.target.value = ''
@@ -276,33 +324,87 @@ export function SettingsScreen() {
       toast(localCopy.restoreReadError, { tone: 'error' })
       return
     }
-    const parsed = parseLocalState(text)
-    if (!parsed.ok) {
-      toast(`${localCopy.restoreInvalid} ${localizeMessage(parsed.message)}`, { tone: 'error' })
+    if (isEncryptedBackup(text)) {
+      setEncryptedRestorePassword('')
+      setEncryptedRestoreError(null)
+      setEncryptedRestoreText(text)
       return
     }
-    const endpoints = parsed.state.apis.reduce((total, api) => total + api.endpoints.length, 0)
-    const preview = {
-      nodes: parsed.state.nodes.length,
-      templates: parsed.state.templates.length,
-      requests: parsed.state.requests.length,
-      environments: parsed.state.environments.length,
-      apis: parsed.state.apis.length,
-      endpoints
-    }
-    if (
-      preview.nodes +
-        preview.templates +
-        preview.requests +
-        preview.environments +
-        preview.apis +
-        preview.endpoints ===
-      0
-    ) {
-      toast(localCopy.restoreEmpty, { tone: 'error' })
+    prepareRestore(text)
+  }
+
+  const handleEncryptedExport = async () => {
+    if (encryptedExportBusy) return
+    if (encryptedExportPassword.length < 8) {
+      setEncryptedExportError(localCopy.passwordTooShort)
       return
     }
-    setRestorePending({ text, summary: preview })
+    if (encryptedExportPassword !== encryptedExportPassword2) {
+      setEncryptedExportError(localCopy.passwordMismatch)
+      return
+    }
+    const backup = exportBackup()
+    if (!backup.ok) {
+      toast(localCopy.exportError, { tone: 'error' })
+      return
+    }
+    setEncryptedExportBusy(true)
+    setEncryptedExportError(null)
+    const result = await encryptBackup(backup.value, encryptedExportPassword)
+    setEncryptedExportBusy(false)
+    if (!result.ok) {
+      toast(localCopy.encryptedError, { tone: 'error' })
+      return
+    }
+    const filename = createBackupFilename(new Date(), 'backup-cifrado')
+    const ok = downloadTextFile(filename, result.value)
+    if (ok) {
+      markBackupExported()
+      setEncryptedExportOpen(false)
+      setEncryptedExportPassword('')
+      setEncryptedExportPassword2('')
+      toast(localCopy.encryptedDone, { tone: 'success', detail: filename })
+    } else {
+      toast(localCopy.encryptedError, { tone: 'error' })
+    }
+  }
+
+  const handleEncryptedRestore = async () => {
+    if (!encryptedRestoreText || encryptedRestoreBusy) return
+    setEncryptedRestoreBusy(true)
+    setEncryptedRestoreError(null)
+    const result = await decryptBackup(encryptedRestoreText, encryptedRestorePassword)
+    setEncryptedRestoreBusy(false)
+    if (!result.ok) {
+      setEncryptedRestoreError(localCopy.encryptedWrong)
+      return
+    }
+    setEncryptedRestoreText(null)
+    setEncryptedRestorePassword('')
+    prepareRestore(result.value)
+  }
+
+  const handleDiagnostics = () => {
+    const report = buildDiagnostics({
+      version: APP_VERSION,
+      language: settings.language,
+      themePreference: settings.theme,
+      resolvedTheme,
+      userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'desconocido',
+      online: typeof navigator !== 'undefined' ? navigator.onLine : true,
+      summary,
+      breakdown: { ...breakdown },
+      backup: {
+        changesSinceBackup: backup.changesSinceBackup,
+        lastBackupAt: backup.lastBackupAt
+      }
+    })
+    const filename = createBackupFilename(new Date(), 'diagnostico')
+    const ok = downloadTextFile(filename, JSON.stringify(report, null, 2))
+    toast(ok ? localCopy.diagnosticsDone : localCopy.diagnosticsError, {
+      tone: ok ? 'success' : 'error',
+      detail: filename
+    })
   }
 
   const handleRestore = async () => {
@@ -651,6 +753,27 @@ export function SettingsScreen() {
                 aria-label={localCopy.restore}
                 onChange={(event) => void handleFileChange(event)}
               />
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<ShieldAlert size={14} aria-hidden="true" />}
+                onClick={() => {
+                  setEncryptedExportPassword('')
+                  setEncryptedExportPassword2('')
+                  setEncryptedExportError(null)
+                  setEncryptedExportOpen(true)
+                }}
+              >
+                {localCopy.encryptedExport}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<Download size={14} aria-hidden="true" />}
+                onClick={handleDiagnostics}
+              >
+                {localCopy.diagnostics}
+              </Button>
             </div>
             <p className="st-hint">{localCopy.restoreHint}</p>
           </div>
@@ -927,6 +1050,96 @@ export function SettingsScreen() {
         onConfirm={() => void handleRestore()}
         onCancel={() => setRestorePending(null)}
       />
+
+      <Dialog
+        open={encryptedExportOpen}
+        onClose={() => {
+          if (!encryptedExportBusy) setEncryptedExportOpen(false)
+        }}
+        title={localCopy.encryptedTitle}
+        description={localCopy.encryptedText}
+        size="sm"
+        footer={
+          <>
+            <Button
+              variant="ghost"
+              disabled={encryptedExportBusy}
+              onClick={() => setEncryptedExportOpen(false)}
+            >
+              {es.common.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              loading={encryptedExportBusy}
+              onClick={() => void handleEncryptedExport()}
+            >
+              {localCopy.encryptedExportConfirm}
+            </Button>
+          </>
+        }
+      >
+        <Input
+          label={localCopy.passwordLabel}
+          type="password"
+          autoComplete="new-password"
+          value={encryptedExportPassword}
+          onChange={(event) => setEncryptedExportPassword(event.target.value)}
+        />
+        <Input
+          label={localCopy.passwordConfirmLabel}
+          type="password"
+          autoComplete="new-password"
+          value={encryptedExportPassword2}
+          onChange={(event) => setEncryptedExportPassword2(event.target.value)}
+          hint={localCopy.passwordHint}
+          error={encryptedExportError ?? undefined}
+        />
+      </Dialog>
+
+      <Dialog
+        open={encryptedRestoreText !== null}
+        onClose={() => {
+          if (!encryptedRestoreBusy) {
+            setEncryptedRestoreText(null)
+            setEncryptedRestorePassword('')
+            setEncryptedRestoreError(null)
+          }
+        }}
+        title={localCopy.encryptedRestoreTitle}
+        description={localCopy.encryptedRestoreText}
+        size="sm"
+        footer={
+          <>
+            <Button
+              variant="ghost"
+              disabled={encryptedRestoreBusy}
+              onClick={() => {
+                setEncryptedRestoreText(null)
+                setEncryptedRestorePassword('')
+                setEncryptedRestoreError(null)
+              }}
+            >
+              {es.common.cancel}
+            </Button>
+            <Button
+              variant="primary"
+              loading={encryptedRestoreBusy}
+              onClick={() => void handleEncryptedRestore()}
+            >
+              {localCopy.encryptedRestoreConfirm}
+            </Button>
+          </>
+        }
+      >
+        <Input
+          label={localCopy.passwordLabel}
+          type="password"
+          autoComplete="current-password"
+          value={encryptedRestorePassword}
+          onChange={(event) => setEncryptedRestorePassword(event.target.value)}
+          error={encryptedRestoreError ?? undefined}
+        />
+      </Dialog>
     </div>
   )
 }

@@ -216,3 +216,82 @@ test('ajustes: copia de recuperación de estado corrupto', async ({ page }) => {
   await corruptCard.getByRole('button', { name: 'Descartar copia' }).click()
   await expect(page.locator('.st-corrupt')).toHaveCount(0)
 })
+
+test('ajustes: backup cifrado con contraseña y diagnóstico exportable', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.goto('/app/plantillas')
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await page.getByRole('button', { name: 'Usar plantilla: Pedidos' }).click()
+  await expect(page).toHaveURL(/\/app\/nodos\/[0-9a-f-]+$/)
+
+  await page.goto('/app/ajustes')
+  await expect(page.getByRole('button', { name: 'Exportar cifrado' })).toBeVisible()
+
+  // Diagnóstico sin contenido sensible
+  const [diagDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Exportar diagnóstico' }).click()
+  ])
+  expect(diagDownload.suggestedFilename()).toMatch(/^nodi-diagnostico-.*\.json$/)
+  const diagPath = test.info().outputPath('diagnostico.json')
+  await diagDownload.saveAs(diagPath)
+  const diagnostics = JSON.parse(await readFile(diagPath, 'utf8')) as {
+    app: string
+    encrypted: boolean
+    summary: { nodes: number }
+    breakdown: Record<string, number>
+  }
+  expect(diagnostics.app).toBe('Nodi')
+  expect(diagnostics.encrypted).toBe(false)
+  expect(diagnostics.summary.nodes).toBe(1)
+  expect(JSON.stringify(diagnostics)).not.toContain('Pikachu')
+
+  // Exportar cifrado: valida contraseña y descarga
+  await page.getByRole('button', { name: 'Exportar cifrado' }).click()
+  const exportDialog = page.locator('.ui-dialog[open]')
+  await expect(exportDialog.locator('.ui-dialog__title')).toContainText(
+    'Backup cifrado con contraseña'
+  )
+  const passwordInputs = exportDialog.locator('input[type="password"]')
+  await passwordInputs.nth(0).fill('secreto-123')
+  await passwordInputs.nth(1).fill('secreto-124')
+  await exportDialog.getByRole('button', { name: 'Cifrar y descargar' }).click()
+  await expect(exportDialog).toContainText('Las contraseñas no coinciden.')
+  await passwordInputs.nth(1).fill('secreto-123')
+  const [encryptedDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    exportDialog.getByRole('button', { name: 'Cifrar y descargar' }).click()
+  ])
+  expect(encryptedDownload.suggestedFilename()).toMatch(/^nodi-backup-cifrado-.*\.json$/)
+  const encryptedPath = test.info().outputPath('backup-cifrado.json')
+  await encryptedDownload.saveAs(encryptedPath)
+  const encryptedText = await readFile(encryptedPath, 'utf8')
+  expect(encryptedText).toContain('nodi-backup-encrypted')
+  expect(encryptedText).not.toContain('Pedidos')
+
+  // Borrar todo y restaurar con contraseña
+  await page.getByRole('button', { name: 'Borrar todo' }).click()
+  await page
+    .locator('.ui-dialog[open]')
+    .getByRole('button', { name: 'Borrar todos los datos' })
+    .click()
+  await expect(
+    page.locator('.st-metric').filter({ hasText: 'Nodos' }).locator('strong')
+  ).toHaveText('0')
+  await page.locator('input[type="file"]').setInputFiles(encryptedPath)
+  const restoreDialog = page.locator('.ui-dialog[open]')
+  await expect(restoreDialog.locator('.ui-dialog__title')).toContainText('Backup cifrado')
+  await restoreDialog.locator('input[type="password"]').fill('incorrecta')
+  await restoreDialog.getByRole('button', { name: 'Descifrar' }).click()
+  await expect(restoreDialog).toContainText('Contraseña incorrecta o archivo dañado.')
+  await restoreDialog.locator('input[type="password"]').fill('secreto-123')
+  await restoreDialog.getByRole('button', { name: 'Descifrar' }).click()
+  const confirmDialog = page.locator('.ui-dialog[open]')
+  await expect(confirmDialog.locator('.ui-dialog__title')).toContainText('¿Restaurar este backup?')
+  await confirmDialog.getByRole('button', { name: 'Restaurar backup' }).click()
+  await expect(page.locator('.ui-toast').last()).toContainText('Backup restaurado')
+  await expect(
+    page.locator('.st-metric').filter({ hasText: 'Nodos' }).locator('strong')
+  ).toHaveText('1')
+})

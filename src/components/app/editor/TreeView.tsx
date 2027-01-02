@@ -35,7 +35,7 @@ import {
 } from '@/domain/node/search'
 import type { DataObject, DataValue, Path } from '@/domain/node/types'
 import { hasOwnKey, isDataObject } from '@/domain/node/value'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { useEditorStore } from '@/stores/editor'
 import { RowMenu, type RowMenuState } from './RowMenu'
 import { TreeRow, type TreeRowContext } from './TreeRow'

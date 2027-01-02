@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { valueToJson } from './flow-helpers'
 
 const copy = es.app.apis.flow

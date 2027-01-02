@@ -1,5 +1,5 @@
 import { HardDrive } from 'lucide-react'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { formatBytes } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
 

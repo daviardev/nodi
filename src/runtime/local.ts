@@ -2,7 +2,8 @@ import type { FlowStep, RunRequest, RunResult } from '@/domain/flows/types'
 import type { RunLimits } from '@/domain/flows/limits'
 import { DEFAULT_RUN_LIMITS, runFlow } from '@/domain/flows'
 import type { DataValue, NodeDocument } from '@/domain/node/types'
-import { getLocalAdapter, type LocalStorageAdapter } from '@/storage'
+import { getLocalAdapter } from '@/storage'
+import type { LocalStorageAdapter } from '@/storage/local'
 import { MemoryDataStore } from './data-store'
 
 export interface LocalRunOptions {

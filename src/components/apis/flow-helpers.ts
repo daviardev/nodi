@@ -2,7 +2,7 @@ import type { FlowStep, StepType } from '@/domain/flows/types'
 import { extractTemplateExpressions } from '@/domain/flows/expressions'
 import { flattenFlowSteps } from '@/domain/flows/validate'
 import type { Path } from '@/domain/node/types'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 
 const copy = es.app.apis.flow
 

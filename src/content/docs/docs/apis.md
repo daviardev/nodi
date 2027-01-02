@@ -33,7 +33,7 @@ Cada endpoint tiene cuatro pestañas:
 - **Flujo:** pila vertical de pasos con selector agrupado, **plantillas de flujo** insertables con un clic (leer y filtrar, llamar API y transformar, recorrer y transformar, condición con dos ramas, leer y sumar campo), tarjetas expandibles, drag & drop y botones de subir/bajar, chips de variables usadas, `condition` con ramas `then`/`else` indentadas y `loop` con su cuerpo de pasos indentado.
 - **Respuesta:** configuración fallback (estado, formato y cabeceras editables por filas) por si el flujo no termina en un paso `response`.
 - **Probar:** ejecuta el endpoint en local con una petición de ejemplo editable y muestra estado, cuerpo serializado, cabeceras, traza y logs. La traza se puede **reproducir paso a paso** (reproducir/pausar, anterior/siguiente). Incluye **comprobaciones de la respuesta** (estado esperado y texto contenido) y el historial de las últimas pruebas.
-- **Flujo:** además de la pila editable, el conmutador **Pila / Mapa** muestra un **mapa visual de solo lectura** de los pasos con sus ramas `then/else` y cuerpos de bucle.
+- **Flujo:** además de la pila editable, el conmutador **Pila / Mapa / Canvas** muestra un **mapa visual de solo lectura** de los pasos con sus ramas `then/else` y cuerpos de bucle, y un **canvas libre** con tarjetas que se arrastran (o se mueven con las flechas del teclado cuando están enfocadas) y posiciones persistidas con el endpoint. Al seleccionar una tarjeta en Canvas se edita su configuración debajo.
 
 Guarda los cambios del endpoint con **Guardar endpoint** (`⌘S` / `Ctrl+S`). El flujo debe tener al menos un paso `response` y referencias válidas a pasos existentes.
 

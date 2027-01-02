@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { LocalStorageAdapter } from '@/storage/local'
 import {
   buildVariables,
   createDefaultRequest,
@@ -14,12 +15,7 @@ import {
   type SavedRequestPatch,
   type StoredHistoryEntry
 } from '@/domain/request'
-import {
-  getLocalAdapter,
-  isStorageError,
-  type LocalStorageAdapter,
-  type StorageErrorCode
-} from '@/storage'
+import { getLocalAdapter, isStorageError, type StorageErrorCode } from '@/storage'
 import { executeRequest, prepareRequest, type ExecutionResult } from '@/runtime/request-runner'
 import {
   buildLocalEndpointRequest,

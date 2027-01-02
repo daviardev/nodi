@@ -1,7 +1,7 @@
 import { Download, History } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/components/ui/Toast'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { createBackupFilename, downloadTextFile } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
 

@@ -29,7 +29,7 @@ import {
 } from '@/domain/api'
 import type { FlowStep, RunResult } from '@/domain/flows/types'
 import { validateFlow } from '@/domain/flows/validate'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { localizeMessage } from '@/i18n/translate'
 import { buildStandaloneServer } from '@/lib/standalone'
 import { downloadTextFile, getLocalAdapter } from '@/storage'

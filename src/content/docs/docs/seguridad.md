@@ -11,6 +11,8 @@ La seguridad de Nodi se apoya en aislamiento de datos, ausencia de ejecución di
 - **Sin HTML de usuario:** React escapa por defecto; no se inyecta HTML generado con datos del usuario.
 - **Invitado primero y local:** en invitado no hay backend; los datos viven en `localStorage` (`nodi:v1`) con límite de 5 MB y recuperación de estado corrupto con backup.
 - **Secretos fuera del cliente:** tokens de GitHub y secretos de API nunca van al bundle, a `localStorage` ni a logs.
+- **Backup cifrado opcional:** las copias locales pueden protegerse con contraseña usando WebCrypto (PBKDF2-SHA256 + AES-GCM) antes de descargarlas; la contraseña no se persiste. El diagnóstico exportable excluye el contenido de los datos y secretos.
+- **Cabeceras de seguridad:** CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` y `X-Frame-Options` en `vercel.json`/`public/_headers`; el service worker se sirve con `no-cache` y se versiona en cada build.
 
 ## En modo conectado (previsto F4/F5/F8)
 

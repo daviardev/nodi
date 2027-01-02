@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { LocalStorageAdapter, type StorageLike } from '@/storage'
+import { LocalStorageAdapter, type StorageLike } from '@/storage/local'
 import { createPlaygroundStore, HISTORY_LIMIT } from './playground'
 
 class MemoryStorage implements StorageLike {

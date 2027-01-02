@@ -1,5 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 
 interface AppErrorBoundaryProps {
   children: ReactNode

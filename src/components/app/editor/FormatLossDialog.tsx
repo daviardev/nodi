@@ -4,7 +4,7 @@ import { Dialog } from '@/components/ui/Dialog'
 import type { SerializeResult } from '@/domain/formats'
 import { formatPath } from '@/domain/node/path'
 import type { FormatId } from '@/domain/node/types'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { localizeMessage, localizeWarning } from '@/i18n/translate'
 
 export interface PendingFormatChange {

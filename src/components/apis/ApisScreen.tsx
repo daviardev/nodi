@@ -15,7 +15,7 @@ import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
 import { apiSlugSchema, slugifyResource, type ApiProject } from '@/domain/api'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { localizeMessage } from '@/i18n/translate'
 import { useApisStore } from '@/stores/apis'
 

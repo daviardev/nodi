@@ -11,7 +11,7 @@ import {
 } from '@/domain/flows/canvas-layout'
 import type { FlowStep } from '@/domain/flows/types'
 import type { NodeSummary } from '@/storage'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { describeStep } from './flow-helpers'
 import { StepConfigFields } from './StepConfigFields'
 
@@ -91,11 +91,34 @@ export function FlowCanvas({ steps, onChange, nodes, onJsonError }: FlowCanvasPr
     setDraggingId(id)
   }
 
-  const selectFromKeyboard = (event: KeyboardEvent<HTMLDivElement>, id: string) => {
+  const handleNodeKeyDown = (event: KeyboardEvent<HTMLDivElement>, id: string) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       setSelectedId(id)
+      return
     }
+    const step = {
+      ArrowLeft: [-12, 0],
+      ArrowRight: [12, 0],
+      ArrowUp: [0, -12],
+      ArrowDown: [0, 12]
+    }[event.key] as [number, number] | undefined
+    if (!step) return
+    event.preventDefault()
+    setSelectedId(id)
+    const node = nodesById.get(id)
+    if (!node) return
+    const [dx, dy] = step
+    onChange(
+      updateFlowStep(steps, id, (current) => {
+        const baseX = current.position?.x ?? node.x
+        const baseY = current.position?.y ?? node.y
+        return {
+          ...current,
+          position: { x: Math.max(0, baseX + dx), y: Math.max(0, baseY + dy) }
+        }
+      })
+    )
   }
 
   if (steps.length === 0) {
@@ -182,7 +205,7 @@ export function FlowCanvas({ steps, onChange, nodes, onJsonError }: FlowCanvasPr
                 aria-pressed={selected}
                 aria-label={`${copy.stepTypes[node.step.type]}: ${node.step.name || node.step.id}`}
                 onClick={() => setSelectedId(node.id)}
-                onKeyDown={(event) => selectFromKeyboard(event, node.id)}
+                onKeyDown={(event) => handleNodeKeyDown(event, node.id)}
               >
                 <div className="ap-canvas-node-head">
                   <span

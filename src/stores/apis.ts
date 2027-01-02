@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { LocalStorageAdapter } from '@/storage/local'
 import {
   generateCrudEndpoints,
   parseApiDocument,
@@ -14,13 +15,7 @@ import {
 } from '@/domain/api'
 import type { RunResult } from '@/domain/flows/types'
 import { runEndpointRequestLocal } from '@/runtime/api-local'
-import {
-  getLocalAdapter,
-  isStorageError,
-  type LocalStorageAdapter,
-  type NodeSummary,
-  type StorageErrorCode
-} from '@/storage'
+import { getLocalAdapter, isStorageError, type NodeSummary, type StorageErrorCode } from '@/storage'
 
 export type ApisErrorCode = StorageErrorCode | 'unknown'
 

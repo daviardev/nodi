@@ -6,7 +6,7 @@ description: Vistas Árbol, Tabla, Código y Grafo, undo/redo, autosave, import/
 El editor mantiene sincronizadas cuatro vistas sobre el mismo árbol canónico:
 
 - **Árbol:** filas clave → valor con tipos coloreados, guías de anidación, colapsar/expandir, añadir campos al final o entre filas, cambiar tipo, duplicar, eliminar, envolver en objeto/arreglo, menú contextual, navegación por teclado y **drag & drop**.
-- **Tabla:** para raíces que son arreglos de objetos. Edita celdas, añade o elimina filas. Si la raíz no es tabular se muestra un estado vacío con acceso al árbol.
+- **Tabla:** para raíces que son arreglos de objetos. Edita celdas, añade o elimina filas, **ordena por columna** (ascendente/descendente con indicador `aria-sort`) y **duplica filas**. Si la raíz no es tabular se muestra un estado vacío con acceso al árbol.
 - **Código:** editor **Monaco** con carga diferida, tema claro u oscuro de marca (fondo claro/oscuro suave, claves moradas, textos verdes, números naranjas) que sigue el tema del workspace; vista previa de solo lectura por defecto y modo **Editar como código** validado; los errores indican mensaje y ruta.
 - **Grafo:** representación visual del árbol como red de nodos conectados con los colores de tipo de Nodi. Los nodos internos se pliegan/despliegan con clic o teclado (Enter/Espacio), se navega entre nodos con las flechas del teclado, se puede arrastrar el lienzo para moverlo, hacer zoom con los botones o pinza táctil, volver a la raíz, usar **Ajustar vista** y **exportar el grafo como SVG o PNG**; al seleccionar un nodo se muestra su ruta y su valor.
 

@@ -12,7 +12,7 @@ import {
   type InputType
 } from '@/domain/api/types'
 import type { DataValue } from '@/domain/node/types'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 
 const copy = es.app.apis.inputSection
 const NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_-]*$/

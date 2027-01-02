@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { customTemplateSchema } from '@/domain/node/templates'
+import { customTemplateSchema } from '@/domain/node/templates-schema'
 import {
   LocalStorageAdapter,
   createEmptyLocalState,

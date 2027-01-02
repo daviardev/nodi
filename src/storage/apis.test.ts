@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { StorageLike } from './local'
-import { LOCAL_STORAGE_KEY, LocalStorageAdapter, StorageError } from './index'
+import { LOCAL_STORAGE_KEY, StorageError } from './index'
+import { LocalStorageAdapter } from './local'
 
 class MemoryStorage implements StorageLike {
   map = new Map<string, string>()

@@ -19,7 +19,7 @@ import {
 import { getAtPath } from '@/domain/node/tree-ops'
 import { pathKey } from './tree-utils'
 import type { Path } from '@/domain/node/types'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { useEditorStore } from '@/stores/editor'
 
 const copy = es.app.editor.graph

@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import {
-  DEFAULT_WORKSPACE_SETTINGS,
-  LocalStorageAdapter,
-  parseWorkspaceSettings,
-  type StorageLike
-} from './index'
+import { DEFAULT_WORKSPACE_SETTINGS, type StorageLike } from './index'
+import { LocalStorageAdapter } from './local'
+import { parseWorkspaceSettings } from './settings-schema'
 
 class MemoryStorage implements StorageLike {
   map = new Map<string, string>()

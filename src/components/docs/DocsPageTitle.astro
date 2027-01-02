@@ -3,9 +3,41 @@ import { es } from '@/i18n/es'
 
 const { entry } = Astro.locals.starlightRoute
 const { title, description } = entry.data
+const base = (Astro.site ?? new URL(Astro.url.origin)).toString().replace(/\/$/, '')
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString()
+const isDocsHome = Astro.url.pathname.replace(/\/+$/, '') === '/docs'
+const docsUrl = `${base}/docs/`
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      headline: title,
+      ...(description ? { description } : {}),
+      url: canonicalUrl,
+      inLanguage: 'es',
+      isPartOf: { '@type': 'WebSite', name: 'Nodi Docs', url: docsUrl }
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: isDocsHome
+        ? [
+            { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${base}/` },
+            { '@type': 'ListItem', position: 2, name: 'Documentación', item: docsUrl }
+          ]
+        : [
+            { '@type': 'ListItem', position: 1, name: 'Inicio', item: `${base}/` },
+            { '@type': 'ListItem', position: 2, name: 'Documentación', item: docsUrl },
+            { '@type': 'ListItem', position: 3, name: title, item: canonicalUrl }
+          ]
+    }
+  ]
+}
+const structuredDataJson = JSON.stringify(structuredData).replace(/</g, '\\u003c')
 ---
 
 <header class="docs-page-head">
+  <script type="application/ld+json" set:html={structuredDataJson} />
   <a class="docs-page-eyebrow" href="/docs/">
     {es.docsUi.pageEyebrow}
   </a>

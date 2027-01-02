@@ -24,7 +24,7 @@ import {
   responseToNode,
   type ResponseFormat
 } from '@/domain/request'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { localizeMessage, localizeWarning } from '@/i18n/translate'
 import { downloadTextFile, formatBytes } from '@/storage'
 import { usePlaygroundStore } from '@/stores/playground'

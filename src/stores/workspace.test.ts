@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { LOCAL_STORAGE_KEY } from '@/storage'
 import {
-  LOCAL_STORAGE_KEY,
   LocalStorageAdapter,
   createEmptyLocalState,
   parseLocalState,
   type StorageLike
-} from '@/storage'
+} from '@/storage/local'
 import { createWorkspaceStore, isQuotaResult } from './workspace'
 
 class MemoryStorage implements StorageLike {

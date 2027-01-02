@@ -3,7 +3,7 @@ import type { SerializeResult } from '@/domain/formats'
 import { localizeMessage, localizeWarning } from '@/i18n/translate'
 import { formatPath } from '@/domain/node/path'
 import type { NodeDocument } from '@/domain/node/types'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 
 interface EditorSidePanelProps {
   node: NodeDocument

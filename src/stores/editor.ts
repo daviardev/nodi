@@ -1,11 +1,7 @@
 import { create } from 'zustand'
+import type { LocalStorageAdapter } from '@/storage/local'
 import type { DataValue, FormatId, NodeDocument } from '@/domain/node/types'
-import {
-  getLocalAdapter,
-  isStorageError,
-  type LocalStorageAdapter,
-  type StorageErrorCode
-} from '@/storage'
+import { getLocalAdapter, isStorageError, type StorageErrorCode } from '@/storage'
 import { useWorkspaceStore } from './workspace'
 
 export const EDITOR_HISTORY_LIMIT = 50

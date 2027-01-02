@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router'
 import {
   Braces,
@@ -19,15 +19,24 @@ import {
   X
 } from 'lucide-react'
 import { useToast } from '@/components/ui/Toast'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { localizeMessage } from '@/i18n/translate'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { BrandLogo } from './BrandLogo'
-import { CommandPalette } from './CommandPalette'
-import { CreateNodeSheet } from './CreateNodeSheet'
 import { RecoveryBanner } from './RecoveryBanner'
-import { ShortcutsDialog } from './ShortcutsDialog'
-import { WorkspaceDialogs } from './WorkspaceDialogs'
+
+const CommandPalette = lazy(() =>
+  import('./CommandPalette').then((module) => ({ default: module.CommandPalette }))
+)
+const CreateNodeSheet = lazy(() =>
+  import('./CreateNodeSheet').then((module) => ({ default: module.CreateNodeSheet }))
+)
+const ShortcutsDialog = lazy(() =>
+  import('./ShortcutsDialog').then((module) => ({ default: module.ShortcutsDialog }))
+)
+const WorkspaceDialogs = lazy(() =>
+  import('./WorkspaceDialogs').then((module) => ({ default: module.WorkspaceDialogs }))
+)
 
 interface AppShellProps {
   children: ReactNode
@@ -87,6 +96,10 @@ export function AppShell({ children }: AppShellProps) {
   const openAuthNotice = useWorkspaceStore((state) => state.openAuthNotice)
   const updateSettings = useWorkspaceStore((state) => state.updateSettings)
   const resolvedTheme = useWorkspaceStore((state) => state.resolvedTheme)
+  const createSheetOpen = useWorkspaceStore((state) => state.createSheetOpen)
+  const hasDeleteTarget = useWorkspaceStore((state) => state.deleteTarget !== null)
+  const hasQuotaDialog = useWorkspaceStore((state) => state.quota !== null)
+  const authNoticeOpen = useWorkspaceStore((state) => state.authNoticeOpen)
 
   useEffect(() => {
     void initWorkspace()
@@ -419,10 +432,16 @@ export function AppShell({ children }: AppShellProps) {
         </main>
       </div>
 
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
-      <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-      <CreateNodeSheet />
-      <WorkspaceDialogs />
+      <Suspense fallback={null}>
+        {paletteOpen ? (
+          <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+        ) : null}
+        {shortcutsOpen ? (
+          <ShortcutsDialog open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
+        ) : null}
+        {createSheetOpen ? <CreateNodeSheet /> : null}
+        {hasDeleteTarget || hasQuotaDialog || authNoticeOpen ? <WorkspaceDialogs /> : null}
+      </Suspense>
       {dragActive ? (
         <div className="app-drop-overlay" role="status" aria-live="polite">
           <Upload size={28} aria-hidden="true" />

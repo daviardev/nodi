@@ -95,7 +95,15 @@ test('SEO y compartir: OG/Twitter, canonical, robots.txt y 404 noindex', async (
   await expect(page.locator('link[rel="preload"][href="/fonts/Gilroy-Regular.woff2"]')).toHaveCount(
     1
   )
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1)
+  await page.goto('/docs/apis/')
+  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(2)
+  const docsTypes = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('script[type="application/ld+json"]')).flatMap((el) => {
+      const data = JSON.parse(el.textContent ?? '{}') as { '@graph'?: Array<{ '@type': string }> }
+      return (data['@graph'] ?? []).map((node) => node['@type'])
+    })
+  )
+  expect(docsTypes).toEqual(expect.arrayContaining(['TechArticle', 'BreadcrumbList']))
 
   // El workspace no se indexa
   await page.goto('/app')
@@ -103,7 +111,7 @@ test('SEO y compartir: OG/Twitter, canonical, robots.txt y 404 noindex', async (
 
   const sw = await request.get(new URL('/sw.js', page.url()).toString())
   expect(sw.status()).toBe(200)
-  expect(await sw.text()).toContain('nodi-app-v2')
+  expect(await sw.text()).toMatch(/nodi-app-\d+/)
 
   await page.goto('/ruta-que-no-existe-nodi')
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')

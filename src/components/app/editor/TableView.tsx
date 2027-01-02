@@ -7,7 +7,7 @@ import { useToast } from '@/components/ui/Toast'
 import { replaceTreeStrings, searchTree } from '@/domain/node/search'
 import { removeAtPath, setAtPath } from '@/domain/node/tree-ops'
 import type { DataObject, DataValue, Path } from '@/domain/node/types'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { useEditorStore } from '@/stores/editor'
 import { deriveColumns, isTabularData } from './tree-utils'
 

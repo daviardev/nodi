@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { BACKUP_REMINDER_THRESHOLD, LocalStorageAdapter, type StorageLike } from '@/storage'
+import { BACKUP_REMINDER_THRESHOLD, type StorageLike } from '@/storage'
+import { LocalStorageAdapter } from '@/storage/local'
 
 class MemoryStorage implements StorageLike {
   map = new Map<string, string>()

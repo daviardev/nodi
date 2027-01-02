@@ -5,8 +5,8 @@ import { localizeMessage, localizeWarning } from './translate'
 afterEach(() => resetLanguageForTests())
 
 describe('traducción de errores de dominio al inglés', () => {
-  it('traduce mensajes exactos, compuestos y con parámetros', () => {
-    applyLanguage('en')
+  it('traduce mensajes exactos, compuestos y con parámetros', async () => {
+    await applyLanguage('en')
     expect(localizeMessage('El CSV está vacío.')).toBe('The CSV is empty.')
     expect(localizeMessage('No se pudo leer el JSON: Unexpected token')).toBe(
       'Could not read JSON: Unexpected token'
@@ -24,16 +24,16 @@ describe('traducción de errores de dominio al inglés', () => {
     expect(localizeMessage('')).toBe('')
   })
 
-  it('traduce avisos por código y respeta el español activo', () => {
+  it('traduce avisos por código y respeta el español activo', async () => {
     expect(localizeWarning({ code: 'celda_json', message: 'x' })).toBe('x')
-    applyLanguage('en')
+    await applyLanguage('en')
     expect(localizeWarning({ code: 'celda_json', message: 'x' })).toBe(
       'Cells with objects or lists are stored as JSON.'
     )
     expect(localizeWarning({ code: 'otro', message: 'El CSV está vacío.' })).toBe(
       'The CSV is empty.'
     )
-    applyLanguage('es')
+    await applyLanguage('es')
     expect(localizeMessage('El CSV está vacío.')).toBe('El CSV está vacío.')
   })
 })

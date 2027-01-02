@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { useToast } from '@/components/ui/Toast'
 import { BUILT_IN_TEMPLATES, type CustomTemplate, type NodeTemplate } from '@/domain/node/templates'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 interface TemplateGalleryProps {

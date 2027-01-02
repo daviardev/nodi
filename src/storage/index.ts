@@ -1,4 +1,5 @@
 export {
+  LOCAL_STORAGE_KEY,
   StorageError,
   isStorageError,
   type NewNodeInput,
@@ -9,22 +10,6 @@ export {
   type StorageKind,
   type StorageUsage
 } from './adapter'
-export {
-  CURRENT_LOCAL_VERSION,
-  LOCAL_STORAGE_KEY,
-  NODE_VERSION_LIMIT,
-  LocalStorageAdapter,
-  createEmptyLocalState,
-  migrateLocalState,
-  parseLocalState,
-  type CorruptBackup,
-  type LocalState,
-  type LocalStorageAdapterOptions,
-  type CustomTemplatePatch,
-  type MigrateResult,
-  type NewCustomTemplateInput,
-  type StorageLike
-} from './local'
 export {
   LOCAL_STORAGE_LIMIT_BYTES,
   formatBytes,
@@ -38,8 +23,6 @@ export {
   EDITOR_VIEW_IDS,
   LANGUAGES,
   THEME_PREFERENCES,
-  parseWorkspaceSettings,
-  workspaceSettingsSchema,
   type BackupStatus,
   type ClearDataScope,
   type LocalDataSummary,
@@ -49,4 +32,14 @@ export {
   type WorkspaceEditorView,
   type WorkspaceSettings
 } from './settings'
-export { getLocalAdapter, resetLocalAdapter } from './instance'
+export { getLocalAdapter, preloadLocalAdapter, resetLocalAdapter } from './instance'
+export type {
+  CorruptBackup,
+  CustomTemplatePatch,
+  LocalState,
+  LocalStorageAdapter,
+  LocalStorageAdapterOptions,
+  MigrateResult,
+  NewCustomTemplateInput,
+  StorageLike
+} from './local'

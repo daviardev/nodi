@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { ToastProvider } from '@/components/ui/Toast'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { AppShell } from './AppShell'
 import { AppErrorBoundary } from './AppErrorBoundary'

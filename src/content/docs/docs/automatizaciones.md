@@ -1,6 +1,6 @@
 ---
 title: Automatizaciones (v1.1)
-description: Tareas programadas por cron previstas para la versión 1.1 de Nodi.
+description: "Tareas programadas por cron previstas para la versión 1.1 de Nodi: alcance, acciones y estado del roadmap."
 ---
 
 :::caution[Planificado para v1.1]

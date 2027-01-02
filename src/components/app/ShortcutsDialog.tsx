@@ -1,6 +1,6 @@
 import { Keyboard } from 'lucide-react'
 import { Dialog } from '@/components/ui/Dialog'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 
 interface ShortcutsDialogProps {
   open: boolean

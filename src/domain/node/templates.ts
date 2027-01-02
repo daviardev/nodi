@@ -1,5 +1,3 @@
-import { z } from 'zod'
-import { dataValueSchema, formatIdSchema } from './schema'
 import type { DataValue, FormatId } from './types'
 import { deepCloneValue } from './value'
 
@@ -16,33 +14,12 @@ export interface NodeTemplate {
   data: DataValue
 }
 
-export const templateIdSchema = z
-  .string()
-  .regex(/^[a-z][a-z0-9_]{1,39}$/, 'El id debe ser un slug en minúsculas (a-z, 0-9, _).')
-
-const nodeTemplateBaseSchema = z.object({
-  id: templateIdSchema,
-  name: z.string().trim().min(1).max(80),
-  description: z.string().trim().min(1).max(200),
-  format: formatIdSchema,
-  category: z.enum(TEMPLATE_CATEGORIES),
-  data: dataValueSchema
-})
-
-export const nodeTemplateSchema: z.ZodType<NodeTemplate> = nodeTemplateBaseSchema
-
 /** Plantilla creada por el usuario a partir de un nodo (vive en `nodi:v1`). */
 export interface CustomTemplate extends NodeTemplate {
   category: 'personal'
   createdAt: string
   updatedAt: string
 }
-
-export const customTemplateSchema: z.ZodType<CustomTemplate> = nodeTemplateBaseSchema.extend({
-  category: z.literal('personal'),
-  createdAt: z.string().min(1),
-  updatedAt: z.string().min(1)
-})
 
 const rawTemplates: NodeTemplate[] = [
   {
@@ -297,10 +274,8 @@ const rawTemplates: NodeTemplate[] = [
   }
 ]
 
-/** Plantillas integradas de §8.3, validadas con Zod al cargar el módulo. */
-export const BUILT_IN_TEMPLATES: readonly NodeTemplate[] = nodeTemplateSchema
-  .array()
-  .parse(rawTemplates)
+/** Plantillas integradas de §8.3 (sus esquemas viven en `templates-schema.ts`). */
+export const BUILT_IN_TEMPLATES: readonly NodeTemplate[] = rawTemplates
 
 export function getTemplateById(id: string): NodeTemplate | undefined {
   return BUILT_IN_TEMPLATES.find((template) => template.id === id)

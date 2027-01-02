@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { ScreenPlaceholder } from './ScreenPlaceholder'
 
 export function NotFoundScreen() {

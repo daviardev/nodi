@@ -8,7 +8,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { Input } from '@/components/ui/Input'
 import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import {
   buildPostmanRequestsCollection,
   parseRequestsCollection,

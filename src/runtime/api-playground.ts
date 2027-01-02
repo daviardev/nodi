@@ -10,7 +10,7 @@ import {
 import type { FlowResponseFormat, TraceEntry } from '@/domain/flows/types'
 import { serializeFormat } from '@/domain/formats'
 import type { DataValue } from '@/domain/node/types'
-import type { LocalStorageAdapter } from '@/storage'
+import type { LocalStorageAdapter } from '@/storage/local'
 import {
   MAX_RESPONSE_BODY_CHARS,
   type ExecutionResult,

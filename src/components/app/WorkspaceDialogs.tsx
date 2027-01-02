@@ -4,12 +4,12 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Dialog } from '@/components/ui/Dialog'
 import { useToast } from '@/components/ui/Toast'
 import type { NodeDocument } from '@/domain/node/types'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { createBackupFilename, downloadTextFile, formatBytes } from '@/storage'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 const copy = es.app.workspace
-const authCopy = es.home.authNotice
+const authCopy = es.app.authNotice
 
 /** Diálogos globales del workspace: borrado, cuota llena y aviso de auth. */
 export function WorkspaceDialogs() {

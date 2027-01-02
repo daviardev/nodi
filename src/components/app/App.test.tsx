@@ -33,7 +33,7 @@ describe('App en modo invitado sin variables de Supabase', () => {
 
     expect(await screen.findByRole('heading', { name: 'Tus nodos' })).toBeTruthy()
     expect(screen.getAllByText('Modo invitado').length).toBeGreaterThan(0)
-    expect(screen.getByText('Aún no hay nodos')).toBeTruthy()
+    expect(await screen.findByText('Aún no hay nodos')).toBeTruthy()
 
     const connectButtons = screen.getAllByRole('button', { name: 'Conectar GitHub' })
     fireEvent.click(connectButtons[0] as HTMLElement)

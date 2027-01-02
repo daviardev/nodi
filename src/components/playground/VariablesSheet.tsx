@@ -7,7 +7,7 @@ import { Select } from '@/components/ui/Select'
 import { Sheet } from '@/components/ui/Sheet'
 import { useToast } from '@/components/ui/Toast'
 import { parsePostmanEnvironment, type KeyValueEntry } from '@/domain/request'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { usePlaygroundStore } from '@/stores/playground'
 import { KeyValueEditor } from './KeyValueEditor'
 

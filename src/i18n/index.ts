@@ -1,6 +1,5 @@
 import type { AppLanguage } from '@/storage/settings'
-import { en } from './en'
-import { es } from './es'
+import { es } from './app-es'
 
 type UnknownRecord = Record<string, unknown>
 
@@ -27,16 +26,32 @@ function mergeTokens(target: UnknownRecord, source: UnknownRecord): void {
 
 const spanishOriginal = deepClone(es) as UnknownRecord
 let currentLanguage: AppLanguage = 'es'
+let englishPromise: Promise<UnknownRecord> | null = null
+let requestId = 0
+
+function loadEnglish(): Promise<UnknownRecord> {
+  if (!englishPromise) {
+    englishPromise = import('./en-app').then(
+      (module) => module.enAppCopy as unknown as UnknownRecord
+    )
+  }
+  return englishPromise
+}
 
 /**
  * Cambia el idioma de la UI del workspace mutando el diccionario `es` en su sitio.
- * Los componentes que guardan referencias a subobjetos (`es.app.editor…`) leen los
- * textos actualizados en el siguiente render.
+ * El inglés se carga con `import()` dinámico solo la primera vez que se usa.
  */
-export function applyLanguage(language: AppLanguage): void {
+export async function applyLanguage(language: AppLanguage): Promise<void> {
   if (language === currentLanguage) return
-  const source = language === 'en' ? (en as unknown as UnknownRecord) : spanishOriginal
-  mergeTokens(es as unknown as UnknownRecord, source)
+  const request = ++requestId
+  if (language === 'en') {
+    const english = await loadEnglish()
+    if (request !== requestId) return
+    mergeTokens(es as UnknownRecord, english)
+  } else {
+    mergeTokens(es as UnknownRecord, spanishOriginal)
+  }
   currentLanguage = language
   if (typeof document !== 'undefined') {
     document.documentElement.lang = language
@@ -49,6 +64,7 @@ export function getLanguage(): AppLanguage {
 
 /** Solo para tests: vuelve al español y reinicia el idioma activo. */
 export function resetLanguageForTests(): void {
-  mergeTokens(es as unknown as UnknownRecord, spanishOriginal)
+  requestId += 1
+  mergeTokens(es as UnknownRecord, spanishOriginal)
   currentLanguage = 'es'
 }

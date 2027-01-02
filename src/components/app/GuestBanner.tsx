@@ -1,6 +1,6 @@
 import { Cloud } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 const copy = es.app.workspace.home

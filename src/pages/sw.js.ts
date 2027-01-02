@@ -1,5 +1,12 @@
-/* Nodi · service worker del workspace (solo producción). */
-const CACHE = 'nodi-app-v2'
+import type { APIRoute } from 'astro'
+
+export const prerender = true
+
+/** Service worker generado en build con una versión de caché única por despliegue. */
+export const GET: APIRoute = () => {
+  const version = new Date().toISOString().replace(/[-:.TZ]/g, '')
+  const body = `/* Nodi · service worker del workspace (solo producción). */
+const CACHE = 'nodi-app-__VERSION__'
 const CORE = [
   '/',
   '/app',
@@ -91,3 +98,11 @@ self.addEventListener('fetch', (event) => {
     )
   }
 })
+`.replaceAll('__VERSION__', version)
+  return new Response(body, {
+    headers: {
+      'Content-Type': 'application/javascript; charset=utf-8',
+      'Cache-Control': 'no-cache'
+    }
+  })
+}

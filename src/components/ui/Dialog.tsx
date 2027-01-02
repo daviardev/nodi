@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react'
 import clsx from 'clsx'
 import { X } from 'lucide-react'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { IconButton } from './IconButton'
 import { useModalDialog } from './use-modal-dialog'
 

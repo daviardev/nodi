@@ -1,6 +1,6 @@
 ---
 title: Contribuir
-description: Cómo proponer cambios, reportar bugs y ejecutar tests en Nodi.
+description: "Cómo proponer cambios, reportar bugs y ejecutar tests en Nodi: guía de contribución open source y buenas prácticas."
 ---
 
 Nodi es open source bajo licencia MIT y las contribuciones son bienvenidas. Antes de empezar, lee [`CONTRIBUTING.md`](https://github.com/daviardev/nodi/blob/main/CONTRIBUTING.md) y el [`CODE_OF_CONDUCT.md`](https://github.com/daviardev/nodi/blob/main/CODE_OF_CONDUCT.md).

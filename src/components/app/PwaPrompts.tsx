@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Download, RefreshCw, WifiOff } from 'lucide-react'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>

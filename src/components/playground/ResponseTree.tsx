@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import type { DataObject, DataValue } from '@/domain/node/types'
 import { isDataObject } from '@/domain/node/value'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 
 interface ResponseTreeProps {
   data: DataValue

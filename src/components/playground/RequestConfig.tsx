@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import { Tabs } from '@/components/ui/Tabs'
 import { AUTH_TYPES, BODY_TYPES, type AuthConfig, type BodyType } from '@/domain/request'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { usePlaygroundStore } from '@/stores/playground'
 import { KeyValueEditor } from './KeyValueEditor'
 

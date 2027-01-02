@@ -2,7 +2,7 @@ import { Input } from '@/components/ui/Input'
 import { Select } from '@/components/ui/Select'
 import type { FlowStep } from '@/domain/flows/types'
 import type { NodeSummary } from '@/storage'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { formatPathInput, parsePathInput } from './flow-helpers'
 import { JsonTextarea } from './JsonTextarea'
 

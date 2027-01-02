@@ -6,7 +6,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { formatPath } from '@/domain/node/path'
 import type { DataObject, DataValue, Path } from '@/domain/node/types'
 import { isDataObject } from '@/domain/node/value'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { editorTypeOf, pathKey, VALUE_TYPES, type EditorValueType } from './tree-utils'
 
 export interface TreeRowContext {

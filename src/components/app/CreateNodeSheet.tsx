@@ -8,7 +8,7 @@ import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { BUILT_IN_TEMPLATES, findTemplateById } from '@/domain/node/templates'
 import { FORMAT_IDS, type FormatId } from '@/domain/node/types'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { useWorkspaceStore } from '@/stores/workspace'
 
 type CreateMode = 'blank' | 'template'

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { generateCrudEndpoints } from '@/domain/api'
 import { cloneTemplateData, getTemplateById } from '@/domain/node/templates'
-import { LocalStorageAdapter, type StorageLike } from '@/storage'
+import { LocalStorageAdapter, type StorageLike } from '@/storage/local'
 import { createPlaygroundStore } from './playground'
 
 class MemoryStorage implements StorageLike {

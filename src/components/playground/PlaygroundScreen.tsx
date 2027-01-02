@@ -22,7 +22,7 @@ import {
   parseCurlCommand,
   type RequestMethod
 } from '@/domain/request'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { prepareRequest } from '@/runtime/request-runner'
 import { usePlaygroundStore } from '@/stores/playground'
 import { PlaygroundSidebar } from './PlaygroundSidebar'

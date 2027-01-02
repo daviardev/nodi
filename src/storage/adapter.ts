@@ -26,6 +26,8 @@ export interface StorageUsage {
   limitBytes: number | null
 }
 
+export const LOCAL_STORAGE_KEY = 'nodi:v1'
+
 export type StorageKind = 'local' | 'cloud'
 
 export type StorageErrorCode =

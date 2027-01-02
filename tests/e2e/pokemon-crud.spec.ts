@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 
+const networkTestsEnabled = process.env.RUN_NETWORK_TESTS === '1' || !process.env.CI
+
 const POKEMON_NODE_DATA = [
   { id: 1, nombre: 'Pikachu', tipo: 'eléctrico' },
   { id: 2, nombre: 'Charmander', tipo: 'fuego' }
@@ -39,6 +41,7 @@ test.describe('PokéAPI real en el Playground', () => {
   test('lista con params, árbol, guardar, extraer variable y convertir en nodo', async ({
     page
   }) => {
+    test.skip(!networkTestsEnabled, 'Requiere red externa (RUN_NETWORK_TESTS=1)')
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     await clearWorkspace(page)
@@ -191,6 +194,12 @@ test('mini-API CRUD local: generar, persistir y probar todas las operaciones', a
   await expect
     .poll(async () => (await canvasNodes.first().boundingBox())?.x ?? 0)
     .toBeGreaterThan((beforeBox?.x ?? 0) + 20)
+  await canvasNodes.first().focus()
+  const beforeKeyboard = await canvasNodes.first().boundingBox()
+  await page.keyboard.press('ArrowRight')
+  await expect
+    .poll(async () => (await canvasNodes.first().boundingBox())?.x ?? 0)
+    .toBeGreaterThan((beforeKeyboard?.x ?? 0) + 5)
   await canvasNodes.nth(1).click()
   await expect(page.locator('.ap-canvas-editor')).toContainText('Editar paso seleccionado')
   await expect(page.locator('.ap-canvas-editor input').first()).not.toHaveValue('')

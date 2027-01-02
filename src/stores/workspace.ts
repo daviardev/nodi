@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { LocalStorageAdapter } from '@/storage/local'
 import {
   BUILT_IN_TEMPLATES,
   cloneTemplateData,
@@ -14,10 +15,10 @@ import { applyResolvedTheme, resolveThemePreference, type ResolvedTheme } from '
 import {
   DEFAULT_WORKSPACE_SETTINGS,
   LOCAL_STORAGE_LIMIT_BYTES,
-  LocalStorageAdapter,
   StorageError,
   getLocalAdapter,
   isStorageError,
+  preloadLocalAdapter,
   resetLocalAdapter,
   BACKUP_REMINDER_THRESHOLD,
   type BackupStatus,
@@ -162,9 +163,9 @@ function initialState() {
   }
 }
 
-function applyAppearance(settings: WorkspaceSettings): ResolvedTheme {
+async function applyAppearance(settings: WorkspaceSettings): Promise<ResolvedTheme> {
   applyMotionPreference(settings.reduceMotion)
-  applyLanguage(settings.language)
+  await applyLanguage(settings.language)
   const resolved = resolveThemePreference(settings.theme)
   applyResolvedTheme(resolved)
   return resolved
@@ -230,6 +231,7 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
         if (get().status === 'loading' || get().status === 'ready') return
         set({ status: 'loading', lastError: null })
         try {
+          await preloadLocalAdapter()
           const adapter = getAdapter()
           const [nodes, summary, settings, customTemplates, breakdown] = await Promise.all([
             adapter.listNodes(),
@@ -238,7 +240,7 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
             adapter.listCustomTemplates(),
             adapter.getStorageBreakdown()
           ])
-          const resolvedTheme = applyAppearance(settings)
+          const resolvedTheme = await applyAppearance(settings)
           set({
             nodes,
             customTemplates,
@@ -555,7 +557,7 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
       async updateSettings(patch) {
         try {
           const settings = await getAdapter().updateSettings(patch)
-          const resolvedTheme = applyAppearance(settings)
+          const resolvedTheme = await applyAppearance(settings)
           set({ settings, resolvedTheme })
           return { ok: true, value: settings }
         } catch (error) {
@@ -566,7 +568,7 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
       async resetSettings() {
         try {
           const settings = await getAdapter().resetSettings()
-          const resolvedTheme = applyAppearance(settings)
+          const resolvedTheme = await applyAppearance(settings)
           set({ settings, resolvedTheme })
           return { ok: true, value: settings }
         } catch (error) {
@@ -580,7 +582,7 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
           await reload()
           const adapter = getAdapter()
           const settings = await adapter.getSettings()
-          const resolvedTheme = applyAppearance(settings)
+          const resolvedTheme = await applyAppearance(settings)
           set({ settings, resolvedTheme, corrupt: adapter.getCorruptBackup() })
           return { ok: true, value: undefined }
         } catch (error) {
@@ -595,7 +597,7 @@ export function createWorkspaceStore(getAdapter: () => LocalStorageAdapter) {
           await reload()
           if (scope === 'all') {
             const settings = await adapter.getSettings()
-            const resolvedTheme = applyAppearance(settings)
+            const resolvedTheme = await applyAppearance(settings)
             set({ settings, resolvedTheme, corrupt: adapter.getCorruptBackup() })
           }
           return { ok: true, value: undefined }

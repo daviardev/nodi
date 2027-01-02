@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { generateCrudEndpoints, type ApiEndpoint } from '@/domain/api'
 import { cloneTemplateData, getTemplateById } from '@/domain/node/templates'
-import { LocalStorageAdapter, type StorageLike } from '@/storage'
+import { LocalStorageAdapter, type StorageLike } from '@/storage/local'
 import type { PreparedRequest } from './request-runner'
 import { buildLocalEndpointRequest, listLocalApis, resolveLocalApiCall } from './api-playground'
 

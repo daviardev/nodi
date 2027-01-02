@@ -1,6 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { Brackets, Braces, Copy, Plus, Trash2 } from 'lucide-react'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 
 export interface RowMenuState {
   path: (string | number)[]

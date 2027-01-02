@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { Copy, FileText, Pencil, Trash2 } from 'lucide-react'
 import type { NodeSummary } from '@/storage'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { formatDateTime } from '@/lib/format'
 import { IconButton } from '@/components/ui/IconButton'
 

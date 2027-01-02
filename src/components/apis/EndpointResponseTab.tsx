@@ -4,7 +4,7 @@ import { Select } from '@/components/ui/Select'
 import type { ResponseConfig } from '@/domain/api/types'
 import { FLOW_RESPONSE_FORMATS, type FlowResponseFormat } from '@/domain/flows/types'
 import type { KeyValueEntry } from '@/domain/request'
-import { es } from '@/i18n/es'
+import { es } from '@/i18n/app-es'
 import { KeyValueEditor } from '../playground/KeyValueEditor'
 import { JsonTextarea } from './JsonTextarea'
 
