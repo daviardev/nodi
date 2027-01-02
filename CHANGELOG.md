@@ -6,10 +6,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Añadido
+
+- **Recorrido interactivo por `/app` en la homepage:** nueva sección `#recorrido` (`AppTour.astro` + `src/lib/app-tour.ts`) con 8 pestañas (Inicio, Nodos, Editor, Plantillas, Playground, APIs, Ajustes y GitHub) que explican para qué sirve cada apartado, casos de uso reales, cómo se usa, atajos, enlaces a la guía y una demo interactiva propia: crear nodos y llenar el medidor de 5 MB, buscar/filtrar/exportar nodos, editar `host`/`port`/`ssl` sincronizados entre Árbol, Tabla, Código y Grafo, elegir plantillas con vista previa real, simular peticiones del Playground (200/201/404 y sandbox local), probar endpoints de APIs con flujo/traza/respuesta, alternar tema/idioma y acciones de backup/diagnóstico/proyecto, y previsualizar archivos y commit de GitHub. Pestañas accesibles con teclado (flechas/Home/End), responsive, `prefers-reduced-motion` y E2E nuevo `tests/e2e/app-tour.spec.ts`.
+
 ### Cambiado
 
 - **Tailwind 4 y deuda técnica post-1.0.0:** migración de Tailwind 3 + `@astrojs/tailwind` 5 (incompatible con Astro 7) a **Tailwind CSS 4.3.5** con `@tailwindcss/vite` y configuración CSS-first (`@theme` en `src/styles/global.css`); se elimina `tailwind.config.mjs` y el workaround `cssMinify: 'esbuild'` (Vite 8 usa lightningcss por defecto). Overrides de seguridad añadidos para `css-what>=8.1.0`, `esbuild>=0.28.1` y `@astrojs/markdown-satteri>=0.5.1`: `pnpm audit` queda en **0 avisos** y desaparecen los warnings de peers. GitHub Actions actualizadas a `actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7` y `pnpm/action-setup@v6` (sin avisos de Node 20).
-- **Home:** retirado el recorrido interactivo AppTour (`#recorrido`) y su código asociado.
 
 ## [1.0.0] - 2027-01-02
 
