@@ -81,7 +81,12 @@ function skipMonacoCss() {
 export default defineConfig({
   site,
   vite: {
-    plugins: [skipMonacoCss()]
+    plugins: [skipMonacoCss()],
+    build: {
+      // Vite 8 usa lightningcss por defecto; esbuild mantiene compatibilidad con
+      // el CSS generado por Tailwind 3 + @astrojs/tailwind.
+      cssMinify: 'esbuild'
+    }
   },
   integrations: [
     tailwind(),

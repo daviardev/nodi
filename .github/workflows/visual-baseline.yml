@@ -1,0 +1,40 @@
+name: Visual baseline (Linux)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  snapshots:
+    name: Generar capturas Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Instalar pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Configurar Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Instalar Chromium para Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Actualizar capturas de regresión visual
+        run: pnpm test:visual:update
+
+      - name: Subir capturas Linux
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-visual-snapshots
+          path: tests/visual/visual.spec.ts-snapshots/*-chromium-linux.png
+          if-no-files-found: error

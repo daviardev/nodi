@@ -1,6 +1,6 @@
 /** Diagnóstico exportable para reportar bugs sin incluir el contenido de los datos. */
 
-export const APP_VERSION = '0.0.1'
+export const APP_VERSION = '1.0.0'
 
 export interface DiagnosticsInput {
   version: string

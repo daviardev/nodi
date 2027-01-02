@@ -24,7 +24,7 @@ export default defineConfig({
     colorScheme: 'light'
   },
   webServer: {
-    command: 'pnpm dev --host 127.0.0.1 --port 4321',
+    command: 'pnpm exec astro dev --ignore-lock --host 127.0.0.1 --port 4321',
     url: 'http://127.0.0.1:4321/app',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000

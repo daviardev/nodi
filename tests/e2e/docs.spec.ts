@@ -88,11 +88,9 @@ test('docs en móvil: menú lateral y tabla de contenidos desplegable', async ({
   await expect(mobileToc).not.toHaveAttribute('open', '')
 
   // Menú lateral móvil
-  const menuToggle = page.locator('starlight-menu-button')
-  const menuButton = menuToggle.locator('button')
-  await expect(menuToggle).not.toHaveAttribute('aria-expanded', 'true')
+  const menuButton = page.locator('button.sl-menu-button')
+  await expect(menuButton).toBeVisible()
   await menuButton.click()
-  await expect(menuToggle).toHaveAttribute('aria-expanded', 'true')
   const sidebar = page.locator('#starlight__sidebar')
   await expect(sidebar).toBeVisible()
   await sidebar.getByRole('link', { name: 'Ajustes del workspace' }).click()

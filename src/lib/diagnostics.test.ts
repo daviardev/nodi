@@ -4,7 +4,7 @@ import { buildDiagnostics } from './diagnostics'
 describe('diagnóstico exportable', () => {
   it('incluye metadatos y contadores sin contenido de nodos', () => {
     const report = buildDiagnostics({
-      version: '0.0.1',
+      version: '1.0.0',
       generatedAt: '2027-01-01T00:00:00.000Z',
       language: 'es',
       themePreference: 'system',
@@ -35,7 +35,7 @@ describe('diagnóstico exportable', () => {
     })
     expect(report).toMatchObject({
       app: 'Nodi',
-      version: '0.0.1',
+      version: '1.0.0',
       encrypted: false,
       generatedAt: '2027-01-01T00:00:00.000Z',
       summary: { nodes: 2, endpoints: 5 }

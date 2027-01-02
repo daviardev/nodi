@@ -18,9 +18,13 @@ async function serverReady() {
 
 async function ensureServer() {
   if (await serverReady()) return null
-  const child = spawn('pnpm', ['dev', '--host', '127.0.0.1', '--port', '4321'], {
-    stdio: 'ignore'
-  })
+  const child = spawn(
+    'pnpm',
+    ['exec', 'astro', 'dev', '--ignore-lock', '--host', '127.0.0.1', '--port', '4321'],
+    {
+      stdio: 'ignore'
+    }
+  )
   const started = Date.now()
   while (Date.now() - started < 90_000) {
     if (await serverReady()) return child
