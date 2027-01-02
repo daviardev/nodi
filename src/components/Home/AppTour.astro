@@ -8,12 +8,6 @@ const { landing } = es.home
 const { common } = es
 const tour = landing.tour
 
-type TourTab = (typeof tour.tabs)['home'] & {
-  badge?: string
-  note?: string
-  ctaAuth?: boolean
-}
-
 const tourIds = [
   'home',
   'nodes',
@@ -25,11 +19,43 @@ const tourIds = [
   'github'
 ] as const
 
+type TourTab = {
+  label: string
+  route: string
+  title: string
+  tagline: string
+  whatFor: string
+  highlights: string[]
+  useCases: string[]
+  steps: Array<{ title: string; text: string; result?: string }>
+  faq: Array<{ q: string; a: string }>
+  connectsTo: Array<{ tab: string; reason: string }>
+  tips: string[]
+  ctaLabel: string
+  ctaHref: string
+  docsLabel: string
+  docsHref: string
+  badge?: string
+  note?: string
+  ctaAuth?: boolean
+}
+
 const tabs = tourIds.map((id, index) => ({
   id,
   index,
-  ...(tour.tabs[id] as TourTab)
+  ...(tour.tabs[id] as unknown as TourTab)
 }))
+
+const tabLabel = (id: string) => (tour.tabs as Record<string, { label: string }>)[id]?.label ?? id
+
+const initialVisitedLabel = tour.progress.visited
+  .replace('{visited}', '1')
+  .replace('{total}', String(tabs.length))
+const initialCurrentLabel = tour.progress.current
+  .replace('{n}', '1')
+  .replace('{total}', String(tabs.length))
+  .replace('{label}', tabs[0].label)
+const initialNextLabel = tour.progress.nextNamed.replace('{label}', tabs[1]?.label ?? '')
 
 const formatLabel = (format: string) =>
   common.formats[format as keyof typeof common.formats] ?? format
@@ -50,14 +76,29 @@ const tourTemplates = tourTemplateIds.map((id) => {
   }
 })
 
-const customPreview = JSON.stringify(
-  [
-    { concepto: 'Diseño web', horas: 12, precio: 480 },
-    { concepto: 'Mantenimiento', horas: 4, precio: 160 }
-  ],
-  null,
-  2
-)
+const customPreviews: Record<string, string> = {
+  presupuesto: JSON.stringify(
+    [
+      { concepto: 'Diseño web', horas: 12, precio: 480 },
+      { concepto: 'Mantenimiento', horas: 4, precio: 160 }
+    ],
+    null,
+    2
+  ),
+  gastos: JSON.stringify(
+    [
+      { categoria: 'Herramientas', importe: 49, mes: '2027-01', fijo: true },
+      { categoria: 'Formación', importe: 120, mes: '2027-01', fijo: false }
+    ],
+    null,
+    2
+  )
+}
+
+const customTemplates = tour.demos.templates.customItems.map((item) => ({
+  ...item,
+  preview: customPreviews[item.id] ?? '{}'
+}))
 
 const homeDemo = tour.demos.home
 const nodesDemo = tour.demos.nodes
@@ -201,19 +242,35 @@ const githubFiles = [
     id: 'api',
     path: 'config/api.json',
     name: 'api_config',
-    preview: '{\n  "name": "api_config",\n  "host": "api.dev",\n  "port": 8443,\n  "ssl": true\n}'
+    preview: '{\n  "name": "api_config",\n  "host": "api.dev",\n  "port": 8443,\n  "ssl": true\n}',
+    diff: [
+      { kind: 'context', text: ' "host": "api.dev",' },
+      { kind: 'del', text: '- "port": 8080,' },
+      { kind: 'add', text: '+ "port": 8443,' },
+      { kind: 'context', text: ' "ssl": true' }
+    ]
   },
   {
     id: 'settings',
     path: 'config/settings.toml',
     name: 'settings',
-    preview: '[app]\nname = "Nodi"\ntheme = "light"\n\n[api]\ntimeout = 30000'
+    preview: '[app]\nname = "Nodi"\ntheme = "light"\n\n[api]\ntimeout = 30000',
+    diff: [
+      { kind: 'context', text: ' [api]' },
+      { kind: 'del', text: '- timeout = 15000' },
+      { kind: 'add', text: '+ timeout = 30000' }
+    ]
   },
   {
     id: 'usuarios',
     path: 'datos/usuarios.csv',
     name: 'usuarios',
-    preview: 'id,nombre,email,activo\n1,Ana,ana@ejemplo.dev,true\n2,Luis,luis@ejemplo.dev,false'
+    preview: 'id,nombre,email,activo\n1,Ana,ana@ejemplo.dev,true\n2,Luis,luis@ejemplo.dev,false',
+    diff: [
+      { kind: 'context', text: ' id,nombre,email,activo' },
+      { kind: 'del', text: '- 2,Luis,luis@ejemplo.dev,false' },
+      { kind: 'add', text: '+ 2,Luis,luis@ejemplo.dev,true' }
+    ]
   }
 ]
 
@@ -226,52 +283,87 @@ const tourDataJson = JSON.stringify({
       created: homeDemo.created,
       limit: homeDemo.limit,
       backup: homeDemo.backupDone,
-      reset: homeDemo.resetDone
+      reset: homeDemo.resetDone,
+      changes: homeDemo.changes,
+      changesDue: homeDemo.changesDue,
+      changesNone: homeDemo.changesNone
     }
   },
   nodes: {
     messages: {
       selected: nodesDemo.selected,
       exported: nodesDemo.exported,
-      selectOne: nodesDemo.selectOne
+      selectOne: nodesDemo.selectOne,
+      imported: nodesDemo.imported,
+      deleted: nodesDemo.deleted,
+      deleteNone: nodesDemo.deleteNone,
+      undone: nodesDemo.undone
     }
   },
   editor: {
     messages: {
-      rowAdded: editorDemo.rowAdded
+      rowAdded: editorDemo.rowAdded,
+      rowRemoved: editorDemo.rowRemoved,
+      removeRowLabel: editorDemo.removeRowLabel,
+      formatWarning: editorDemo.formatWarning
+    }
+  },
+  templates: {
+    messages: {
+      duplicated: templatesDemo.duplicated,
+      deleted: templatesDemo.deleted,
+      customEmpty: templatesDemo.customEmpty
     }
   },
   playground: {
     scenarios: playgroundScenarios,
     messages: {
       sending: playgroundDemo.sending,
-      converted: playgroundDemo.converted
+      converted: playgroundDemo.converted,
+      saved: playgroundDemo.saved,
+      historyMeta: playgroundDemo.historyMeta
     }
   },
   apis: {
     scenarios: apiScenarios,
-    messages: { ms: apisDemo.ms }
+    messages: {
+      ms: apisDemo.ms,
+      playTrace: apisDemo.playTrace,
+      playingTrace: apisDemo.playingTrace,
+      copied: apisDemo.copied
+    }
   },
   settings: {
     messages: {
       backup: settingsDemo.backupDone,
       diagnostics: settingsDemo.diagnosticsDone,
-      project: settingsDemo.projectDone
+      project: settingsDemo.projectDone,
+      history: settingsDemo.historyDone,
+      clear: settingsDemo.clearDone
+    },
+    labels: {
+      options: settingsDemo.optionLabels,
+      summary: settingsDemo.summary,
+      motion: settingsDemo.motion
     }
   },
   github: {
     files: githubFiles,
     messages: {
       opened: githubDemo.opened,
-      committed: githubDemo.committed
+      committed: githubDemo.committed,
+      conflictMessage: githubDemo.conflictMessage,
+      commitMessageTemplate: githubDemo.commitMessage
     }
   }
 }).replace(/</g, '\\u003c')
 
 const playgroundMethods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'] as const
 const editorViews = ['tree', 'table', 'code', 'graph'] as const
+const editorFormats = ['json', 'toml', 'xml', 'csv', 'ts'] as const
 const nodeFormats = ['all', 'json', 'csv', 'xml', 'toml', 'ts'] as const
 const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
+const githubBranches = ['main', 'develop', 'feature/config'] as const
 ---
 
 <div class="lp-root">
@@ -284,6 +376,14 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
           {tour.title} <em>{tour.accent}</em>
         </h2>
         <p>{tour.text}</p>
+        <ul class="lp-tour-meta" aria-label={tour.tabsLabel}>
+          {tour.metaHighlights.map((item) => (
+            <li>
+              <span aria-hidden="true">✓</span>
+              {item}
+            </li>
+          ))}
+        </ul>
       </header>
 
       <div class="lp-tour-shell">
@@ -304,6 +404,7 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
               aria-selected={tab.index === 0 ? 'true' : 'false'}
               tabindex={tab.index === 0 ? '0' : '-1'}
               data-tour-tab={tab.id}
+              data-visited={tab.index === 0 ? 'true' : 'false'}
             >
               <span class="lp-tour-tab-index" aria-hidden="true">
                 {String(tab.index + 1).padStart(2, '0')}
@@ -313,11 +414,60 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                 <span class="lp-tour-tab-route">{tab.route}</span>
               </span>
               {tab.badge && <span class="lp-tour-tab-badge">{tab.badge}</span>}
+              <span class="lp-tour-tab-check" aria-hidden="true">
+                ✓
+              </span>
             </button>
           ))}
         </div>
 
         <div class="lp-tour-panels">
+          <div class="lp-tour-nav">
+            <div class="lp-tour-progress">
+              <div class="lp-tour-progress-head">
+                <span>{tour.progress.title}</span>
+                <strong data-tour-progress-text data-template={tour.progress.visited}>
+                  {initialVisitedLabel}
+                </strong>
+              </div>
+              <div
+                class="lp-tour-progress-bar"
+                role="progressbar"
+                aria-valuemin="0"
+                aria-valuemax={tabs.length}
+                aria-valuenow="1"
+                aria-label={tour.progress.title}
+                data-tour-progress-bar
+              >
+                <span data-tour-progress-fill style={`width: ${(100 / tabs.length).toFixed(1)}%`} />
+              </div>
+              <span
+                class="lp-tour-progress-current"
+                data-tour-current
+                data-template={tour.progress.current}
+              >
+                {initialCurrentLabel}
+              </span>
+              <span class="lp-tour-progress-done" data-tour-done hidden>
+                {tour.progress.done}
+              </span>
+            </div>
+            <div class="lp-tour-pager">
+              <button type="button" class="lp-tour-btn" data-tour-prev disabled>
+                {tour.progress.prev}
+              </button>
+              <button
+                type="button"
+                class="lp-tour-btn lp-tour-btn--primary"
+                data-tour-next
+                data-next-template={tour.progress.nextNamed}
+                data-done-label={tour.progress.done}
+              >
+                {initialNextLabel}
+              </button>
+            </div>
+          </div>
+
           {tabs.map((tab) => {
             const demo = tour.demos[tab.id]
             return (
@@ -347,6 +497,18 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                   </div>
 
                   <div class="lp-tour-block">
+                    <h4>{tour.labels.highlights}</h4>
+                    <ul class="lp-tour-highlights">
+                      {tab.highlights.map((item) => (
+                        <li>
+                          <span aria-hidden="true">✓</span>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div class="lp-tour-block">
                     <h4>{tour.labels.useCases}</h4>
                     <ul class="lp-tour-usecases">
                       {tab.useCases.map((item) => (
@@ -369,11 +531,49 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                           <div>
                             <strong>{step.title}</strong>
                             <p>{step.text}</p>
+                            {step.result && (
+                              <span class="lp-tour-step-result">
+                                <b>Resultado:</b> {step.result}
+                              </span>
+                            )}
                           </div>
                         </li>
                       ))}
                     </ol>
                   </div>
+
+                  <div class="lp-tour-block">
+                    <h4>{tour.labels.faq}</h4>
+                    <div class="lp-tour-faq">
+                      {tab.faq.map((item) => (
+                        <details>
+                          <summary>{item.q}</summary>
+                          <p>{item.a}</p>
+                        </details>
+                      ))}
+                    </div>
+                  </div>
+
+                  {tab.connectsTo.length > 0 && (
+                    <div class="lp-tour-connects">
+                      <h4>{tour.labels.connects}</h4>
+                      <div class="lp-tour-connect-list">
+                        {tab.connectsTo.map((connection) => (
+                          <button
+                            type="button"
+                            class="lp-tour-connect"
+                            data-tour-jump={connection.tab}
+                          >
+                            <span class="lp-tour-connect-label">
+                              {tabLabel(connection.tab)}
+                              <span aria-hidden="true"> →</span>
+                            </span>
+                            <small>{connection.reason}</small>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <ul class="lp-tour-tags" aria-label={tour.labels.tips}>
                     {tab.tips.map((tip) => (
@@ -425,6 +625,24 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                         data-home-meter
                       >
                         <span data-home-meter-fill style="width: 24%" />
+                      </div>
+                      <p class="lp-tour-reminder" data-home-changes>
+                        {homeDemo.changes.replace('{count}', '10')}
+                      </p>
+                      <div class="lp-tour-home-template">
+                        <label class="lp-tour-field">
+                          <span>{homeDemo.templateLabel}</span>
+                          <select data-home-template>
+                            <option value="mix" selected>
+                              {homeDemo.templateVaried}
+                            </option>
+                            {homeDemo.samples.map((sample) => (
+                              <option value={sample.name}>
+                                {sample.name} ({sample.format})
+                              </option>
+                            ))}
+                          </select>
+                        </label>
                       </div>
                       <div class="lp-tour-home-actions">
                         <button
@@ -479,6 +697,10 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                           ))}
                         </div>
                       </div>
+                      <label class="lp-tour-check lp-tour-select-all">
+                        <input type="checkbox" data-nodes-select-all />
+                        <span>{nodesDemo.selectAll}</span>
+                      </label>
                       <ul class="lp-tour-node-list" data-nodes-list>
                         {nodesDemo.rows.map((row) => (
                           <li
@@ -505,9 +727,25 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                         <span data-nodes-selected data-template={nodesDemo.selected}>
                           0 seleccionados
                         </span>
-                        <button type="button" class="lp-tour-btn" data-nodes-export>
-                          {nodesDemo.export}
-                        </button>
+                        <div class="lp-tour-button-row">
+                          <button type="button" class="lp-tour-btn" data-nodes-import>
+                            {nodesDemo.importLabel}
+                          </button>
+                          <button type="button" class="lp-tour-btn" data-nodes-export>
+                            {nodesDemo.export}
+                          </button>
+                          <button type="button" class="lp-tour-btn" data-nodes-delete>
+                            {nodesDemo.deleteLabel}
+                          </button>
+                          <button
+                            type="button"
+                            class="lp-tour-btn lp-tour-btn--ghost"
+                            data-nodes-undo
+                            hidden
+                          >
+                            {nodesDemo.undoLabel}
+                          </button>
+                        </div>
                       </div>
                       <p class="lp-tour-feedback" data-nodes-feedback aria-live="polite" hidden />
                     </div>
@@ -532,10 +770,24 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                             </button>
                           ))}
                         </div>
+                        <label class="lp-tour-inline-field">
+                          <span class="lp-tour-label">{editorDemo.formatLabel}</span>
+                          <select data-editor-format>
+                            {editorFormats.map((format) => (
+                              <option value={format} selected={format === 'json'}>
+                                {formatLabel(format)}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
                         <span class="lp-tour-saved">{editorDemo.saved}</span>
                       </div>
                       <div class="lp-tour-editor-stage">
                         <div data-editor-pane="tree">
+                          <label class="lp-tour-field">
+                            <span>{editorDemo.nameLabel}</span>
+                            <input type="text" value="api_config" data-editor-name />
+                          </label>
                           <label class="lp-tour-field">
                             <span>{editorDemo.hostLabel}</span>
                             <input type="text" value="api.dev" data-editor-host />
@@ -568,11 +820,16 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                         </div>
                         <div data-editor-pane="code" hidden>
                           <pre class="lp-tour-preview lp-tour-preview--code"><code data-editor-code /></pre>
+                          <p class="lp-tour-warning" data-editor-warning hidden>
+                            {editorDemo.formatWarning}
+                          </p>
                           <p class="lp-tour-hint">{editorDemo.codeHint}</p>
                         </div>
                         <div data-editor-pane="graph" hidden>
                           <div class="lp-tour-graph">
-                            <span class="lp-tour-graph-root">{editorDemo.graphRoot}</span>
+                            <span class="lp-tour-graph-root" data-graph-name>
+                              {editorDemo.graphRoot}
+                            </span>
                             <ul class="lp-tour-graph-branches">
                               <li>
                                 <b>host</b>
@@ -619,6 +876,15 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                         </button>
                       </div>
                       <div data-template-pane="builtin">
+                        <label class="lp-tour-search lp-tour-template-search">
+                          <span class="lp-tour-label">{templatesDemo.searchLabel}</span>
+                          <input
+                            type="search"
+                            placeholder={templatesDemo.searchPlaceholder}
+                            autocomplete="off"
+                            data-template-search
+                          />
+                        </label>
                         <div class="lp-tour-template-grid">
                           {tourTemplates.map((template, templateIndex) => (
                             <button
@@ -626,6 +892,7 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                               class="lp-tour-template-card"
                               data-template-card={template.id}
                               data-template-name={template.name}
+                              data-template-search-text={`${template.name} ${template.description} ${template.format}`}
                               aria-pressed={templateIndex === 0 ? 'true' : 'false'}
                             >
                               <span class={`lp-format-badge lp-format-badge--${template.format}`}>
@@ -636,6 +903,9 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                             </button>
                           ))}
                         </div>
+                        <p class="lp-tour-empty" data-template-empty hidden>
+                          {templatesDemo.noResults}
+                        </p>
                         <div class="lp-tour-template-preview-head">
                           <span class="lp-tour-label">{templatesDemo.previewLabel}</span>
                         </div>
@@ -659,8 +929,46 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                       </div>
                       <div data-template-pane="custom" hidden>
                         <div class="lp-tour-custom-card">
-                          <span class="lp-tag">{templatesDemo.customTitle}</span>
-                          <pre class="lp-tour-preview lp-tour-preview--code"><code>{customPreview}</code></pre>
+                          <span class="lp-tour-label">{templatesDemo.customTab}</span>
+                          <div class="lp-tour-custom-list" data-custom-list>
+                            {customTemplates.map((template, templateIndex) => (
+                              <button
+                                type="button"
+                                class="lp-tour-template-card"
+                                data-custom-card={template.id}
+                                data-custom-name={template.name}
+                                aria-pressed={templateIndex === 0 ? 'true' : 'false'}
+                              >
+                                <span class="lp-format-badge lp-format-badge--json">JSON</span>
+                                <strong>{template.name}</strong>
+                                <span>{template.description}</span>
+                              </button>
+                            ))}
+                          </div>
+                          <p class="lp-tour-empty" data-custom-empty hidden>
+                            {templatesDemo.customEmpty}
+                          </p>
+                          {customTemplates.map((template, templateIndex) => <pre
+                            class="lp-tour-preview lp-tour-preview--code"
+                            data-custom-preview={template.id}
+                            hidden={templateIndex !== 0}
+                          >
+                              <code>{template.preview}</code>
+                            </pre>)}
+                          <div class="lp-tour-button-row">
+                            <button type="button" class="lp-tour-btn" data-custom-duplicate>
+                              {templatesDemo.duplicateLabel}
+                            </button>
+                            <button type="button" class="lp-tour-btn" data-custom-delete>
+                              {templatesDemo.deleteLabel}
+                            </button>
+                          </div>
+                          <p
+                            class="lp-tour-feedback"
+                            data-custom-feedback
+                            aria-live="polite"
+                            hidden
+                          />
                           <p>{templatesDemo.customHelp}</p>
                           <a class="lp-link" href="/app/plantillas">
                             {templatesDemo.customCta} <span aria-hidden="true">→</span>
@@ -696,12 +1004,26 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                         </label>
                         <label class="lp-tour-field lp-tour-field--url">
                           <span>{playgroundDemo.urlLabel}</span>
-                          <input type="text" value="https://api.ejemplo.dev/pokemons" data-pg-url />
+                          <input type="text" value="{{baseUrl}}/pokemons" data-pg-url />
                         </label>
                         <button type="button" class="lp-tour-btn lp-tour-btn--primary" data-pg-send>
                           {playgroundDemo.send}
                         </button>
                       </div>
+                      <details class="lp-tour-env">
+                        <summary>{playgroundDemo.envTitle}</summary>
+                        <p class="lp-tour-hint">{playgroundDemo.envHelp}</p>
+                        <div class="lp-tour-env-grid">
+                          <label class="lp-tour-field">
+                            <span>{playgroundDemo.baseUrlLabel}</span>
+                            <input type="text" value="https://api.ejemplo.dev" data-pg-base />
+                          </label>
+                          <label class="lp-tour-field">
+                            <span>{playgroundDemo.tokenLabel}</span>
+                            <input type="text" value="demo-token" data-pg-token />
+                          </label>
+                        </div>
+                      </details>
                       <div class="lp-tour-response">
                         <span class="lp-tour-label">{playgroundDemo.responseLabel}</span>
                         <div class="lp-tour-response-empty" data-pg-empty>
@@ -723,6 +1045,9 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                             <button type="button" class="lp-tour-btn" data-pg-convert>
                               {playgroundDemo.convert}
                             </button>
+                            <button type="button" class="lp-tour-btn" data-pg-save>
+                              {playgroundDemo.save}
+                            </button>
                             <p
                               class="lp-tour-feedback"
                               data-pg-feedback
@@ -731,6 +1056,13 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                             />
                           </div>
                         </div>
+                      </div>
+                      <div class="lp-tour-history">
+                        <span class="lp-tour-label">{playgroundDemo.historyTitle}</span>
+                        <p class="lp-tour-hint" data-pg-history-empty>
+                          {playgroundDemo.historyEmpty}
+                        </p>
+                        <ul data-pg-history />
                       </div>
                     </div>
                   )}
@@ -760,6 +1092,15 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                         <span class="lp-tour-label">{apisDemo.flowLabel}</span>
                         <div class="lp-flow lp-tour-flow" data-api-flow />
                       </div>
+                      <div class="lp-tour-button-row">
+                        <button type="button" class="lp-tour-btn" data-api-play>
+                          {apisDemo.playTrace}
+                        </button>
+                        <button type="button" class="lp-tour-btn" data-api-copy>
+                          {apisDemo.copyUrl}
+                        </button>
+                      </div>
+                      <p class="lp-tour-feedback" data-api-feedback aria-live="polite" hidden />
                       <div class="lp-tour-api-grid">
                         <div>
                           <span class="lp-tour-label">{apisDemo.traceLabel}</span>
@@ -802,6 +1143,9 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                               class="lp-tour-chip-btn"
                               data-settings-theme="light"
                               aria-pressed="true"
+                              data-settings-label
+                              data-es={settingsDemo.optionLabels.light.es}
+                              data-en={settingsDemo.optionLabels.light.en}
                             >
                               {settingsDemo.themeLight}
                             </button>
@@ -810,6 +1154,9 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                               class="lp-tour-chip-btn"
                               data-settings-theme="dark"
                               aria-pressed="false"
+                              data-settings-label
+                              data-es={settingsDemo.optionLabels.dark.es}
+                              data-en={settingsDemo.optionLabels.dark.en}
                             >
                               {settingsDemo.themeDark}
                             </button>
@@ -818,6 +1165,9 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                               class="lp-tour-chip-btn"
                               data-settings-theme="system"
                               aria-pressed="false"
+                              data-settings-label
+                              data-es={settingsDemo.optionLabels.system.es}
+                              data-en={settingsDemo.optionLabels.system.en}
                             >
                               {settingsDemo.themeSystem}
                             </button>
@@ -855,6 +1205,66 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                             </button>
                           </div>
                         </div>
+                        <div class="lp-tour-settings-row">
+                          <label
+                            class="lp-tour-label"
+                            data-settings-label
+                            data-es={settingsDemo.previewLabels.defaultFormat.es}
+                            data-en={settingsDemo.previewLabels.defaultFormat.en}
+                            for="lp-tour-default-format"
+                          >
+                            {settingsDemo.previewLabels.defaultFormat.es}
+                          </label>
+                          <select
+                            id="lp-tour-default-format"
+                            class="lp-tour-mini-select"
+                            data-settings-format
+                          >
+                            {editorFormats.map((format) => (
+                              <option value={format} selected={format === 'json'}>
+                                {format.toUpperCase()}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <div class="lp-tour-settings-row">
+                          <label
+                            class="lp-tour-label"
+                            data-settings-label
+                            data-es={settingsDemo.previewLabels.initialView.es}
+                            data-en={settingsDemo.previewLabels.initialView.en}
+                            for="lp-tour-initial-view"
+                          >
+                            {settingsDemo.previewLabels.initialView.es}
+                          </label>
+                          <select
+                            id="lp-tour-initial-view"
+                            class="lp-tour-mini-select"
+                            data-settings-view
+                          >
+                            {editorViews.map((view) => (
+                              <option
+                                value={view}
+                                selected={view === 'tree'}
+                                data-settings-option
+                                data-es={settingsDemo.optionLabels[view].es}
+                                data-en={settingsDemo.optionLabels[view].en}
+                              >
+                                {settingsDemo.optionLabels[view].es}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <label class="lp-tour-switch lp-tour-settings-switch">
+                          <input type="checkbox" data-settings-motion />
+                          <span
+                            data-settings-label
+                            data-es={settingsDemo.previewLabels.reduceMotion.es}
+                            data-en={settingsDemo.previewLabels.reduceMotion.en}
+                          >
+                            {settingsDemo.previewLabels.reduceMotion.es}
+                          </span>
+                        </label>
                         <div class="lp-tour-settings-sample">
                           <strong
                             data-settings-label
@@ -878,6 +1288,7 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                             {settingsDemo.previewLabels.backup.es}
                           </span>
                         </div>
+                        <p class="lp-tour-settings-summary" data-settings-summary />
                       </div>
                       <div class="lp-tour-storage">
                         <span class="lp-tour-label">{settingsDemo.storageTitle}</span>
@@ -908,6 +1319,16 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                           </button>
                           <button type="button" class="lp-tour-btn" data-settings-action="project">
                             {settingsDemo.project}
+                          </button>
+                          <button type="button" class="lp-tour-btn" data-settings-action="history">
+                            {settingsDemo.history}
+                          </button>
+                          <button
+                            type="button"
+                            class="lp-tour-btn lp-tour-btn--ghost"
+                            data-settings-action="clear"
+                          >
+                            {settingsDemo.clear}
                           </button>
                         </div>
                       </div>
@@ -942,6 +1363,27 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                               </button>
                             ))}
                           </div>
+                          <label class="lp-tour-field">
+                            <span>{githubDemo.branchLabel}</span>
+                            <select data-github-branch>
+                              {githubBranches.map((branch) => (
+                                <option value={branch} selected={branch === 'main'}>
+                                  {branch}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label class="lp-tour-field">
+                            <span>{githubDemo.commitMessageLabel}</span>
+                            <input
+                              type="text"
+                              value={githubDemo.commitMessage.replace(
+                                '{path}',
+                                githubFiles[0].path
+                              )}
+                              data-github-message
+                            />
+                          </label>
                           <button
                             type="button"
                             class="lp-tour-btn lp-tour-btn--primary"
@@ -949,23 +1391,33 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
                           >
                             {githubDemo.openNode}
                           </button>
-                          <button type="button" class="lp-tour-btn" data-github-commit>
-                            {githubDemo.commit}
-                          </button>
+                          <div class="lp-tour-button-row">
+                            <button type="button" class="lp-tour-btn" data-github-commit>
+                              {githubDemo.commit}
+                            </button>
+                            <button
+                              type="button"
+                              class="lp-tour-btn lp-tour-btn--ghost"
+                              data-github-conflict
+                            >
+                              {githubDemo.conflict}
+                            </button>
+                          </div>
                         </div>
                         <div class="lp-tour-github-preview">
                           <pre class="lp-tour-preview lp-tour-preview--code"><code data-github-preview>{githubFiles[0].preview}</code></pre>
                           <div class="lp-diff-card lp-tour-github-diff" aria-hidden="true">
                             <div class="lp-diff-head">
                               <span class="lp-diff-dot" />
-                              <code>config/api.json</code>
-                              <span class="lp-diff-branch">main</span>
+                              <code data-github-diff-file>{githubFiles[0].path}</code>
+                              <span class="lp-diff-branch" data-github-diff-branch>
+                                main
+                              </span>
                             </div>
-                            <div class="lp-diff-body">
-                              <span class="lp-diff-context"> "host": "api.dev",</span>
-                              <span class="lp-diff-del">- "port": 8080,</span>
-                              <span class="lp-diff-add">+ "port": 8443,</span>
-                              <span class="lp-diff-context"> "ssl": true</span>
+                            <div class="lp-diff-body" data-github-diff-body>
+                              {githubFiles[0].diff.map((line) => (
+                                <span class={`lp-diff-${line.kind}`}>{line.text}</span>
+                              ))}
                             </div>
                           </div>
                         </div>
@@ -994,6 +1446,17 @@ const playgroundSampleKeys = ['pokemons', 'create', 'local', 'missing'] as const
       </div>
 
       <div class="lp-tour-extras">
+        <details class="lp-tour-glossary">
+          <summary>{tour.labels.glossaryToggle}</summary>
+          <dl>
+            {tour.glossary.map((item) => (
+              <div>
+                <dt>{item.term}</dt>
+                <dd>{item.definition}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
         <div class="lp-tour-shortcuts">
           <h3>{tour.shortcutsTitle}</h3>
           <ul>

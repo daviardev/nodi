@@ -5,7 +5,16 @@ description: Crea tu primer nodo, cámbialo de formato y conviértelo en una API
 
 ## Recorrido interactivo en la home
 
-Antes de entrar al workspace, la portada incluye la sección **Recorrido por `/app`**: elige cualquiera de sus 8 pestañas (Inicio, Nodos, Editor, Plantillas, Playground, APIs, Ajustes y GitHub) para ver qué hace, casos de uso reales y una demo interactiva con la que probar el flujo sin tocar tus datos.
+Antes de entrar al workspace, la portada incluye la sección **Recorrido por `/app`** con 8 pestañas: Inicio, Nodos, Editor, Plantillas, Playground, APIs, Ajustes y GitHub. Cada una está pensada para que entiendas el apartado completo antes de abrirlo:
+
+- **Para qué sirve y qué hace exactamente:** explicación ampliada y lista de capacidades concretas.
+- **Casos de uso reales y cómo se usa paso a paso:** cada paso incluye el resultado que obtienes.
+- **Preguntas frecuentes desplegables y notas de límites:** por ejemplo, el límite de 5 MB en invitado, el sandbox de APIs o qué requiere conectar GitHub.
+- **Se conecta con:** botones que saltan al apartado relacionado para seguir el flujo (por ejemplo Editor → Plantillas → APIs).
+- **Tu recorrido:** barra de progreso con apartados explorados, botones Anterior/Siguiente con el nombre del siguiente apartado y un glosario desplegable con los conceptos clave (nodo, árbol canónico, plantilla, API local, sandbox, invitado/conectado).
+- **Demo interactiva:** cada apartado tiene su propia simulación (crear nodos y ver el medidor de 5 MB, importar/borrar/deshacer nodos, cambiar formatos sincronizados, buscar y duplicar plantillas, probar variables e historial del Playground, reproducir la traza de una API, cambiar preferencias de Ajustes y simular un diff/commit con conflicto en GitHub) sin guardar datos ni modificar tu workspace.
+
+Navega con el ratón o con teclado: las pestañas admiten flechas, Inicio y Fin, y los paneles mantienen el foco visible.
 
 ## 1. Crea un nodo
 
