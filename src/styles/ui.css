@@ -291,6 +291,9 @@
 
 /* ─── Dialog ──────────────────────────────────────── */
 .ui-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(520px, calc(100vw - 24px));
   max-width: none;
   max-height: min(720px, calc(100dvh - 32px));

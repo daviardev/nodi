@@ -801,6 +801,9 @@ body {
 
 /* ─── Aviso honesto de auth no disponible ─────────── */
 .auth-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(420px, calc(100vw - 32px));
   padding: 0;
   border: 1px solid var(--nodi-border);

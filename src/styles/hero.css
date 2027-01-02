@@ -649,6 +649,9 @@
 
 /* ─── Diálogo de la demo ──────────────────────────── */
 .demo-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
   width: min(900px, calc(100vw - 32px));
   max-width: none;
   max-height: min(680px, calc(100dvh - 32px));
